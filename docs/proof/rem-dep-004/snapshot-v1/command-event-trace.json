@@ -1,0 +1,38 @@
+{
+  "proof_id": "REM-DEP-004",
+  "record": "T-BE-315 / Backend N.3 command and event trace (Daybreak prohibition)",
+  "policy": "No command, test, hook, workflow or agent may launch, schedule or trigger Codex Daybreak. Each operation was traced before execution; nothing untraced was executed. No 100% guarantee is claimed: hosted automation consumers (installed GitHub Apps, private integrations) are not visible to read-only inspection.",
+  "static_trace_inputs": {
+    "git_hooks": "core.hooksPath unset (system, global, local and worktree config inspected); .git/hooks contains *.sample only; tracked .githooks/pre-commit is not installed and is never invoked by the commands below",
+    "git_filters": "system git-lfs filter configured, but .gitattributes (blob fcb21d39) assigns no filter, so checkout/clone ran no external filter process",
+    "composer_scripts": "composer.json (blob 6a9c6fb0): post-autoload-dump runs Illuminate ComposerScripts::postAutoloadDump + `php artisan package:discover`; post-update-cmd runs `artisan vendor:publish --tag=laravel-assets`. Allowed plugins: pestphp/pest-plugin, php-http/discovery. No network, Git or GitHub calls.",
+    "npm_scripts": "package.json (blob 9e2e3afd) has no preinstall/install/postinstall/prepare scripts; dependency install scripts: vue-demi postinstall (local file switch), fsevents (darwin-only, skipped). No husky or hook installer.",
+    "makefile": "Makefile targets wrap docker compose exec of the same composer/artisan/npm commands; not used (Compose services bind the historical C: checkout and were not started)",
+    "workflow": ".github/workflows/ci.yml (blob e84a71d4) triggers only on pull_request and push to main; no schedule, workflow_dispatch, repository_dispatch, workflow_run or reusable workflow; Docker job builds with push: false",
+    "test_bootstrap": "phpunit.xml (blob 0c61bdb9) + tests/Pest.php: in-process Laravel testing; no subprocess launches Codex, gh or git push"
+  },
+  "operations": [
+    { "op": "read-only git inspection of Servana and Wallet (rev-parse, status, reflog, log, worktree list, config --get-regexp, ls-tree, diff)", "env": "GIT_OPTIONAL_LOCKS=0", "events": "none (local reads)", "status": "EXECUTED" },
+    { "op": "git ls-remote origin (Servana)", "events": "none (read-only transport)", "status": "EXECUTED" },
+    { "op": "gh -R ikrome002-design/servana pr list / run list; gh auth status", "events": "none (REST GET)", "status": "EXECUTED" },
+    { "op": "read-only file metadata scan of Wallet working tree and ~/.codex/sessions/2026/11/29 metadata (cwd, tool names, write targets only)", "events": "none", "status": "EXECUTED" },
+    { "op": "git worktree add -b security/rem-dep-004-composer-advisories <worktree> b3e7537", "triggers": "post-checkout hook absent; no filter", "events": "local ref creation only; nothing pushed", "status": "EXECUTED" },
+    { "op": "git clone --no-hardlinks <worktree> <scratch cand>; git -C <cand> config core.longpaths true; git -C <cand> restore --source=HEAD --staged --worktree :/", "scope": "Claude's own scratch clone under the session scratchpad only (owner trees untouched)", "events": "none", "status": "EXECUTED" },
+    { "op": "composer audit --locked --no-interaction --no-plugins --no-scripts [--format=json] (host)", "triggers": "no scripts, no plugins", "events": "HTTPS GET to Packagist advisory API", "status": "EXECUTED" },
+    { "op": "composer update --dry-run --no-install --no-scripts --no-plugins <8 packages> [--with laravel/framework:~12.71.0]", "events": "Packagist metadata GET; no write", "status": "EXECUTED" },
+    { "op": "composer update --no-install --no-scripts --no-plugins --no-interaction <8 packages> --with laravel/framework:~12.71.0", "writes": "composer.lock in the REM worktree only", "events": "Packagist metadata GET", "status": "EXECUTED" },
+    { "op": "composer validate --strict --no-interaction", "events": "none", "status": "EXECUTED" },
+    { "op": "composer install --download-only --no-scripts --no-plugins --prefer-dist (host, scratch composer-prefetch dir, COMPOSER_CACHE_DIR=scratch)", "reason": "Docker VM outbound TLS resets (packagist, github, npm registry); host network healthy", "events": "dist downloads only", "status": "EXECUTED" },
+    { "op": "npm ci --ignore-scripts --cache <scratch> --os=linux --cpu=x64 --libc=musl (host, scratch npm-prefetch dir)", "events": "npm registry GET only; scripts disabled", "status": "EXECUTED" },
+    { "op": "docker run/exec/cp for remdep004-{pg,redis,meili,clamav,php,node} labelled servana.phase=rem-dep-004", "network": "one shared namespace (remdep004-pg on the default bridge); no new network, no published host port, no shared or pre-existing volume", "events": "local Docker only", "status": "EXECUTED" },
+    { "op": "docker cp of the host Composer 2.9.8 phar (sha256 59b2c50e…) and prefetched caches into remdep004-php / remdep004-node", "events": "none", "status": "EXECUTED" },
+    { "op": "composer install (container, COMPOSER_DISABLE_NETWORK=1, COMPOSER_CACHE_DIR=prefetched cache, empty vendor volume); runs post-autoload-dump + package:discover as CI does", "events": "none", "status": "EXECUTED", "note": "earlier attempts failed (root-owned fresh volume; image Composer reads ~/.composer/cache; duplicate concurrent runs from a hung docker exec client) and were killed; vendor was emptied and verified empty with no live composer process before the accepted clean 148-package install" },
+    { "op": "npm ci --offline --cache /npm-cache; frontend CI step sequence (container)", "events": "none; vue-demi postinstall only", "status": "EXECUTED" },
+    { "op": "Pint, Larastan (parallel, then serial --debug), Pest CI steps and full --parallel suite (container against remdep004 services)", "events": "none", "status": "EXECUTED" },
+    { "op": "docker pause/unpause remdep004-clamav; docker restart remdep004-meili remdep004-clamav", "scope": "own containers only (shared Docker Desktop/WSL never restarted)", "events": "none", "status": "EXECUTED" },
+    { "op": "psql in remdep004-pg: isolation/auth probes; CREATE DATABASE servana + rem_dep_004_canary row (LUAT-D03 canary)", "scope": "own disposable server only", "events": "none", "status": "EXECUTED" },
+    { "op": "npm audit / npm audit fix --dry-run --package-lock-only --ignore-scripts (host scratch copy of package.json + package-lock.json)", "events": "npm registry advisory POST; no repository write", "status": "EXECUTED" },
+    { "op": "gitleaks dir (scratch copy of changed paths) and git diff | gitleaks stdin, repository .gitleaks.toml", "events": "none", "status": "EXECUTED" },
+    { "op": "git add / commit / push / gh pr create|edit / workflow dispatch / rerun / merge", "status": "NOT_EXECUTED_BY_CLAUDE", "note": "Codex owns publication. Hosted consumers of push/pull_request events beyond ci.yml are not visible read-only; for Claude these remain DAYBREAK_TRIGGER_UNVERIFIED and were not attempted." }
+  ]
+}

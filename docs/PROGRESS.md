@@ -28,6 +28,24 @@ is the Phase V verification outcome (see `docs/verification/as-built-discrepanci
 
 ## Active v4 roadmap
 
+### REM-DEP-004 — inherited Composer and npm advisory remediation
+
+Owner-authorized 2026-11-29 (REM-DEP-004 Prompt 1) and expanded 2026-11-30 to the inherited npm
+advisories (same ID, branch and package); prerequisite for any PR to `main`, including the
+pending P00 adoption. Status: `in_progress` — local implementation present and unstaged in the
+dedicated worktree `Servana worktrees\rem-dep-004` on `security/rem-dep-004-composer-advisories`
+(base `b3e7537`); no commit, push, PR or hosted CI yet (Codex owns publication). Sixteen Composer
+advisories in eight packages, published after PR #70's CI, made the required Backend check's
+`composer audit --no-interaction` exit 1. A lock-only update moves exactly those eight packages
+(laravel/framework v12.69.3 → v12.71.0; Symfony filesystem, http-foundation, http-kernel, mailer,
+mime, routing, yaml to 7.4.24/7.4.25); `composer.json` and `content-hash` are unchanged and Laravel
+stays on 12. Locked and installed audits now exit 0. One new regression file covers the advisory
+surfaces. The npm expansion resolves all 19 inherited npm findings (2 high / 17 moderate) with a
+lock update to the lowest fixed lines inside the existing ranges plus `overrides`-only manifest
+edits (four minimatch overrides raised to ^11.0.1, one scoped glob override); `npm audit` now
+reports 0 at every severity. Local gate state, reuse decisions and the Wallet incident check
+(`NO_UNEXPECTED_CHANGE_OBSERVED`): [rem-dep-004.md](proof/rem-dep-004.md).
+
 ### REM-DEP-003 — prerequisite dependency security remediation
 
 Owner: Codex under the product-owner continuation mandate of 2026-10-08. Status:

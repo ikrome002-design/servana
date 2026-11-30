@@ -1,0 +1,114 @@
+{
+  "proof_id": "REM-DEP-004",
+  "assignment": "Inherited Servana Composer and npm dependency security remediation plus cross-project incident check (owner prompt REM-DEP-004 Prompt 1, 2026-11-29; scope expanded by the owner continuation prompt of 2026-11-30). Not P00, not P01, not a chapter-L phase.",
+  "authority": {
+    "owner_authorization": "Owner prompt submitted 2026-11-29 authorizes the narrowly scoped compatible dependency updates needed for the mandatory Composer gate, related regression work and an isolated Servana worktree. No framework major, unrelated packages, UI, feature, permission or financial change. No staging, commit, push, PR, CI dispatch or merge by Claude.",
+    "claude_md": "CLAUDE.md §9 dependency change requires owner authority (granted by the prompt); §6 guardrails; §7 quality gates",
+    "governance": "Servana_Solo_Founder_Governance_Stacked_PR_and_Codex_Closeout.md Parts I-II, sha256 511de7815f8c20414216de41e81eccc30fe4e3040268295f435bd5cfa471cbda (verified 2026-11-29 in the owner checkout; owner-held, not committed)",
+    "precedent": "REM-DEP-003 (PR #64, docs/proof/rem-dep-003.md)",
+    "register_check": "docs/remediation/register.yaml and docs/PROGRESS.md on b3e7537 contain no REM-DEP-004 assignment; the only prior mention is the P00 proposal in the owner's uncommitted P00 evidence. ID used once, here.",
+    "sec_p00_01": "Not implemented and not mixed in (separate authorization required)."
+  },
+  "repository": {
+    "owner_checkout": "F:\\Files\\Business\\Unlocked\\Citrus Labs\\Research & Development\\Servana",
+    "git_common_dir": "F:/Files/Business/Unlocked/Citrus Labs/Research & Development/Servana/.git",
+    "origin": "https://github.com/ikrome002-design/servana.git (no embedded credential)",
+    "gh_repo": "ikrome002-design/servana",
+    "reparse_points": "none on the owner checkout, the worktree parent or the worktree",
+    "process_overrides": "GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE unset",
+    "hooks": "core.hooksPath unset; .git/hooks holds samples only; tracked .githooks/pre-commit is not installed",
+    "filters": "only the system git-lfs filter is configured; .gitattributes assigns no filter (text=auto eol=lf, diff drivers, export-ignore)",
+    "historical_c_checkout": "C:\\Users\\nderu\\Documents\\Development\\Product\\Servana - not used"
+  },
+  "accepted_base": {
+    "main": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+    "tree": "9ac5b9c1fb8eaa13182d3bb4bddc4ac01aa505c4",
+    "local_main_equals_origin_main": true,
+    "live_remote_main": "git ls-remote origin refs/heads/main = b3e753736598f8e0c8cede4c9d3b28411c11217f",
+    "pr": "#70 LOCAL-UAT-001 merged 2026-10-15T17:22:24Z",
+    "main_ci": "run 38776788949 (push, b3e7537) conclusion success",
+    "later_merged_work": "none (gh pr list --state all: #70 is the latest)",
+    "mode": "ordinary main-based; no billing/runner restriction evidenced; stacking not applicable",
+    "baseline_blobs": {
+      "composer.json": "6a9c6fb0ea1a90b8391ff3ef7b4a2b4c73078cb1",
+      ".github/workflows/ci.yml": "e84a71d41099e6446b176ffaeefbe2d24c39f657",
+      "phpunit.xml": "0c61bdb9766a6d2e3bfec1fd3eea3eeef9ec6f6d",
+      "package.json": "9e2e3afdecd9d28f56cf9c536d931c0fcae983c8",
+      "package-lock.json": "8aa7a14c740b50ce8e8bc07000859eef4e745089",
+      "docker/php.Dockerfile": "46582d6e9065da3dbc643e6b1e341130a717a2e8",
+      "Makefile": "6528f3017ad9c8a2c2f73bb310b40ccc23ad6cdc",
+      "phpstan.neon": "07bb4cf606d9c101402e312dd90494666dd40be6",
+      "bootstrap/app.php": "99d81449c2b188c70f6fd107f20e85d626cb10c1"
+    },
+    "baseline_lock_sha256": "0212cfdbf17e7acade4ed5954ee128d5745bf3ff1e7d2142e6b6804e78ebee97",
+    "baseline_composer_json_sha256": "3294993ac8ee1f2d02ccda47d440362f32b4208a0b08381361a44d1d7f8b5d41",
+    "migrations_php_count": 132
+  },
+  "worktree": {
+    "path": "F:\\Files\\Business\\Unlocked\\Citrus Labs\\Research & Development\\Servana worktrees\\rem-dep-004",
+    "parent_directory_created": "F:\\Files\\Business\\Unlocked\\Citrus Labs\\Research & Development\\Servana worktrees (new, Servana-specific, absent before)",
+    "branch": "security/rem-dep-004-composer-advisories",
+    "created_from": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+    "command": "git -C <owner checkout> worktree add -b security/rem-dep-004-composer-advisories <worktree> b3e753736598f8e0c8cede4c9d3b28411c11217f",
+    "git_dir": "F:/Files/Business/Unlocked/Citrus Labs/Research & Development/Servana/.git/worktrees/rem-dep-004",
+    "status_after_creation": "clean (0 entries), 5,421 tracked paths",
+    "expected_pr_base": "main",
+    "p00_changes_transferred": false,
+    "no_remote_branch_or_pr": "git ls-remote shows no rem-dep/security branch; gh pr list shows no REM-DEP-004 PR"
+  },
+  "owner_p00_checkout_preserved": {
+    "branch": "phase-p00-november-backend-adoption",
+    "head": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+    "index": "empty",
+    "tracked_status_at_entry": [
+      " M AGENTS.md",
+      " M CLAUDE.md",
+      " D Servana Software Development Plan.md",
+      " D Servana_Role_Specific_UI_UX_Subdomain_Software_Development_Plan.md",
+      " M docs/CHANGELOG.md",
+      " M docs/PROGRESS.md",
+      " D public/assets/brand/Logo.png"
+    ],
+    "untracked": "P00 documents, NovemberAdoptionContractTest.php and owner asset trees (not enumerated or rehashed here; not touched)",
+    "p00_runners": "no host php/composer/pest process; p00f-node runs only `sleep 86400`; p00f-pg/redis/meili idle; none mounts the owner checkout (p00f-work is a named volume). Left untouched."
+  },
+  "toolchain": {
+    "host": {
+      "git": "2.54.0",
+      "gh": "2.94.0",
+      "composer": "2.9.8",
+      "php": "8.5.6 (xampp; used only for Composer solve/audit with config.platform.php 8.3.31)",
+      "node": "24.15.0",
+      "npm": "11.12.1"
+    },
+    "containers": {
+      "php": "servana-app:dev (PHP 8.3.35, Composer 2.10.3, pdo_pgsql/intl/gd/bcmath/pcntl/zip/redis/opcache)",
+      "node": "node:20-alpine (v20.20.2)",
+      "postgres": "postgres:16-alpine",
+      "redis": "redis:7-alpine",
+      "meilisearch": "getmeili/meilisearch:v1.10",
+      "clamav": "clamav/clamav-debian:1.4"
+    }
+  },
+  "scope_expansion": {
+    "authorized": "2026-11-30, owner continuation prompt (same session): expands REM-DEP-004 to the narrowly scoped compatible npm dependency changes required to resolve the inherited frontend security advisories and to complete the remaining valid local quality gates. One remediation package, separate advisory and regression evidence; same stable ID and branch; not REM-DEP-005, not a second PR.",
+    "not_authorized": "framework major upgrade, unsupported toolchain migration, unrelated frontend feature work, visual redesign, permissions, authentication, financial rules, production activation, P00 adoption, P01, SEC-P00-01; staging, commit, push, PR, hosted CI dispatch or merge by Claude",
+    "recovery_verification": {
+      "when": "2026-11-30T06:00Z",
+      "worktree": "unchanged path, git common dir and origin; branch security/rem-dep-004-composer-advisories; HEAD b3e753736598f8e0c8cede4c9d3b28411c11217f tree 9ac5b9c1fb8eaa13182d3bb4bddc4ac01aa505c4; index empty; core.hooksPath unset, hooks samples only; live origin main still b3e7537; no remote security branch",
+      "v1_manifest": "all 10 covered paths re-hashed equal to claude-to-codex-handoff.json v1; full covered-set digest recomputed 42172c21628012d6bd5829ca0aeb58ac6ba4e16a53d6aefb17b867a913a5311a (equal); manifest sha256 ec6b21bb…, carrier sha256 6bbdb5ce…",
+      "snapshot": "docs/proof/rem-dep-004/snapshot-v1/ holds byte-identical copies of the v1 proof, matrices, trace, phase entry and handoff (SHA256SUMS in snapshot-v1/README.md)"
+    },
+    "npm_baseline": {
+      "package_json_sha256": "636ef046d1d38f6e8a63023e3c8a0d0447950ce9cde6879a525fd6d3e8535aca",
+      "package_json_blob": "9e2e3afdecd9d28f56cf9c536d931c0fcae983c8",
+      "package_lock_sha256": "575d048bdd6c075ea71677ed8bf77d7332de96b08148e078e0f4af761f63fc43",
+      "package_lock_blob": "8aa7a14c740b50ce8e8bc07000859eef4e745089",
+      "equal_to_main": true,
+      "engines": "node >=20.0.0 <21, npm >=10",
+      "ci_toolchain": "actions/setup-node node-version 20 (Node 20.20.x / npm 10.8.2), npm ci, npm audit --audit-level=high",
+      "npmrc": "no repository .npmrc"
+    },
+    "sec_p00_01": "still not implemented, not waived, separate authorization required"
+  }
+}

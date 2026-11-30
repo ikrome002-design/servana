@@ -74,16 +74,19 @@
     "js-yaml@4.0.0 - 4.3.1": "^4.3.2",
     "brace-expansion": "^5.0.12",
     "@redocly/openapi-core": {
-      "minimatch": "^10.2.5"
+      "minimatch": "^11.0.1"
     },
     "@vue/language-core": {
-      "minimatch": "^10.2.5"
+      "minimatch": "^11.0.1"
     },
     "editorconfig": {
-      "minimatch": "^10.2.5"
+      "minimatch": "^11.0.1"
     },
     "glob": {
-      "minimatch": "^10.2.5"
+      "minimatch": "^11.0.1"
+    },
+    "js-beautify": {
+      "glob": "^14.0.2"
     }
   }
 }
