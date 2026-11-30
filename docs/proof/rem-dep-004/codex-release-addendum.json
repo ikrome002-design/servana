@@ -1,0 +1,383 @@
+{
+  "proof_id": "REM-DEP-004",
+  "record": "independent audit before publication",
+  "utc": "2026-11-30T09:44:00.988030+00:00",
+  "mode": "ordinary",
+  "github_repository": "ikrome002-design/servana",
+  "branch": "security/rem-dep-004-composer-advisories",
+  "accepted_base": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+  "accepted_base_tree": "9ac5b9c1fb8eaa13182d3bb4bddc4ac01aa505c4",
+  "predecessor_pr": 70,
+  "handoff": {
+    "v1_count_covered": 10,
+    "v1_sha256": "42172c21628012d6bd5829ca0aeb58ac6ba4e16a53d6aefb17b867a913a5311a",
+    "v2_paths": 24,
+    "v2_count_covered": 22,
+    "v2_sha256": "bff7839fb1c33d72f60332e2386aa1839c1b833723b899be80061d8dad472948",
+    "v2_markdown_v1_digest_reference": "The v2 Markdown intro quotes the unchanged PHP test SHA-256, not the v1 covered-set digest. The preserved v1 JSON, v2 JSON previous_handoff field and recomputation agree on 42172c21628012d6bd5829ca0aeb58ac6ba4e16a53d6aefb17b867a913a5311a."
+  },
+  "candidate_inventory": {
+    "digest_rule": "SHA-256 of UTF-8 path NUL lowercase hex SHA-256 LF in bytewise path order",
+    "covered_set_sha256": "d1771e5d70831ceaf4026476fe7bca9bae3920fc70e2866c739aef0ac84af543",
+    "covered_paths": [
+      {
+        "path": "composer.lock",
+        "mode": "100644",
+        "bytes": 407306,
+        "sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310"
+      },
+      {
+        "path": "docs/CHANGELOG.md",
+        "mode": "100644",
+        "bytes": 415400,
+        "sha256": "5a02a8cd2070d2fdf2595416640c260083b77679c3120cd7677c42f58958a317"
+      },
+      {
+        "path": "docs/PROGRESS.md",
+        "mode": "100644",
+        "bytes": 551186,
+        "sha256": "95d9f0b023c47c19869e1afc2812ebb00a98e95809ef7c69f391b611fdbfdaa8"
+      },
+      {
+        "path": "docs/proof/rem-dep-004.md",
+        "mode": "100644",
+        "bytes": 34076,
+        "sha256": "c5aacc1902e94a43bf64283c3db143cdc33feb31e89abff12b8d461817408509"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/advisory-matrix.json",
+        "mode": "100644",
+        "bytes": 21342,
+        "sha256": "866d61ff41f9177a4649ca5c2b12d2ffa48c44b8abc28dc8d6e3e58234a5acd2"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/claude-to-codex-handoff.json",
+        "mode": "100644",
+        "bytes": 9184,
+        "sha256": "48bb72f226922b5463c5767897fa7ad6bfaeeef85070fb502959084b1b6c6181"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/claude-to-codex-handoff.md",
+        "mode": "100644",
+        "bytes": 8792,
+        "sha256": "66e06888d41a50c440fab57acb2a9a3f8792e018d3e7973612fb2ee03be2e8af"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/command-event-trace.json",
+        "mode": "100644",
+        "bytes": 12846,
+        "sha256": "b3ea10ed93cfa9c188c310b1555fe1b9bd2c837838c05b515a4d0c9ec1f4222a"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/npm-advisory-matrix.json",
+        "mode": "100644",
+        "bytes": 24343,
+        "sha256": "6d48bbe902f7f0527a88798232e3913771c4ab5f2ff221ec6f80f216ebab8b01"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/npm-lock-delta.json",
+        "mode": "100644",
+        "bytes": 22045,
+        "sha256": "4dbec4dcb2cc0fa2c0b7278a343399afb89c98a7981dc80b0e5c6a0248d1f1d5"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/phase-entry.json",
+        "mode": "100644",
+        "bytes": 8432,
+        "sha256": "f78f36dc67d44a7acb10a7b37bc51be261b2074e009a75e6fdd170512f6bb2d9"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/snapshot-v1/README.md",
+        "mode": "100644",
+        "bytes": 1091,
+        "sha256": "6a4663350c4bfddf56fc2e04700128d76fad3b338e9efa07f0e440454aa87c2a"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/snapshot-v1/advisory-matrix.json",
+        "mode": "100644",
+        "bytes": 21342,
+        "sha256": "866d61ff41f9177a4649ca5c2b12d2ffa48c44b8abc28dc8d6e3e58234a5acd2"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/snapshot-v1/claude-to-codex-handoff.json",
+        "mode": "100644",
+        "bytes": 4835,
+        "sha256": "ec6b21bb907b85221ad97d34577f6720de86edb5e8bab0216c3033552c801ce7"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/snapshot-v1/claude-to-codex-handoff.md",
+        "mode": "100644",
+        "bytes": 5723,
+        "sha256": "6bbdb5ce15de2ec58429263a485ecd06911d2fe7354a69b9b8e7417cc7a88a37"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/snapshot-v1/command-event-trace.json",
+        "mode": "100644",
+        "bytes": 6961,
+        "sha256": "913cac1b55b4ab915891aa5beca39326df729ca0478c729edf990f789acff532"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/snapshot-v1/phase-entry.json",
+        "mode": "100644",
+        "bytes": 5968,
+        "sha256": "6ec385035a8709b001820792c2fb6790120131d12013669367beeae598e9e7eb"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/snapshot-v1/rem-dep-004.md",
+        "mode": "100644",
+        "bytes": 18931,
+        "sha256": "b1f175ee630030527a0603bb53150efecd4fb64b6963f713eb4b0b51c9e914fe"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/snapshot-v1/test-matrix.json",
+        "mode": "100644",
+        "bytes": 9407,
+        "sha256": "10e69a400a722b75d99546de1f0ac145a175a7a34fa946cfcf5e685c1969f49a"
+      },
+      {
+        "path": "docs/proof/rem-dep-004/test-matrix.json",
+        "mode": "100644",
+        "bytes": 23996,
+        "sha256": "03b4651916cae427dc2680c62bc74dcc945b0eed5dbff40cddeee3faea51bf3e"
+      },
+      {
+        "path": "docs/remediation/register.yaml",
+        "mode": "100644",
+        "bytes": 123150,
+        "sha256": "51ec52c491329f27f49bff381f1d0bb15cd879b04f95496e634638b6c4eeb268"
+      },
+      {
+        "path": "package-lock.json",
+        "mode": "100644",
+        "bytes": 201099,
+        "sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4"
+      },
+      {
+        "path": "package.json",
+        "mode": "100644",
+        "bytes": 3111,
+        "sha256": "075c949bf07523482662a8b66711f6d2e8b7d778d806121f683eece1fd931edb"
+      },
+      {
+        "path": "tests/Feature/Security/RemDep004AdvisoryRegressionTest.php",
+        "mode": "100644",
+        "bytes": 7572,
+        "sha256": "7fe1e78054eddc7a2d32a0202d25c6a73b57f851ac57314a5226bec371069701"
+      }
+    ],
+    "self_excluded_paths": [
+      "docs/proof/rem-dep-004/codex-release-addendum.md",
+      "docs/proof/rem-dep-004/codex-release-addendum.json"
+    ],
+    "paths_total": 26
+  },
+  "current_audits": {
+    "composer_validate_exit": 0,
+    "composer_locked_exit": 0,
+    "composer_advisories": 0,
+    "composer_abandoned": 0,
+    "npm_high_threshold_exit": 0,
+    "npm_all_severities_total": 0,
+    "host_tools": "PHP 8.5.6 / Composer 2.9.8 and Node 24.15.0 / npm 11.12.1 for lock-only verifier. Pinned execution evidence under PHP 8.3.35 and Node 20.20.2 / npm 10.8.2."
+  },
+  "raw_evidence_sha256": {
+    "vitest_log": "756fcaa68d607c3b59f37068ab6b4251342eaa673ef5ec542339f1cf29b741c3",
+    "vitest_summary": "ae0d00253457908b38b0ab46089ccedb6f6734b2dda553384daded10d77c6edb",
+    "vitest_diagnostic": "f0d699894af30c500a650a49e222097a36ff96b998a61554ade946d04547f846",
+    "frontend_build_log": "289224cfd5dc4d8241ccc6ea6df53a88a981f99fc607fa4a5bba582058cbfa27",
+    "pest_full_log": "b4068b6dde498bff1ffb1c31efaeb2d4f5a9ba03de2e1d0ef46041a9c6a3a521",
+    "pest_full_junit": "d948e894c8b179ae1ecd20642d0f009bf393bb266da7c56a7855904816d3afee",
+    "shell_junit": "5bdc5752c606aedd01cc8b78d7afe3f2954dacd77a8e29fa85f919582336b743",
+    "ui15_junit": "831d08bd05c66c3ccb5922446a6d6fb9b91c9efed716dd95aab0beccc275de1b",
+    "pint": "97ffb90338aa7a0bb117a2d931ae9bb35e85c75c34204a861b3c5d9a34fd8fa6",
+    "larastan_serial": "f31f8f4c20b64e5e6dce9563ec2c9350ca12d02d0669e8e7013f45e97cafe1ab",
+    "spa_manifest": "7b5bb79fe8e940a88e14310d2dcd886e0e26a96e19d1398c4701c0b1ab039f1e",
+    "spa_index": "4ec79113d3a38107986697b510a27ed6809b28261150ff005b6461d57a2998d3"
+  },
+  "dep_acceptance": {
+    "01": {
+      "status": "VERIFIED",
+      "evidence": "Linked worktree, empty entry index, live main, and accepted PR 70 merge/tree verified. Prior Wallet result reused."
+    },
+    "02": {
+      "status": "VERIFIED",
+      "evidence": "Both accepted baseline blobs and before matrices verified. Composer 16 advisories across 8 packages. npm 19 affected packages, including 2 high and 17 moderate."
+    },
+    "03": {
+      "status": "VERIFIED",
+      "evidence": "Eight compatible Composer updates. npm changed only scoped overrides in the manifest and the reviewed lock paths."
+    },
+    "04": {
+      "status": "VERIFIED",
+      "evidence": "Live strict Composer validation, locked Composer audit and npm high-threshold audit exited zero. Installed exact-CI audit logs also exited zero. Publication scans run at staging and commit boundaries."
+    },
+    "05": {
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Raw final Vitest and Pest logs, JUnit, generated guards and build match the handoff inputs. Hosted E2E, Docker and CI history scan are tracked separately."
+    },
+    "06": {
+      "status": "VERIFIED",
+      "evidence": "Exact delta and generated guards preserve application, authority, content, and platform contracts."
+    },
+    "07": {
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Read-only inspection of attached command ledger, isolated services, before/after isolation evidence and publication event chain."
+    },
+    "08": {
+      "status": "VERIFIED",
+      "evidence": "Immutable v1 and v2 with a separately hashed independent closeout inventory and rollback evidence."
+    }
+  },
+  "recovery_acceptance": {
+    "01": {
+      "status": "VERIFIED",
+      "evidence": "Role of retained v4 Plan, guardrails, owner-selected REM scope and addendum confirmed."
+    },
+    "02": {
+      "status": "VERIFIED",
+      "evidence": "REM-DEP-004 only. Every candidate path belongs to scope."
+    },
+    "03": {
+      "status": "VERIFIED",
+      "evidence": "Accepted predecessor PR 70 merged as the current main. No stack requested or justified."
+    },
+    "04": {
+      "status": "VERIFIED",
+      "evidence": "Exact branch, base/tree, common Git directory, raw paths and status authenticated."
+    },
+    "05": {
+      "status": "VERIFIED",
+      "evidence": "No API, schema/migration, permission, content, or generated-contract changes. Existing guards passed."
+    },
+    "06": {
+      "status": "VERIFIED",
+      "evidence": "PostgreSQL 16.14 in dedicated phase environment. Clean lock-derived installs and isolation/canary evidence."
+    },
+    "07": {
+      "status": "VERIFIED",
+      "evidence": "HEAD/GET denial and success plus trusted-host controls in the new test. Existing UI-15 authorization group passed."
+    },
+    "08": {
+      "status": "VERIFIED",
+      "evidence": "No money or state-machine mutation in the path delta. Exact full Pest evidence includes retained application invariants."
+    },
+    "09": {
+      "status": "VERIFIED",
+      "evidence": "No partner, signing, provider client, or approval changes in the source delta. Existing contracts remain in the full suite."
+    },
+    "10": {
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Frontend gates and generated controls verified. Exact-head Linux Playwright remains a release gate."
+    },
+    "11": {
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Pint, Larastan level 8, Pest, ClamAV and both audit logs verified. Staged and outgoing ranges are scanned at their Git boundaries."
+    },
+    "12": {
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Only read-only operations and evidence authoring at audit snapshot. Event ledger below supports ordinary publication."
+    },
+    "13": {
+      "status": "VERIFIED",
+      "evidence": "Inherited advisory records include the bug-fix protocol. Historical gate failures are preserved. Digest-label discrepancy corrected in this addendum."
+    },
+    "14": {
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Phase records and candidate hashes verified. Staged/commit checks follow after this snapshot."
+    },
+    "15": {
+      "status": "PENDING_AT_SNAPSHOT",
+      "evidence": "No remote feature branch or PR at audit entry. Ordinary main-based publication."
+    },
+    "16": {
+      "status": "PENDING_AT_SNAPSHOT",
+      "evidence": "Four binding Actions checks and Playwright require current-head success."
+    },
+    "17": {
+      "status": "PENDING_AT_SNAPSHOT",
+      "evidence": "Active ruleset has zero approving reviews, zero bypass actors and strict up-to-date status checks. PR final eligibility checked after CI."
+    },
+    "18": {
+      "status": "PENDING_AT_SNAPSHOT",
+      "evidence": "Ordinary merge and fast-forward synchronized main depend on required hosted results."
+    },
+    "19": {
+      "status": "NOT_APPLICABLE",
+      "evidence": "Ordinary main-based phase. No deferred or authorized stack."
+    },
+    "20": {
+      "status": "VERIFIED",
+      "evidence": "No activation or changes to Wallet, Approval, legal, feature gating or financial controls. SEC-P00-01 stays separately scoped."
+    }
+  },
+  "command_events": [
+    {
+      "operation": "Git reads and evidence verification",
+      "cwd": "REM-DEP-004 linked worktree",
+      "commands": [
+        "git rev-parse",
+        "git status --porcelain=v1 -z --untracked-files=all",
+        "git ls-tree",
+        "git cat-file blob",
+        "git diff --check",
+        "git config --show-origin",
+        "git check-attr",
+        "git ls-remote --heads origin main security/rem-dep-004-composer-advisories",
+        "docker inspect",
+        "docker cp CONTAINER:PATH -"
+      ],
+      "status": "TRACED_SAFE",
+      "basis": "Native read commands. Docker archive reads used the stopped phase containers. No service start, Git transport mutation or workspace switch."
+    },
+    {
+      "operation": "Current locked advisory audits",
+      "cwd": "REM-DEP-004 linked worktree",
+      "commands": [
+        "composer --no-plugins --no-interaction validate --strict",
+        "composer --no-plugins --no-interaction audit --locked --format=json",
+        "node npm-cli.js audit --package-lock-only --ignore-scripts --registry=https://registry.npmjs.org/ --audit-level=high --json"
+      ],
+      "status": "TRACED_SAFE",
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "basis": "Read-only with respect to repo. Inspected launchers, no Composer plugin load, no npm install/fix or lifecycle scripts. The original pinned installed-tree audits were verified separately."
+    },
+    {
+      "operation": "Stage, scan and commit",
+      "cwd": "REM-DEP-004 linked worktree",
+      "commands": [
+        "git --literal-pathspecs add -- exact reviewed allowlist",
+        "git diff --cached --check",
+        "gitleaks git --staged --redact --config .gitleaks.toml",
+        "git diff --cached --binary | gitleaks stdin --redact --config .gitleaks.toml",
+        "git commit -m message",
+        "gitleaks git --redact --config .gitleaks.toml --log-opts base..HEAD",
+        "git log -p --binary base..HEAD | gitleaks stdin --redact --config .gitleaks.toml"
+      ],
+      "status": "TRACED_SAFE",
+      "basis": "No effective custom hooksPath, signing or fsmonitor. Active hooks directory contains samples only. Tracked pre-commit is voluntarily replicated by explicit staged scan. Phase paths have no external clean filter. Binary streams preserved for all-patch scanner."
+    },
+    {
+      "operation": "Push, open PR, observe required CI and ordinary eligible merge",
+      "cwd": "REM-DEP-004 linked worktree only",
+      "commands": [
+        "git push origin HEAD:refs/heads/security/rem-dep-004-composer-advisories",
+        "gh pr create -R ikrome002-design/servana --head security/rem-dep-004-composer-advisories --base main",
+        "gh run view -R ikrome002-design/servana",
+        "gh pr merge -R ikrome002-design/servana --match-head-commit verified_sha --merge"
+      ],
+      "status": "TRACED_WITH_VISIBILITY_LIMIT",
+      "basis": "Authenticated repo hooks empty. Sole enabled workflow is CI, scoped to pull requests targeting main and pushes to main. No dispatch, schedule, release, deployment or image publication step. Actions and Sentry were the only observed historical check-suite consumers. Public Sentry integration code routes relevant events to Sentry source tracking, check metrics and its own conditionally configured Seer workflows. No Codex Daybreak integration found in these paths. App-private settings were outside REST token visibility. GitHub Ruleset 17624771 governs ordinary merges."
+    }
+  ],
+  "workflow_sha256": "5c426708add8a90a593eba0a2b4fcbaf5f8f8d3f5febbf15ff4f92b23399a58f",
+  "known_external_consumer": {
+    "app": "sentry",
+    "webhook_source_blob": "ce211ef8aa185ba3c43cb271eb969833fde69829",
+    "scope": "observed in predecessor check suites, with no Sentry check runs or reviews on the accepted or PR head"
+  },
+  "incident": "NO_UNEXPECTED_CHANGE_OBSERVED for previously inspected scope. Original owner checkout and unrelated Wallet resources were left in place."
+}

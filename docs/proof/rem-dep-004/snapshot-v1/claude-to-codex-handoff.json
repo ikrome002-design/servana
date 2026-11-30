@@ -1,0 +1,129 @@
+{
+  "proof_id": "REM-DEP-004",
+  "generated_by": "agent scratchpad make-handoff.mjs (outside the repository)",
+  "generated_at": "2026-11-30T00:30:15.054Z",
+  "worktree": "F:\\Files\\Business\\Unlocked\\Citrus Labs\\Research & Development\\Servana worktrees\\rem-dep-004",
+  "branch": "security/rem-dep-004-composer-advisories",
+  "head": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+  "expected_head": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+  "head_unchanged": true,
+  "baseline_tree": "9ac5b9c1fb8eaa13182d3bb4bddc4ac01aa505c4",
+  "expected_pr_base": "main",
+  "index_staged_paths": [],
+  "index_clean": true,
+  "covered_count": 10,
+  "covered_set_sha256": "42172c21628012d6bd5829ca0aeb58ac6ba4e16a53d6aefb17b867a913a5311a",
+  "covered_set_rule": "sha256 over bytewise-UTF-8-sorted lines `path\\0sha256\\n` of every changed path except the manifest and its companion .md",
+  "self_exclusion": {
+    "manifest": "docs/proof/rem-dep-004/claude-to-codex-handoff.json",
+    "companion_digest_carrier": "docs/proof/rem-dep-004/claude-to-codex-handoff.md",
+    "recorded_as_intended_paths": true
+  },
+  "paths": [
+    {
+      "path": "composer.lock",
+      "index_worktree": " M",
+      "size": 407306,
+      "sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310",
+      "mode": "100644",
+      "change": "modified",
+      "baseline_blob": "e69b37797061eafcd38039b4c3fe6111e688e6ef",
+      "baseline_mode": "100644",
+      "baseline_sha256": "0212cfdbf17e7acade4ed5954ee128d5745bf3ff1e7d2142e6b6804e78ebee97"
+    },
+    {
+      "path": "docs/CHANGELOG.md",
+      "index_worktree": " M",
+      "size": 414717,
+      "sha256": "6548f646c6fccb8803e30e9738167b78ee7a019caac0f2cbd3d6fbfd2bdfe6c0",
+      "mode": "100644",
+      "change": "modified",
+      "baseline_blob": "11889842f2bad35cd3c0086e011ff68f2d3f4746",
+      "baseline_mode": "100644",
+      "baseline_sha256": "76138f54cbedc97b708cf1f503aa7bcceb76e650d6b306bc2fcff97207bc3dad"
+    },
+    {
+      "path": "docs/PROGRESS.md",
+      "index_worktree": " M",
+      "size": 550962,
+      "sha256": "543bbd14dafc2d84411c81ad52fcee5bc8ee15914996780ab4d5569da665e3d5",
+      "mode": "100644",
+      "change": "modified",
+      "baseline_blob": "4ded03c76168784f20228d5590d0f39cc528be76",
+      "baseline_mode": "100644",
+      "baseline_sha256": "d306c2aad21ff02117a9c22e6e9453774bdac968764ed9c613a4d897f365a450"
+    },
+    {
+      "path": "docs/proof/rem-dep-004.md",
+      "index_worktree": "??",
+      "size": 18931,
+      "sha256": "b1f175ee630030527a0603bb53150efecd4fb64b6963f713eb4b0b51c9e914fe",
+      "mode": "100644",
+      "change": "added"
+    },
+    {
+      "path": "docs/proof/rem-dep-004/advisory-matrix.json",
+      "index_worktree": "??",
+      "size": 21342,
+      "sha256": "866d61ff41f9177a4649ca5c2b12d2ffa48c44b8abc28dc8d6e3e58234a5acd2",
+      "mode": "100644",
+      "change": "added"
+    },
+    {
+      "path": "docs/proof/rem-dep-004/claude-to-codex-handoff.json",
+      "index_worktree": "??",
+      "change": "added",
+      "self_excluded": true
+    },
+    {
+      "path": "docs/proof/rem-dep-004/claude-to-codex-handoff.md",
+      "index_worktree": "??",
+      "change": "added",
+      "self_excluded": true
+    },
+    {
+      "path": "docs/proof/rem-dep-004/command-event-trace.json",
+      "index_worktree": "??",
+      "size": 6961,
+      "sha256": "913cac1b55b4ab915891aa5beca39326df729ca0478c729edf990f789acff532",
+      "mode": "100644",
+      "change": "added"
+    },
+    {
+      "path": "docs/proof/rem-dep-004/phase-entry.json",
+      "index_worktree": "??",
+      "size": 5968,
+      "sha256": "6ec385035a8709b001820792c2fb6790120131d12013669367beeae598e9e7eb",
+      "mode": "100644",
+      "change": "added"
+    },
+    {
+      "path": "docs/proof/rem-dep-004/test-matrix.json",
+      "index_worktree": "??",
+      "size": 9407,
+      "sha256": "10e69a400a722b75d99546de1f0ac145a175a7a34fa946cfcf5e685c1969f49a",
+      "mode": "100644",
+      "change": "added"
+    },
+    {
+      "path": "docs/remediation/register.yaml",
+      "index_worktree": " M",
+      "size": 121251,
+      "sha256": "a01e926dba11898602223b4ed77fcbf1c057549c3f883673a9d867c1c493126b",
+      "mode": "100644",
+      "change": "modified",
+      "baseline_blob": "1460a9d3777e28e07bcbca813dc6fe6bab452d54",
+      "baseline_mode": "100644",
+      "baseline_sha256": "435ae9363e6c54478319ffffd5d832bdbe9a58464e757c554172046fc6f0e23c"
+    },
+    {
+      "path": "tests/Feature/Security/RemDep004AdvisoryRegressionTest.php",
+      "index_worktree": "??",
+      "size": 7572,
+      "sha256": "7fe1e78054eddc7a2d32a0202d25c6a73b57f851ac57314a5226bec371069701",
+      "mode": "100644",
+      "change": "added"
+    }
+  ],
+  "owner_p00_checkout": "F:\\Files\\Business\\Unlocked\\Citrus Labs\\Research & Development\\Servana — untouched (see proof §6/§7)"
+}

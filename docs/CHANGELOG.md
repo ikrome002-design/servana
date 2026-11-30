@@ -6,6 +6,32 @@ roadmap (Plan §§79–80), which supersedes the old §27 roadmap.
 
 ## [Unreleased]
 
+### REM-DEP-004 — inherited Composer and npm advisory remediation (`security/rem-dep-004-composer-advisories`) — in_progress; unstaged handoff to Codex
+
+Base `b3e7537…` (PR #70 merge). Owner-authorized dependency remediation (Composer 2026-11-29; scope
+expanded to npm 2026-11-30, same ID and branch); proof [`docs/proof/rem-dep-004.md`](proof/rem-dep-004.md).
+
+- **Security** — `composer.lock` moves exactly the eight packages named by 16 advisories published
+  after PR #70's CI: `laravel/framework` v12.69.3 → v12.71.0 (first fixed release on the 12 line),
+  `symfony/filesystem` v7.4.11 → v7.4.25, `symfony/http-foundation` v7.4.21 → v7.4.25,
+  `symfony/http-kernel` v7.4.13 → v7.4.25, `symfony/mailer` v7.4.12 → v7.4.24, `symfony/mime`
+  v7.4.13 → v7.4.24, `symfony/routing` v7.4.13 → v7.4.24, `symfony/yaml` (dev) v7.4.21 → v7.4.25.
+  No install/removal, no `composer.json` or `content-hash` change, no audit ignore. `composer audit`
+  (locked and the exact CI command after a clean install on PHP 8.3) exits 0.
+- **Tests** — `tests/Feature/Security/RemDep004AdvisoryRegressionTest.php`: fixed-version floors,
+  Laravel 12 pin, forged forwarded headers cannot steer generated URLs (with a trusted-proxy positive
+  control), HEAD meets the same authentication boundary as GET, MIME parameter-name injection refused.
+- **Security (npm)** — `package-lock.json` resolves the 19 inherited npm findings (2 high, 17
+  moderate; 12 distinct advisories, all published after PR #70): `follow-redirects` 1.16.0 → 1.16.3
+  (runtime via axios), `vite` 8.1.5 → 8.1.7 (with `rolldown` 1.1.8), `vitest`/`@vitest/*` 4.1.11 →
+  4.1.12, `eslint` 10.8.0 → 10.15.0, `typescript-eslint` 8.65.0 → 8.73.0, `minimatch` 10.2.5 →
+  11.0.9, `glob` 10.5.0 → 14.0.7. `package.json` changes only `overrides`: the four existing
+  minimatch overrides move ^10.2.5 → ^11.0.1 and one scoped `js-beautify > glob ^14.0.2` is added;
+  no dependency range, Node/npm pin or CI step changes. `npm audit` reports 0 vulnerabilities at every
+  severity after a clean `npm ci` on Node 20 / npm 10.8.2.
+- **Not changed** — application code, routes, schema (132 migrations), permissions, money, OpenAPI,
+  generated artifacts, CI, legal copy, owner assets.
+
 ### LOCAL-UAT-001 — complete-application local browser readiness (`phase-local-browser-uat-001`) — local_complete; product-owner UAT pending
 
 Base `c7e963c8…` (PR #69 merge). Makes the whole implemented application usable in an ordinary Windows

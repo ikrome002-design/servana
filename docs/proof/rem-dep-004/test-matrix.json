@@ -1,0 +1,412 @@
+{
+  "proof_id": "REM-DEP-004",
+  "record": "Local verification of the REM-DEP-004 candidate. `gates` = first run (2026-11-29, Composer-only candidate; historical, unchanged). `npm_expansion` = final candidate after the 2026-11-30 npm scope expansion.",
+  "candidate_inputs": {
+    "composer.lock_sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310",
+    "composer.json_sha256": "3294993ac8ee1f2d02ccda47d440362f32b4208a0b08381361a44d1d7f8b5d41 (unchanged)",
+    "package-lock.json_sha256": "575d048bdd6c075ea71677ed8bf77d7332de96b08148e078e0f4af761f63fc43 (unchanged, blob 8aa7a14c)",
+    "regression_test_sha256": "7fe1e78054eddc7a2d32a0202d25c6a73b57f851ac57314a5226bec371069701",
+    "source_identity": "Scratch git clone of the REM-DEP-004 worktree branch at b3e7537 (5,421 tracked files, .git and .github retained) with the identical lock, test and record files copied in; `git status` of clone and worktree list the same changed paths. The clone exists because Docker Desktop cannot bind-mount the F: drive (recorded in P00)."
+  },
+  "environment": {
+    "php": "servana-app:dev image (PHP 8.3.35 NTS, pdo_pgsql, redis, intl, gd, bcmath, pcntl, zip, opcache); Composer 2.9.8 phar for install/audit (same version that solved the lock)",
+    "node": "node:20-alpine, Node v20.20.2 (CI pins Node 20; engines >=20 <21)",
+    "services": "postgres:16-alpine (PostgreSQL 16.14, scram-sha-256 host AND local auth), redis:7-alpine, getmeili/meilisearch:v1.10 (MEILI_MASTER_KEY=ciMasterKey as in CI), clamav/clamav-debian:1.4 — all in one network namespace on 127.0.0.1 like CI service containers; containers/volumes labelled servana.phase=rem-dep-004",
+    "env": "CI values: DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_DATABASE=servana_test DB_USERNAME/PASSWORD=servana, REDIS 127.0.0.1:6379, CLAMAV 127.0.0.1:3310 timeouts 3/30, MEILISEARCH_HOST/KEY for the full suite; .env copied from .env.example + key:generate (as CI)",
+    "db_isolation": "Fresh disposable server; before tests only postgres/servana_test(empty)/templates existed; wrong and missing passwords rejected (FATAL password authentication failed / fe_sendauth). LUAT-D03 canary: database `servana` with table rem_dep_004_canary row (1,'canary', md5 1a93b59c9a4c9da9b85259447e678c76) created before the suite and intact after it; the suite created only servana_test_test_1..4.",
+    "network_constraint": "Docker VM outbound TLS resets (packagist, api.github.com, registry.npmjs.org: 'unexpected eof' / 'Connection reset by peer'); host network healthy. Dependencies were downloaded on the host into scratch caches from the exact locks and installed OFFLINE inside the pinned containers (COMPOSER_DISABLE_NETWORK=1; npm ci --offline)."
+  },
+  "gates": [
+    {
+      "gate": "composer validate --strict",
+      "where": "host + container",
+      "exit": 0
+    },
+    {
+      "gate": "composer audit --locked (before)",
+      "where": "host Composer 2.9.8",
+      "exit": 1,
+      "result": "16 advisories / 8 packages"
+    },
+    {
+      "gate": "composer audit --locked (after)",
+      "where": "host Composer 2.9.8",
+      "exit": 0,
+      "result": "No security vulnerability advisories found; abandoned []"
+    },
+    {
+      "gate": "composer install (clean, from candidate lock)",
+      "where": "PHP 8.3.35 container, empty vendor volume",
+      "exit": 0,
+      "result": "Package operations: 148 installs, 0 updates, 0 removals; post-autoload-dump + package:discover ran; installed source references of the 8 packages equal the lock; artisan reports Laravel Framework 12.71.0"
+    },
+    {
+      "gate": "composer audit --no-interaction (exact CI step, installed packages)",
+      "where": "PHP 8.3.35 container",
+      "exit": 0,
+      "result": "No security vulnerability advisories found."
+    },
+    {
+      "gate": "Pint --test (composer pint -- --test)",
+      "exit": 0,
+      "result": "PASS 1,952 files; focused re-check of the corrected regression test PASS 1 file"
+    },
+    {
+      "gate": "Larastan level 8 (phpstan analyse --memory-limit=512M, parallel)",
+      "exit": 1,
+      "result": "NOT A CODE FINDING: 'Internal error: Child process timed out after 600.0 seconds … while communicating with parallel worker' on two runs (the first overlapped a Docker Desktop engine outage; VM load average ~37). processTimeout NOT raised."
+    },
+    {
+      "gate": "Larastan level 8 (phpstan analyse --memory-limit=2G --debug, same phpstan.neon, serial)",
+      "exit": 0,
+      "result": "[OK] No errors — 1,494 files analysed (845 s). --debug only disables parallel workers; configuration, level, paths and rules unchanged."
+    },
+    {
+      "gate": "Pest focused advisory-surface set (9 files)",
+      "exit": 0,
+      "result": "106 tests / 642 assertions / 0 failures / 0 skipped (after correcting the new test's expected origin, see proof §5)"
+    },
+    {
+      "gate": "Pest ClamAvEicarIntegrationTest --fail-on-skipped (CI step)",
+      "exit": 0,
+      "result": "3 tests / 7 assertions, genuine clamd"
+    },
+    {
+      "gate": "Pest tests/Feature/Traceability --fail-on-skipped (CI step)",
+      "exit": 0,
+      "result": "15 tests / 20 assertions (includes the new REM-DEP-004 register entry)"
+    },
+    {
+      "gate": "Pest tests/Feature/Performance (CI step)",
+      "exit": 0,
+      "result": "26 tests / 95 assertions / 1 skipped (ApiLatencyBenchmarkTest, opt-in SERVANA_RUN_BENCHMARK — same as CI)"
+    },
+    {
+      "gate": "Pest UI-15 security set (CI step)",
+      "exit": 0,
+      "result": "233 tests / 6,562 assertions / 0 skipped"
+    },
+    {
+      "gate": "php artisan test --parallel (CI step, 4 processes)",
+      "exit": 0,
+      "result": "3,121 passed / 11 skipped / 0 failed / 0 errors / 50,339 assertions (2,037 s)",
+      "skips": {
+        "node_absent_in_php_image (6; CI backend job has Node and runs them; equivalents passed in the Node container)": [
+          "Ui05GeneratedArtifactStalenessTest x4 (content, landing images, UI source inventory, generator guards)",
+          "DesignTokenGenerationTest: generator deterministic when Node is available",
+          "Ui06GeneratedArtifactStalenessTest: UI-06 audit artifacts up to date"
+        ],
+        "explicit_future_resource_placeholders (4; pre-existing, unchanged)": [
+          "FutureResourceIsolationTest: invoices (Phase 17), cross-branch payments (Phase 18), unscoped export (Phase 18/19), personnel queue",
+          "note: two are reported under their dataset names ('GET /invoices/{ulid-of-other-merchant} → 404', 'Finance of Branch X lists payments of Branch Y')"
+        ],
+        "opt_in_benchmark (1)": [
+          "ApiLatencyBenchmarkTest (SERVANA_RUN_BENCHMARK=1)"
+        ]
+      }
+    },
+    {
+      "gate": "npm ci --offline",
+      "where": "Node 20.20.2 container",
+      "exit": 0,
+      "result": "added 339 packages"
+    },
+    {
+      "gate": "npm run lint",
+      "exit": 0
+    },
+    {
+      "gate": "npm run typecheck (vue-tsc)",
+      "exit": 0
+    },
+    {
+      "gate": "npm run api:contract:check",
+      "exit": 0
+    },
+    {
+      "gate": "vitest screenInventory.spec.ts",
+      "exit": 0
+    },
+    {
+      "gate": "generate-account-hosts --check / generate-design-tokens --check / content:check / assets:check / ui05-negative-controls / generate-ui06-artifacts --check / nav:check / nav:negative-controls / ui17-edge-security-contract",
+      "exit": 0
+    },
+    {
+      "gate": "npm run test (Vitest, default file parallelism)",
+      "exit": 1,
+      "result": "1,326 passed / 2 failed: both 'Test timed out in 5000ms' (6.6 s, 8.7 s) + worker pool shutdown timeouts; focused rerun of the 12 implicated files: 6 different tests timed out (7.6–18 s), the 2 earlier ones passed — host starvation signature. testTimeout NOT raised."
+    },
+    {
+      "gate": "npm run test -- --no-file-parallelism (same config and 5 s timeout)",
+      "exit": 1,
+      "result": "155 files: 1,472 passed / 2 failed, both Test timed out in 5000ms (PublicPages.spec.ts > PublicLegalPage merchant_audit data-policy and privacy-policy); focused rerun of PublicPages.spec.ts alone: 79/79 passed in 26 s. Every failure across all runs is a timeout and the failing set differs per run; no assertion failure observed. NOT GREEN LOCALLY; hosted CI decides."
+    },
+    {
+      "gate": "npm run build",
+      "exit": 0,
+      "result": "vue-tsc + vite build (5 m 10 s); public/spa manifest consumed by the backend shell tests"
+    },
+    {
+      "gate": "ui17-bundle-budget / ui17-negative-controls",
+      "exit": 0
+    },
+    {
+      "gate": "npm audit --audit-level=high (host, unchanged package-lock)",
+      "exit": 1,
+      "result": "2 high (vite 8.1.5 dev: GHSA-587h-7wmj-h5pm …; follow-redirects 1.16.0 runtime via axios: GHSA-q3jh-wrc6-jgq8, GHSA-8r9p-f939-6h3c, GHSA-mrwp-f3q8-3g9p) + 17 moderate; `npm audit fix --dry-run --package-lock-only` changes nothing. SEPARATE FINDING, out of REM-DEP-004 scope (frontend dependencies unchanged)."
+    },
+    {
+      "gate": "gitleaks (changed paths)",
+      "exit": 0,
+      "result": "gitleaks 8.30.1 dir scan of the 10 changed files with .gitleaks.toml: no leaks; git diff | gitleaks stdin (includes composer.lock, which the path allowlist would otherwise skip): no leaks"
+    }
+  ],
+  "not_executed_locally": [
+    {
+      "gate": "CI Docker job (dev/prod image builds, eight-host smokes, UI-16 production-origin browser gate, UI-17 edge smoke)",
+      "reason": "image builds need apk/npm/composer network inside BuildKit; the Docker VM's outbound TLS is broken and the engine itself failed with HTTP 500 for ~15 min during this session. Not restarted (shared with Wallet resources). Required on hosted CI."
+    },
+    {
+      "gate": "CI E2E — Playwright (1,600+ Chromium tests against a Vite preview build)",
+      "reason": "browser download needs network in the container; the suite exercises the static SPA (no PHP) and the frontend dependency set is unchanged, but it is still a required hosted check."
+    },
+    {
+      "gate": "Security — gitleaks-action over full history",
+      "reason": "hosted only; local changed-path scan above."
+    }
+  ],
+  "npm_expansion": {
+    "when": "2026-11-30",
+    "candidate_inputs": {
+      "composer.lock_sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310 (unchanged since the first run)",
+      "composer.json_sha256": "3294993ac8ee1f2d02ccda47d440362f32b4208a0b08381361a44d1d7f8b5d41 (unchanged)",
+      "package.json_sha256": "075c949bf07523482662a8b66711f6d2e8b7d778d806121f683eece1fd931edb (baseline 636ef046…; overrides only)",
+      "package-lock.json_sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4 (baseline 575d048b…)",
+      "regression_test_sha256": "7fe1e78054eddc7a2d32a0202d25c6a73b57f851ac57314a5226bec371069701 (unchanged)",
+      "spa_build_tree_sha256": "4e3a4a1611c640f14cd49c6e9921a94428d07c0efa062be4e38e22eca5b35195 (707 files of public/spa from the final `npm run build`; same digest in the Node and PHP candidates)",
+      "source_identity": "Scratch git clone of the REM branch (HEAD b3e7537, .git and .github retained) with the identical changed files; Node gates ran on a container-local ext4 copy of it (/srv/cand, tar of the clone excluding node_modules, vendor, public/spa, test-results; lock/manifest/test hashes re-verified after copy); PHP gates ran on the clone with the final build copied in."
+    },
+    "environment_correction": {
+      "hypothesis_tested": "First-run Vitest timeouts and slow gates were infrastructure contention: Docker VM load ~37 with the Node tree served over the 9p bind mount of C:, concurrent PHP jobs, and engine/TLS faults.",
+      "preflight": "Docker engine 29.9.3 responsive; VM 4 CPU / 3.77 GiB, 20 other running containers (Wallet and p00f-*, untouched); remdep004-node load 1.1, 2.68 GiB available, 852 GiB disk free; registry TLS from the container OK (after first-run resets); images node:20-alpine (Node 20.20.2 / npm 10.8.2) and servana-app:dev (PHP 8.3.35) as in the first run.",
+      "corrections": [
+        "Node gates moved from the 9p bind mount to container-local ext4 (/srv/cand) — same commands, config, CI order and 5 s Vitest timeout.",
+        "All heavy jobs run strictly sequentially: frontend gates with no PHP job running; remdep004-node stopped (filesystem kept) before the PHP suite.",
+        "Clean lock-derived npm ci with a native-binding load check (attempt 1 was discarded because npm silently skipped an optional binding whose fetch failed)."
+      ],
+      "effect": "lint 438 s -> 32 s, vue-tsc 487 s -> 64 s, full Vitest 3,545 s -> 214 s, build 867 s -> 78 s.",
+      "unchanged": "No timeout, coverage, assertion, negative control, test configuration, skip or legal document was changed."
+    },
+    "prior_vitest_logs_preserved": {
+      "location": "agent scratch prior-fe-logs (copied from remdep004-node /tmp/fe before any rerun)",
+      "sha256": {
+        "vitest.log (parallel)": "6aa86947623d4221117d5153929038ab5cb7ceed0cece2d5ae97456657fd01df",
+        "vitest-rerun.log (focused rerun)": "a826dd801fd83d0770c143fc576c4ee9c342b28bf3df2a508cfa943b8eda0ee9",
+        "vitest-serial.log (--no-file-parallelism)": "f0a55019f1628c4f9dbaf3e9324dcb1324f4dfb589295abf14b69a329674d3d2"
+      },
+      "failing_tests_first_run": [
+        "parallel: SvUi14Primitives.spec.ts > SvTonalPageHeader owns the single h1 and keeps the SvPageHeader test hooks (6.6 s)",
+        "parallel: FinanceAuditView.spec.ts > reads the finance segment endpoint, reflects MFA-required access, and masks values (8.7 s)",
+        "focused rerun: roleDocuments.spec.ts > resolves every role its own landing and FAQ document (8.9 s); CashUp.spec.ts x2 (18.0 s, 13.1 s); FrontOfficeExperiencePages.spec.ts > renders the server-owned service flow and names the closed recovery gate (10.9 s); PlatformFeeConfigSection.spec.ts > renders the canonical \"Shared\" tier label (9.6 s); PreferredFeeRulesSection.spec.ts > requires a service only for service scope (7.6 s)",
+        "serial: PublicPages.spec.ts > PublicLegalPage > serves merchant_audit's own data-policy (5.6 s) and privacy-policy (8.5 s)"
+      ],
+      "note": "Every first-run failure was \"Test timed out in 5000ms\"; no assertion failure in any run."
+    },
+    "gates": [
+      {
+        "gate": "npm audit --json (before, unchanged lock)",
+        "where": "host npm 11.12.1, scratch copy",
+        "exit": 1,
+        "result": "19 vulnerable packages: 2 high, 17 moderate (12 distinct advisories); see npm-advisory-matrix.json"
+      },
+      {
+        "gate": "npm ci (clean, from the candidate lock, scripts as CI) — attempt 1",
+        "where": "Node 20.20.2 / npm 10.8.2, /srv/cand",
+        "exit": 0,
+        "result": "INVALID: optional @rolldown/binding-linux-x64-musl fetch failed silently (debug log: \"reify failed optional dependency\"); screen-inventory then failed to load rolldown. Attempt discarded; logs kept."
+      },
+      {
+        "gate": "npm ci (clean) — attempt 2",
+        "exit": 0,
+        "result": "added 321 packages (27 s); vue-demi postinstall only"
+      },
+      {
+        "gate": "native-binding load check (rolldown, lightningcss, @tailwindcss/oxide)",
+        "exit": 0
+      },
+      {
+        "gate": "npm ls --all",
+        "exit": 0,
+        "result": "no missing, invalid, extraneous or unmet peer"
+      },
+      {
+        "gate": "npm audit --audit-level=high (exact CI step)",
+        "exit": 0
+      },
+      {
+        "gate": "npm audit --json (final candidate)",
+        "exit": 0,
+        "result": "0 vulnerabilities (info 0, low 0, moderate 0, high 0, critical 0); 396 dependencies (prod 57, dev 340, optional 90)"
+      },
+      {
+        "gate": "composer audit --locked (re-check against current advisory data)",
+        "where": "host Composer 2.9.8",
+        "exit": 0,
+        "result": "advisories [], abandoned []"
+      },
+      {
+        "gate": "composer validate --strict",
+        "exit": 0
+      },
+      {
+        "gate": "composer audit --no-interaction (exact CI step, installed vendor)",
+        "where": "remdep004-php",
+        "exit": 0
+      },
+      {
+        "gate": "npm run lint",
+        "exit": 0,
+        "seconds": 32
+      },
+      {
+        "gate": "npm run typecheck (vue-tsc)",
+        "exit": 0,
+        "seconds": 64
+      },
+      {
+        "gate": "npm run api:contract:check",
+        "exit": 0
+      },
+      {
+        "gate": "npx vitest run src/screens/screenInventory.spec.ts",
+        "exit": 0
+      },
+      {
+        "gate": "generate-account-hosts --check / generate-design-tokens --check / content:check / assets:check / ui05-negative-controls / generate-ui06-artifacts --check / nav:check / nav:negative-controls / ui17-edge-security-contract",
+        "exit": 0
+      },
+      {
+        "gate": "Vitest focused diagnostic (12 files: axios client/store/page specs + every first-run timeout file), cold cache, before the full run",
+        "exit": 1,
+        "result": "160 passed / 2 failed, both \"Test timed out in 5000ms\": FrontOfficeExperiencePages.spec.ts > renders the server-owned service flow and names the closed recovery gate (18.4 s); PreferredFeeRulesSection.spec.ts > shows an active rule as read-only (no in-place edit; supersede offered) (10.9 s). DIAGNOSTIC, not gate evidence; disclosed."
+      },
+      {
+        "gate": "npm run test (full Vitest, exact CI command, default file parallelism, 5 s timeout) — the single stabilized full run",
+        "exit": 0,
+        "result": "155 files, 1,474 passed / 0 failed / 0 skipped (212.7 s). The two diagnostic timeouts ran in this run in 492 ms (3 tests) and 488 ms (5 tests)."
+      },
+      {
+        "gate": "Vitest cold-cache diagnostic: the two files alone (node_modules/.vite moved aside)",
+        "exit": 0,
+        "result": "8/8 passed; the two tests 215 ms and 229 ms. Conclusion: stalls appear only under concurrent cold-start load on this 4-vCPU VM; pre-existing (the same files timed out on the old dependency set in the first run); not dependency-caused; no test changed."
+      },
+      {
+        "gate": "npm run build (vue-tsc + vite 8.1.7/rolldown 1.1.8)",
+        "exit": 0,
+        "seconds": 78
+      },
+      {
+        "gate": "ui17-bundle-budget / ui17-negative-controls",
+        "exit": 0,
+        "result": "budgets met; 18/18 controls behaved as required"
+      },
+      {
+        "gate": "production bundle exposure check (follow-redirects)",
+        "exit": 0,
+        "result": "string \"follow-redirects\" absent from all 707 public/spa files; only the axios config key name beforeRedirect appears (apiClient chunk); axios browser field maps lib/adapters/http.js to null"
+      },
+      {
+        "gate": "Pest shell contracts against the final build (AccountHostShellContractTest, Ui17ShellCriticalPathTest) + RemDep004AdvisoryRegressionTest",
+        "exit": 0,
+        "result": "35 passed / 690 assertions"
+      },
+      {
+        "gate": "Pest UI-15 security set (CI step, after the build as in CI)",
+        "exit": 0,
+        "result": "233 passed / 6,562 assertions / 0 skipped"
+      },
+      {
+        "gate": "php artisan test --parallel (CI step, final candidate and build)",
+        "exit": 0,
+        "result": "3,121 passed / 11 skipped / 0 failed / 0 errors / 50,339 assertions (2,190 s, 4 processes); junit tests=3132 failures=0 errors=0 skipped=11; LUAT-D03 canary row 1|canary md5(note) 1a93b59c… intact afterwards",
+        "skips": {
+          "node_absent_in_php_image (6; their Node 20 equivalents passed on the final candidate, see the generator and UI source inventory gates above)": [
+            "Ui05GeneratedArtifactStalenessTest x4",
+            "DesignTokenGenerationTest: generator deterministic when Node is available",
+            "Ui06GeneratedArtifactStalenessTest"
+          ],
+          "explicit_future_resource_placeholders (4; pre-existing)": [
+            "FutureResourceIsolationTest x4"
+          ],
+          "opt_in_benchmark (1)": [
+            "ApiLatencyBenchmarkTest"
+          ]
+        }
+      },
+      {
+        "gate": "Traceability + Docs on the final records",
+        "exit": 0,
+        "result": "Traceability --fail-on-skipped 15 passed / 20 assertions; Docs 96 passed / 8,755 assertions (111 total), run on the final register, PROGRESS and CHANGELOG"
+      },
+      {
+        "gate": "gitleaks (final changed paths + tracked diff)",
+        "exit": 0,
+        "result": "gitleaks 8.30.1: directory scan of all 24 changed paths with .gitleaks.toml exit 0 (no leaks); git diff HEAD via stdin exit 0 (no leaks); rerun after the handoff files were written"
+      },
+      {
+        "gate": "generate-ui-source-inventory --check (Node 20, final candidate; equivalent of a Node-absent PHP skip)",
+        "exit": 0,
+        "result": "All artifacts up to date"
+      }
+    ],
+    "reuse_decisions": [
+      {
+        "gate": "composer validate / locked audit / clean 148-package install / installed audit",
+        "decision": "RERUN (cheap) — validate, locked audit and the exact CI installed audit re-executed; clean install REUSED (composer.lock and composer.json bytes unchanged, vendor volume from that install)",
+        "rule": "CLAUDE.md §7 quality gate; input hashes unchanged"
+      },
+      {
+        "gate": "Pint (1,952 files) and Larastan level 8 serial (1,494 files)",
+        "decision": "REUSED",
+        "rule": "inputs are PHP sources, phpstan.neon/pint config and vendor; none changed (package.json/lock and the SPA build are not analysed)"
+      },
+      {
+        "gate": "Pest focused advisory set (106), ClamAV EICAR (3), Performance (26/1 opt-in skip)",
+        "decision": "REUSED as CI-step evidence; the same tests also re-ran inside the final full suite",
+        "rule": "PHP-only inputs unchanged"
+      },
+      {
+        "gate": "Pest UI-15 security set and full --parallel suite",
+        "decision": "RERUN",
+        "rule": "the Backend CI job builds the SPA before these steps and shell/manifest tests read public/spa (tests/Pest.php, Hosts/*Shell*); CLAUDE.md §5 runs the full suite at phase end on the final candidate"
+      },
+      {
+        "gate": "Traceability and Docs contract tests",
+        "decision": "RERUN after the final record edits",
+        "rule": "they read docs/remediation/register.yaml, PROGRESS and proof records"
+      },
+      {
+        "gate": "all frontend CI steps",
+        "decision": "RERUN on the final npm candidate",
+        "rule": "package.json/package-lock.json changed"
+      }
+    ],
+    "not_executed_locally": [
+      {
+        "gate": "E2E — Playwright (CI job; 1,600+ Chromium tests on Linux)",
+        "status": "HOSTED_PENDING",
+        "reason": "Repository policy (ci.yml e2e job comment) makes the hosted Linux job the authoritative browser gate; local Windows runs are documented to stall. A local Linux run of the targeted build-compatibility specs was attempted but Docker Hub was unreachable from the VM (two node:20-bookworm pulls: Client.Timeout exceeded while awaiting headers). Prerequisite for a local run: VM outbound access to registry-1.docker.io and the Playwright CDN, or a pre-pulled Debian Node 20 / Playwright image."
+      },
+      {
+        "gate": "CI Docker job (dev/prod image builds, eight-host smokes, UI-16 production-origin gate, UI-17 edge smoke)",
+        "status": "HOSTED_PENDING",
+        "reason": "image builds pull base images and packages inside BuildKit; Docker Hub is unreachable from the VM (two pulls of node:20-bookworm timed out). Repository policy has no local Docker-build requirement for dependency remediation; the job runs on hosted CI. Prerequisite for a local run: VM outbound access to Docker Hub, apk/apt mirrors, Packagist and npm."
+      },
+      {
+        "gate": "Security — gitleaks-action over full history",
+        "status": "HOSTED_PENDING",
+        "reason": "hosted only; local changed-path and diff scans above"
+      }
+    ]
+  }
+}

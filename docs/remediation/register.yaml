@@ -995,6 +995,36 @@ items:
     reviewer: "PR #46 merged with Backend, Frontend, Docker, Security and E2E checks successful; reviewDecision intentionally blank under docs/governance/solo-maintainer-review-exception-pr-46.md — not independent reviewer approval."
     status: verified_complete   # PR #46 merged as 1e1b0fd3c9ed76a50e9d47adf1cea0c0222c1408 on 2026-07-26; final PR head b97340802ff8d142f0f7b0d8c0d7e4e65f28ea3d; local and remote remediation branches deleted.
 
+  - id: REM-DEP-004
+    classification: C1
+    gating_category: FEATURE_DELIVERY_OBLIGATION
+    scope_requirement: "CI Backend job step `composer audit --no-interaction` and CI Frontend job step `npm audit --audit-level=high` (.github/workflows/ci.yml, required checks under ruleset \"Protect main\") must exit 0 without an ignore list, severity threshold, tolerated exit or audit-config change (CLAUDE.md §7 quality gates: no npm/composer high+critical). Owner-authorized 2026-11-29 (REM-DEP-004 Prompt 1, Composer) and expanded 2026-11-30 to the inherited npm advisories in the same package (same ID and branch)."
+    repository_evidence: >
+      COMPOSER BEFORE (accepted main b3e7537, composer.lock sha256 0212cfdb…): `composer audit --locked`
+      exits 1 with 16 advisories in 8 packages (1 low, 1 medium, 14 unrated), all published
+      2026-10-28..2026-11-25, after PR #70 CI. AFTER (lock 76e0641d…): `composer validate --strict`
+      exit 0; `composer audit --locked` exit 0 (re-checked 2026-11-30); exact CI command
+      `composer audit --no-interaction` after a clean 148-package `composer install` on PHP 8.3.35 exit 0.
+      NPM BEFORE (package-lock.json sha256 575d048b…, identical to main): `npm audit` exits 1 with 19
+      vulnerable packages (2 high, 17 moderate) = 12 distinct advisories in 5 packages + 14
+      metavulnerabilities. AFTER (package-lock.json 7e4038b3…): `npm audit --audit-level=high` exit 0 and
+      `npm audit` 0 vulnerabilities at every severity on a clean `npm ci` under Node 20.20.2 / npm 10.8.2.
+      Gate results: docs/proof/rem-dep-004.md, docs/proof/rem-dep-004/test-matrix.json,
+      advisory-matrix.json (Composer) and npm-advisory-matrix.json (npm).
+    root_cause: "Both locks predate fixes published after PR #70. Composer: laravel/framework v12.69.3 and seven Symfony 7.4 components below their first fixed releases; the composer.json ranges already admitted the patches. npm: follow-redirects 1.16.0, vite 8.1.5 and vitest 4.1.11 were lock-pinned below fixes their ranges admit; minimatch has no 10.x fix and the repository overrides capped four consumers at ^10.2.5 (why a non-forced audit fix changed nothing); js-beautify pins glob ^10 (no 10.x fix)."
+    affected_files_tables_routes: "composer.lock; package-lock.json; package.json (`overrides` only: four existing minimatch overrides ^10.2.5 -> ^11.0.1, one added `js-beautify > glob ^14.0.2`; no dependency range changed); tests/Feature/Security/RemDep004AdvisoryRegressionTest.php (new). No composer.json, application, route, table, migration, permission key, policy, OpenAPI, generated artifact, CI or legal change."
+    security_data_business_impact: "Runtime: forwarded-header/host handling in generated URLs (http-foundation/http-kernel), mail header and STARTTLS handling (mime/mailer), routing, filesystem path parsing; follow-redirects credential-header stripping (prod dependency via axios; not in the browser bundle, which uses the XHR adapter). Dev/build: YAML parser, Vite dev/preview server (launch-editor, server.fs), Vitest mocker, minimatch/glob tooling. Material impact was also failing required checks blocking every PR to main, including P00."
+    precise_correction: "Composer: composer update --no-install --no-scripts --no-plugins laravel/framework symfony/filesystem symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/routing symfony/yaml --with laravel/framework:~12.71.0 → exactly 8 updates, 0 installs, 0 removals, content-hash unchanged, Laravel 12 retained. npm (npm 10.8.2 / Node 20): lowest fixed lines within the unchanged ranges — follow-redirects 1.16.3, vite 8.1.7 (rolldown 1.1.8), vitest/@vitest/* 4.1.12, eslint 10.15.0, typescript-eslint 8.73.0 — plus minimatch 11.0.9 via the raised overrides and glob 14.0.7 via the scoped js-beautify override; 11 added, 29 removed, 49 version changes (docs/proof/rem-dep-004/npm-lock-delta.json); no install-script, registry or engine/peer change."
+    migration_impact: "none"
+    test_plan: "composer validate --strict; composer audit (locked and installed, exact CI command); clean install on pinned PHP 8.3; Pint; Larastan level 8; focused advisory-surface regressions; CI test steps (ClamAV EICAR, traceability, performance, UI-15 security set); full Pest --parallel on PostgreSQL 16 against the final SPA build; clean npm ci on Node 20 with native-binding check; npm ls; npm audit; every CI Frontend step (lint, vue-tsc, API contract, generators and negative controls, full Vitest, build, UI-17 budget and controls); minimatch/glob consumer behaviour probe; targeted Linux Playwright build-compatibility specs."
+    proof_artifact: "docs/proof/rem-dep-004.md; docs/proof/rem-dep-004/"
+    owner: "dependency remediation (worktree branch security/rem-dep-004-composer-advisories, base b3e7537); Codex owns audit and publication"
+    completion_commit: null
+    blocks: "Every PR to main via the Backend (composer audit) and Frontend (npm audit) required checks, including P00."
+    rollback_forward_repair: "Reviewed revert PR restores the previous lock (re-introduces the 16 advisories and the failing required check; emergency-only)."
+    reviewer: "TBD (Codex independent technical audit; not a human GitHub approval)"
+    status: in_progress   # local implementation present, unstaged, in the REM-DEP-004 worktree; see proof for the exact local gate state
+
   - id: REM-PERM-002
     classification: C1
     gating_category: FEATURE_DELIVERY_OBLIGATION

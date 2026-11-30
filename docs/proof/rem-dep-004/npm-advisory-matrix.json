@@ -1,0 +1,605 @@
+{
+  "proof_id": "REM-DEP-004",
+  "record": "npm advisory matrix (owner scope expansion, 2026-11-30): live refresh, root cause, minimal remediation and after-state",
+  "commands": [
+    {
+      "command": "npm audit --json",
+      "tool": "host npm 11.12.1 / Node 24.15.0 on a scratch copy of the unchanged package.json + package-lock.json",
+      "when": "2026-11-30T06:00:30Z",
+      "lock_sha256": "575d048bdd6c075ea71677ed8bf77d7332de96b08148e078e0f4af761f63fc43",
+      "exit_code": 1,
+      "output_sha256": "435b1e04741ad144baf2d9c7a93ee1260493671fdf496d01c4d00557456ddc54",
+      "result": {
+        "info": 0,
+        "low": 0,
+        "moderate": 17,
+        "high": 2,
+        "critical": 0,
+        "total": 19
+      }
+    },
+    {
+      "command": "npm audit --json",
+      "tool": "remdep004-node, Node 20.20.2 / npm 10.8.2 (CI toolchain), solver scratch copy of the candidate manifest + lock",
+      "lock_sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4",
+      "exit_code": 0,
+      "output_sha256": "4f341acf50331b490aacc272be8a54cdde608c971d1a74d3f4e9fc5947115042",
+      "result": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      }
+    }
+  ],
+  "registry_source": "npm audit bulk advisory endpoint of https://registry.npmjs.org (GitHub Advisory Database); each GHSA cross-checked with `gh api advisories/<id>` (ranges and first patched versions below)",
+  "totals_before": {
+    "vulnerable_packages": {
+      "info": 0,
+      "low": 0,
+      "moderate": 17,
+      "high": 2,
+      "critical": 0,
+      "total": 19
+    },
+    "distinct_advisories": 12,
+    "packages_with_own_advisories": 5,
+    "metavulnerability_only_packages": 14,
+    "dependency_counts": {
+      "prod": 57,
+      "dev": 358,
+      "optional": 91,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 414
+    }
+  },
+  "totals_after": {
+    "vulnerable_packages": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependency_counts": {
+      "prod": 57,
+      "dev": 340,
+      "optional": 90,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 396
+    }
+  },
+  "classification": "npm counts vulnerable packages, not advisories. The 19 = 5 packages carrying 12 distinct advisories (follow-redirects x3 high, vite x5 [1 high, 3 moderate, 1 low], @vitest/mocker x2, glob x1, minimatch x1; glob also inherits minimatch) + 14 metavulnerabilities flagged only because they depend on a vulnerable minimatch, glob, editorconfig, @typescript-eslint/* or @vitest/mocker. The 17 moderate packages are therefore 3 packages with their own moderate advisories (@vitest/mocker x2, glob, minimatch) plus 14 dependency-chain metavulnerabilities; the 2 high packages are follow-redirects (3 high advisories) and vite (highest advisory GHSA-587h-7wmj-h5pm). The vite low advisory GHSA-9jrq-w75r-8gcw is counted under the vite package severity (high).",
+  "advisories": [
+    {
+      "id": "GHSA-qxg6-89mg-rqv8",
+      "cve": "CVE-2026-112949",
+      "npm_advisory_source": 1242767,
+      "package": "@vitest/mocker",
+      "severity_npm": "moderate",
+      "severity_ghsa": "medium",
+      "cvss": 4.7,
+      "title": "Vitest: Code injection via unauthenticated manual mock registration",
+      "vulnerable_range_npm": ">=2.1.0-beta.7 <4.1.12",
+      "ghsa_npm_ranges_and_first_patched": "@vitest/mocker >= 2.1.0-beta.7, < 4.1.12 -> 4.1.12; @vitest/mocker >= 5.0.0-beta.1, < 5.0.3 -> 5.0.3",
+      "published": "2026-10-21",
+      "installed_before": "4.1.11",
+      "installed_after": "4.1.12",
+      "direct": false,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/@vitest/mocker"
+      ],
+      "remediation": "lock-only: vitest and @vitest/* 4.1.11 -> 4.1.12 (first fixed) within the unchanged ^4.1.8 range"
+    },
+    {
+      "id": "GHSA-xp26-3454-mjgp",
+      "cve": "CVE-2026-112950",
+      "npm_advisory_source": 1242769,
+      "package": "@vitest/mocker",
+      "severity_npm": "moderate",
+      "severity_ghsa": "medium",
+      "cvss": 5.9,
+      "title": "Vitest: Windows backslash traversal bypasses the @vitest/mocker redirect allowlist fix",
+      "vulnerable_range_npm": ">=4.1.11 <4.1.12",
+      "ghsa_npm_ranges_and_first_patched": "@vitest/mocker >= 4.1.11, < 4.1.12 -> 4.1.12; @vitest/mocker >= 5.0.0-rc.2, < 5.0.3 -> 5.0.3",
+      "published": "2026-10-21",
+      "installed_before": "4.1.11",
+      "installed_after": "4.1.12",
+      "direct": false,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/@vitest/mocker"
+      ],
+      "remediation": "lock-only: vitest and @vitest/* 4.1.11 -> 4.1.12 (first fixed) within the unchanged ^4.1.8 range"
+    },
+    {
+      "id": "GHSA-q3jh-wrc6-jgq8",
+      "cve": "CVE-2026-111756",
+      "npm_advisory_source": 1242604,
+      "package": "follow-redirects",
+      "severity_npm": "high",
+      "severity_ghsa": "high",
+      "cvss": 0,
+      "title": "follow-redirects array-form headers bypass cross-origin credential stripping",
+      "vulnerable_range_npm": ">=1.16.0 <1.16.1",
+      "ghsa_npm_ranges_and_first_patched": "follow-redirects >= 1.16.0, < 1.16.1 -> 1.16.1",
+      "published": "2026-10-20",
+      "installed_before": "1.16.0",
+      "installed_after": "1.16.3",
+      "direct": false,
+      "scope": "runtime dependency (prod) via axios",
+      "nodes": [
+        "node_modules/follow-redirects"
+      ],
+      "remediation": "lock-only: 1.16.0 -> 1.16.3 within axios ^1.16.0 (npm update follow-redirects --package-lock-only)"
+    },
+    {
+      "id": "GHSA-8r9p-f939-6h3c",
+      "cve": "CVE-2026-111755",
+      "npm_advisory_source": 1242605,
+      "package": "follow-redirects",
+      "severity_npm": "high",
+      "severity_ghsa": "high",
+      "cvss": 0,
+      "title": "follow-redirects sensitiveHeaders regex escaping can expose credential headers",
+      "vulnerable_range_npm": ">=1.16.0 <1.16.1",
+      "ghsa_npm_ranges_and_first_patched": "follow-redirects >= 1.16.0, < 1.16.1 -> 1.16.1",
+      "published": "2026-10-20",
+      "installed_before": "1.16.0",
+      "installed_after": "1.16.3",
+      "direct": false,
+      "scope": "runtime dependency (prod) via axios",
+      "nodes": [
+        "node_modules/follow-redirects"
+      ],
+      "remediation": "lock-only: 1.16.0 -> 1.16.3 within axios ^1.16.0 (npm update follow-redirects --package-lock-only)"
+    },
+    {
+      "id": "GHSA-mrwp-f3q8-3g9p",
+      "cve": "CVE-2026-116689",
+      "npm_advisory_source": 1244003,
+      "package": "follow-redirects",
+      "severity_npm": "high",
+      "severity_ghsa": "high",
+      "cvss": 5.9,
+      "title": "follow-redirects: Cross-realm sensitiveHeaders arrays are discarded and custom credentials can follow redirects",
+      "vulnerable_range_npm": ">=1.16.0 <=1.16.1",
+      "ghsa_npm_ranges_and_first_patched": "follow-redirects >= 1.16.0, <= 1.16.1 -> 1.16.2",
+      "published": "2026-10-30",
+      "installed_before": "1.16.0",
+      "installed_after": "1.16.3",
+      "direct": false,
+      "scope": "runtime dependency (prod) via axios",
+      "nodes": [
+        "node_modules/follow-redirects"
+      ],
+      "remediation": "lock-only: 1.16.0 -> 1.16.3 within axios ^1.16.0 (npm update follow-redirects --package-lock-only)"
+    },
+    {
+      "id": "GHSA-3g3m-2fjr-6pw4",
+      "cve": "CVE-2026-118773",
+      "npm_advisory_source": 1244013,
+      "package": "glob",
+      "severity_npm": "moderate",
+      "severity_ghsa": "medium",
+      "cvss": 0,
+      "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+      "vulnerable_range_npm": ">=9.0.0 <=14.0.1",
+      "ghsa_npm_ranges_and_first_patched": "glob >= 9.0.0, <= 14.0.1 -> 14.0.2",
+      "published": "2026-10-30",
+      "installed_before": "10.5.0",
+      "installed_after": "14.0.7",
+      "direct": false,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/glob"
+      ],
+      "remediation": "scoped override js-beautify > glob ^14.0.2 (glob 10.5.0 -> 14.0.7); js-beautify 1.15.4 calls only globSync (CLI path), present in glob 14"
+    },
+    {
+      "id": "GHSA-g3hv-75wg-m249",
+      "cve": "CVE-2026-118764",
+      "npm_advisory_source": 1244623,
+      "package": "minimatch",
+      "severity_npm": "moderate",
+      "severity_ghsa": "medium",
+      "cvss": 0,
+      "title": "minimatch has potential denial of service via globparts amplification",
+      "vulnerable_range_npm": ">=7.0.0 <11.0.1",
+      "ghsa_npm_ranges_and_first_patched": "minimatch >= 7.0.0, < 11.0.1 -> 11.0.1",
+      "published": "2026-10-30",
+      "installed_before": "10.2.5",
+      "installed_after": "11.0.9",
+      "direct": false,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/minimatch"
+      ],
+      "remediation": "eslint 10.8.0 -> 10.15.0, @eslint/config-array 0.23.5 -> 0.23.7, typescript-eslint 8.65.0 -> 8.73.0 (all within unchanged ranges; they declare minimatch ^11) + the existing minimatch overrides raised ^10.2.5 -> ^11.0.1 for @redocly/openapi-core, @vue/language-core, editorconfig and glob"
+    },
+    {
+      "id": "GHSA-698v-4r3x-3vcv",
+      "cve": "CVE-2026-112943",
+      "npm_advisory_source": 1242624,
+      "package": "vite",
+      "severity_npm": "moderate",
+      "severity_ghsa": "medium",
+      "cvss": 0,
+      "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+      "vulnerable_range_npm": ">=8.0.0 <=8.1.5",
+      "ghsa_npm_ranges_and_first_patched": "launch-editor <= 2.14.1 -> 2.14.2; vite >= 8.3.0, <= 8.3.2 -> 8.3.3; vite >= 8.2.0, <= 8.2.3 -> 8.2.4; vite >= 8.0.0, <= 8.1.5 -> 8.1.6; vite >= 7.0.0, <= 7.3.6 -> 7.3.7; vite <= 6.4.3 -> 6.4.4; vite-plus <= 1.0.0 -> 1.1.0",
+      "published": "2026-10-20",
+      "installed_before": "8.1.5",
+      "installed_after": "8.1.7",
+      "direct": true,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/vite"
+      ],
+      "remediation": "lock-only: 8.1.5 -> 8.1.7 (latest patch of the 8.1 line; first fixed 8.1.6) within the unchanged ^8.0.16 range"
+    },
+    {
+      "id": "GHSA-r825-w8mm-5pxw",
+      "cve": "CVE-2026-112944",
+      "npm_advisory_source": 1242653,
+      "package": "vite",
+      "severity_npm": "moderate",
+      "severity_ghsa": "medium",
+      "cvss": 0,
+      "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+      "vulnerable_range_npm": ">=8.0.0 <=8.1.5",
+      "ghsa_npm_ranges_and_first_patched": "launch-editor <= 2.14.1 -> 2.14.2; vite >= 8.3.0, <= 8.3.2 -> 8.3.3; vite >= 8.2.0, <= 8.2.3 -> 8.2.4; vite >= 8.0.0, <= 8.1.5 -> 8.1.6; vite >= 7.0.0, <= 7.3.6 -> 7.3.7; vite <= 6.4.3 -> 6.4.4; vite-plus <= 1.0.0 -> 1.1.0",
+      "published": "2026-10-20",
+      "installed_before": "8.1.5",
+      "installed_after": "8.1.7",
+      "direct": true,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/vite"
+      ],
+      "remediation": "lock-only: 8.1.5 -> 8.1.7 (latest patch of the 8.1 line; first fixed 8.1.6) within the unchanged ^8.0.16 range"
+    },
+    {
+      "id": "GHSA-587h-7wmj-h5pm",
+      "cve": "CVE-2026-112942",
+      "npm_advisory_source": 1242660,
+      "package": "vite",
+      "severity_npm": "high",
+      "severity_ghsa": "high",
+      "cvss": 0,
+      "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+      "vulnerable_range_npm": ">=8.0.0 <=8.1.5",
+      "ghsa_npm_ranges_and_first_patched": "launch-editor <= 2.14.1 -> 2.14.2; vite >= 8.3.0, <= 8.3.2 -> 8.3.3; vite >= 8.2.0, <= 8.2.3 -> 8.2.4; vite >= 8.0.0, <= 8.1.5 -> 8.1.6; vite >= 7.0.0, <= 7.3.6 -> 7.3.7; vite <= 6.4.3 -> 6.4.4; vite-plus <= 1.0.0 -> 1.1.0",
+      "published": "2026-10-20",
+      "installed_before": "8.1.5",
+      "installed_after": "8.1.7",
+      "direct": true,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/vite"
+      ],
+      "remediation": "lock-only: 8.1.5 -> 8.1.7 (latest patch of the 8.1 line; first fixed 8.1.6) within the unchanged ^8.0.16 range"
+    },
+    {
+      "id": "GHSA-9jrq-w75r-8gcw",
+      "cve": "CVE-2026-112945",
+      "npm_advisory_source": 1242726,
+      "package": "vite",
+      "severity_npm": "low",
+      "severity_ghsa": "low",
+      "cvss": 0,
+      "title": "Vite: Cross origin script execution through Vite custom middleware",
+      "vulnerable_range_npm": ">=8.0.0 <=8.1.5",
+      "ghsa_npm_ranges_and_first_patched": "vite >= 8.3.0, <= 8.3.2 -> 8.3.3; vite >= 8.2.0, <= 8.2.3 -> 8.2.4; vite >= 8.0.0, <= 8.1.5 -> 8.1.6; vite >= 7.0.0, <= 7.3.6 -> 7.3.7; vite <= 6.4.3 -> 6.4.4; vite-plus <= 1.0.0 -> 1.1.0",
+      "published": "2026-10-21",
+      "installed_before": "8.1.5",
+      "installed_after": "8.1.7",
+      "direct": true,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/vite"
+      ],
+      "remediation": "lock-only: 8.1.5 -> 8.1.7 (latest patch of the 8.1 line; first fixed 8.1.6) within the unchanged ^8.0.16 range"
+    },
+    {
+      "id": "GHSA-rq7h-c2jc-7f22",
+      "cve": "CVE-2026-112946",
+      "npm_advisory_source": 1242732,
+      "package": "vite",
+      "severity_npm": "moderate",
+      "severity_ghsa": "medium",
+      "cvss": 0,
+      "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+      "vulnerable_range_npm": ">=8.0.0 <=8.1.5",
+      "ghsa_npm_ranges_and_first_patched": "vite >= 8.3.0, <= 8.3.2 -> 8.3.3; vite >= 8.2.0, <= 8.2.3 -> 8.2.4; vite >= 8.0.0, <= 8.1.5 -> 8.1.6; vite >= 7.0.0, <= 7.3.6 -> 7.3.7; vite <= 6.4.3 -> 6.4.4; vite-plus <= 1.0.0 -> 1.1.0",
+      "published": "2026-10-21",
+      "installed_before": "8.1.5",
+      "installed_after": "8.1.7",
+      "direct": true,
+      "scope": "dev/build/test only",
+      "nodes": [
+        "node_modules/vite"
+      ],
+      "remediation": "lock-only: 8.1.5 -> 8.1.7 (latest patch of the 8.1 line; first fixed 8.1.6) within the unchanged ^8.0.16 range"
+    }
+  ],
+  "metavulnerabilities": [
+    {
+      "package": "@eslint/config-array",
+      "severity": "moderate",
+      "direct": false,
+      "range": "0.23.0 - 0.23.5",
+      "via": [
+        "minimatch"
+      ],
+      "nodes": [
+        "node_modules/@eslint/config-array"
+      ],
+      "installed_before": "0.23.5",
+      "installed_after": "0.23.7"
+    },
+    {
+      "package": "@redocly/openapi-core",
+      "severity": "moderate",
+      "direct": false,
+      "range": "<=0.0.0-snapshot.1759850691 || 2.0.0-next.0 - 2.6.0",
+      "via": [
+        "minimatch"
+      ],
+      "nodes": [
+        "node_modules/@redocly/openapi-core"
+      ],
+      "installed_before": "1.34.20",
+      "installed_after": "(unchanged version; now resolves a patched dependency)"
+    },
+    {
+      "package": "@typescript-eslint/eslint-plugin",
+      "severity": "moderate",
+      "direct": false,
+      "range": "6.16.0 - 8.72.2",
+      "via": [
+        "@typescript-eslint/type-utils",
+        "@typescript-eslint/utils"
+      ],
+      "nodes": [
+        "node_modules/@typescript-eslint/eslint-plugin"
+      ],
+      "installed_before": "8.65.0",
+      "installed_after": "8.73.0"
+    },
+    {
+      "package": "@typescript-eslint/parser",
+      "severity": "moderate",
+      "direct": false,
+      "range": "6.16.0 - 8.72.2",
+      "via": [
+        "@typescript-eslint/typescript-estree"
+      ],
+      "nodes": [
+        "node_modules/@typescript-eslint/parser"
+      ],
+      "installed_before": "8.65.0",
+      "installed_after": "8.73.0"
+    },
+    {
+      "package": "@typescript-eslint/type-utils",
+      "severity": "moderate",
+      "direct": false,
+      "range": "6.16.0 - 8.72.2",
+      "via": [
+        "@typescript-eslint/typescript-estree",
+        "@typescript-eslint/utils"
+      ],
+      "nodes": [
+        "node_modules/@typescript-eslint/type-utils"
+      ],
+      "installed_before": "8.65.0",
+      "installed_after": "8.73.0"
+    },
+    {
+      "package": "@typescript-eslint/typescript-estree",
+      "severity": "moderate",
+      "direct": false,
+      "range": "6.16.0 - 8.72.2",
+      "via": [
+        "minimatch"
+      ],
+      "nodes": [
+        "node_modules/@typescript-eslint/typescript-estree"
+      ],
+      "installed_before": "8.65.0",
+      "installed_after": "8.73.0"
+    },
+    {
+      "package": "@typescript-eslint/utils",
+      "severity": "moderate",
+      "direct": false,
+      "range": "6.16.0 - 8.72.2",
+      "via": [
+        "@typescript-eslint/typescript-estree"
+      ],
+      "nodes": [
+        "node_modules/@typescript-eslint/utils"
+      ],
+      "installed_before": "8.65.0",
+      "installed_after": "8.73.0"
+    },
+    {
+      "package": "@vue/language-core",
+      "severity": "moderate",
+      "direct": false,
+      "range": "<=3.0.1",
+      "via": [
+        "minimatch"
+      ],
+      "nodes": [
+        "node_modules/@vue/language-core"
+      ],
+      "installed_before": "2.2.12",
+      "installed_after": "(unchanged version; now resolves a patched dependency)"
+    },
+    {
+      "package": "editorconfig",
+      "severity": "moderate",
+      "direct": false,
+      "range": "1.0.3 - 3.0.2",
+      "via": [
+        "minimatch"
+      ],
+      "nodes": [
+        "node_modules/editorconfig"
+      ],
+      "installed_before": "1.0.7",
+      "installed_after": "(unchanged version; now resolves a patched dependency)"
+    },
+    {
+      "package": "eslint",
+      "severity": "moderate",
+      "direct": true,
+      "range": "10.0.0-alpha.0 - 10.14.0",
+      "via": [
+        "minimatch"
+      ],
+      "nodes": [
+        "node_modules/eslint"
+      ],
+      "installed_before": "10.8.0",
+      "installed_after": "10.15.0"
+    },
+    {
+      "package": "js-beautify",
+      "severity": "moderate",
+      "direct": false,
+      "range": ">=1.14.9",
+      "via": [
+        "editorconfig",
+        "glob"
+      ],
+      "nodes": [
+        "node_modules/js-beautify"
+      ],
+      "installed_before": "1.15.4",
+      "installed_after": "(unchanged version; now resolves a patched dependency)"
+    },
+    {
+      "package": "typescript-eslint",
+      "severity": "moderate",
+      "direct": true,
+      "range": "<=8.72.2",
+      "via": [
+        "@typescript-eslint/eslint-plugin",
+        "@typescript-eslint/parser",
+        "@typescript-eslint/typescript-estree",
+        "@typescript-eslint/utils"
+      ],
+      "nodes": [
+        "node_modules/typescript-eslint"
+      ],
+      "installed_before": "8.65.0",
+      "installed_after": "8.73.0"
+    },
+    {
+      "package": "vitest",
+      "severity": "moderate",
+      "direct": true,
+      "range": "2.1.0-beta.1 - 4.1.11",
+      "via": [
+        "@vitest/mocker"
+      ],
+      "nodes": [
+        "node_modules/vitest"
+      ],
+      "installed_before": "4.1.11",
+      "installed_after": "4.1.12"
+    },
+    {
+      "package": "vue-tsc",
+      "severity": "moderate",
+      "direct": true,
+      "range": "1.7.0-alpha.0 - 3.0.1",
+      "via": [
+        "@vue/language-core"
+      ],
+      "nodes": [
+        "node_modules/vue-tsc"
+      ],
+      "installed_before": "2.2.12",
+      "installed_after": "(unchanged version; now resolves a patched dependency)"
+    }
+  ],
+  "packages_with_own_and_inherited": [
+    {
+      "package": "glob",
+      "also_inherits_from": [
+        "minimatch"
+      ]
+    }
+  ],
+  "root_cause": {
+    "follow-redirects": "lock pinned 1.16.0 (resolved before the 2026-10-20/30 advisories); axios ^1.16.0 already admits the fix, so only the lock retained it",
+    "vite": "lock pinned 8.1.5 under ^8.0.16; the fixed patch 8.1.6 was published later",
+    "vitest": "lock pinned 4.1.11 under ^4.1.8; @vitest/mocker 4.1.12 was published later",
+    "minimatch": "no 10.x backport exists (first patched 11.0.1). The repository overrides pinned four consumers to ^10.2.5 and the locked eslint/typescript-eslint declared ^10, which is why the earlier non-forced `npm audit fix --dry-run --package-lock-only` changed nothing (it cannot leave an override range) and why npm proposed vue-tsc 3 (major)",
+    "glob": "js-beautify 1.15.4 (via @vue/test-utils) declares glob ^10.4.2; no fixed 10.x exists (first patched 14.0.2)"
+  },
+  "exposure": {
+    "follow-redirects": "Only axios Node http adapter uses it. The SPA bundle uses the browser XHR/fetch adapter (axios package.json browser field maps the http adapter away); the built bundle is checked for follow-redirects strings in test-matrix.json. Node-side reach: Vitest (jsdom provides XMLHttpRequest, so the xhr adapter is selected) and no repository script imports axios. Exploitation therefore not demonstrated for production, but the package ships as a prod dependency and is fixed.",
+    "vite": "launch-editor / server.fs advisories affect the dev and preview servers (developer machines, Playwright preview origin); production serves the built assets through Laravel. Fixed regardless.",
+    "@vitest/mocker": "test runner only.",
+    "minimatch/glob": "lint/typecheck/test tooling and the js-beautify CLI path only; no production code path."
+  },
+  "alternatives_rejected": [
+    "vue-tsc 3.x (npm audit fix suggestion): semver-major toolchain upgrade, not authorized and unnecessary once the existing @vue/language-core minimatch override is raised",
+    "@vue/test-utils 2.6.0 (within ^2.4.6): pulls js-beautify 2.0.3 -> glob ^13.0.6 and editorconfig ^3.0.2, both still vulnerable, and changes html() formatting",
+    "npm audit fix --force, broad npm update, --legacy-peer-deps, --force, advisory ignore or audit-level change: prohibited and unnecessary",
+    "vite 8.4.0 / eslint 10.16.0 / typescript-eslint 8.74.0 (the npm update maxima): larger than the lowest fixed lines with no additional advisory benefit"
+  ],
+  "overrides": {
+    "changed": {
+      "@redocly/openapi-core > minimatch": "^10.2.5 -> ^11.0.1",
+      "@vue/language-core > minimatch": "^10.2.5 -> ^11.0.1",
+      "editorconfig > minimatch": "^10.2.5 -> ^11.0.1",
+      "glob > minimatch": "^10.2.5 -> ^11.0.1"
+    },
+    "added": {
+      "js-beautify > glob": "^14.0.2"
+    },
+    "unchanged": [
+      "js-yaml@4.0.0 - 4.3.1 -> ^4.3.2",
+      "brace-expansion ^5.0.12"
+    ],
+    "compatibility_evidence": "minimatch 11 removes the top-level makeRe export and the AST/MMRegExp types; none of the four consumers uses them (grep of installed sources: @vue/language-core calls minimatch() named export for htmlAttributes/dataAttributes; editorconfig uses new Minimatch().match(); glob 14 declares minimatch ^11.0.5 itself). A behaviour probe on the baseline tree (minimatch 10.2.5, glob 10.5.0) and the candidate tree (11.0.9, 14.0.7) gave identical minimatch() results, Minimatch.match(), editorconfig.parseSync(.editorconfig) and globSync() hits; the ESLint, vue-tsc and api:contract gates exercise the real consumers. @redocly/openapi-core 1.34.20 calls require(\"minimatch\") as a function in its remote-URL header matcher: that object is non-callable under BOTH 10.2.5 (the pre-existing override) and 11.0.9 - a pre-existing latent issue, unchanged, and not reached by any repository script.",
+    "removal_condition": "Remove each scoped override once its parent declares a patched range natively: @redocly/openapi-core (an openapi-typescript upgrade), @vue/language-core (vue-tsc 3 under a future owner-approved toolchain change), editorconfig and js-beautify > glob (a @vue/test-utils release whose js-beautify uses glob >=14.0.2 and minimatch >=11.0.1). npm audit will flag any regression because the overrides do not suppress advisories.",
+    "engines_and_peers": "minimatch 11.0.9 engines node 20 || >=22; glob 14.0.7 node 18 || 20 || >=22; eslint 10.15.0 ^20.19.0 || ^22.13.0 || >=24; vite 8.1.7 ^20.19.0 || >=22.12.0 (CI Node 20.x latest = 20.20.x satisfies all). `npm ls --all` exit 0 on the clean install (no invalid/missing/extraneous peer)."
+  },
+  "lock_delta": {
+    "added": 11,
+    "removed": 29,
+    "version_changes": 49,
+    "detail": "npm-lock-delta.json"
+  },
+  "final_candidate_audit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 57,
+      "dev": 340,
+      "optional": 90,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 396
+    }
+  }
+}

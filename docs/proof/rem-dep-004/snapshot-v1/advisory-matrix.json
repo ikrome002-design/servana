@@ -1,0 +1,389 @@
+{
+  "proof_id": "REM-DEP-004",
+  "record": "Composer advisory matrix: live refresh, minimal remediation and after-state",
+  "base": {
+    "commit": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+    "tree": "9ac5b9c1fb8eaa13182d3bb4bddc4ac01aa505c4",
+    "pr": 70
+  },
+  "supersedes_reference": "docs/proof/p00-adoption/composer-advisory-matrix.json in the owner P00 checkout (preserved, unchanged); identical 16 IDs and constraints re-verified live",
+  "commands": [
+    {
+      "command": "composer audit --locked --no-interaction --no-plugins --no-scripts --format=json",
+      "tool": "host Composer 2.9.8 / PHP 8.5.6 (config.platform.php 8.3.31)",
+      "when": "2026-11-29T18:58:29Z",
+      "lock_sha256": "0212cfdbf17e7acade4ed5954ee128d5745bf3ff1e7d2142e6b6804e78ebee97",
+      "exit_code": 1,
+      "output_sha256": "794802c08e00d7120c776c17284b098464dd163cb49b026a6c70e4ff81f2cf14",
+      "result": "16 advisories / 8 packages, abandoned: []"
+    },
+    {
+      "command": "composer audit --locked --no-interaction --no-plugins --no-scripts --format=json",
+      "tool": "host Composer 2.9.8",
+      "when": "after lock update",
+      "lock_sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310",
+      "exit_code": 0,
+      "output_sha256": "da0388a7d3f7c633e1e211de7777244aacd958f7637bf7089ce1b98f1042ef72",
+      "result": "advisories: [], abandoned: []"
+    }
+  ],
+  "totals_before": {
+    "advisories": 16,
+    "packages": 8,
+    "by_severity": {
+      "low": 1,
+      "UNRATED (unknown; not treated as low)": 14,
+      "medium": 1
+    }
+  },
+  "totals_after": {
+    "advisories": 0,
+    "abandoned": 0
+  },
+  "lock_change": {
+    "top_level_changes": {},
+    "content_hash_unchanged": true,
+    "package_counts": {
+      "packages": [
+        99,
+        99
+      ],
+      "packages-dev": [
+        49,
+        49
+      ]
+    },
+    "changed_packages": [
+      "laravel/framework",
+      "symfony/filesystem",
+      "symfony/http-foundation",
+      "symfony/http-kernel",
+      "symfony/mailer",
+      "symfony/mime",
+      "symfony/routing",
+      "symfony/yaml"
+    ],
+    "additional_unavoidable_packages": [],
+    "note": "Exactly the eight advisory-affected packages change; no install, removal or transitive widening. symfony/http-kernel v7.4.25 now requires symfony/http-foundation ^7.4.24|^8.1.12 (satisfied by v7.4.25). laravel/framework require-dev and symfony/mime/http-kernel require-dev metadata changes do not affect installation."
+  },
+  "ci_gate": {
+    "job": "Backend — Pint, Larastan, Pest",
+    "step": "Dependency audit (Composer)",
+    "command": "composer audit --no-interaction",
+    "semantics": "runs after composer install; exits non-zero on any advisory regardless of severity; no ignore list, no config.audit in composer.json"
+  },
+  "packages": [
+    {
+      "package": "laravel/framework",
+      "dependency_kind": "runtime",
+      "locked_before": "v12.69.3",
+      "locked_after": "v12.71.0",
+      "source_reference_after": "64dc24f5d965add4d402b4b8b64f59b561112af5",
+      "release_time_after": "2026-11-03T15:08:25+00:00",
+      "behaviour_metadata_changes": [
+        "require-dev"
+      ],
+      "servana_exposure": "Concurrency facade/ProcessDriver is not referenced in app/, bootstrap/, config/ or routes/; advisory component not reachable from Servana code paths found. Framework updated anyway (gate is severity-agnostic).",
+      "advisories": [
+        {
+          "advisory_id": "PKSA-yxbx-3c9s-cjt9",
+          "cve": "CVE-2026-128083",
+          "title": "Laravel: Task Output Injection - Concurrency Process",
+          "severity": "low",
+          "affected_versions": ">=13.0.0,<13.40.0|<12.71.0",
+          "reported_at": "2026-11-13T18:54:31+00:00",
+          "link": "https://github.com/advisories/GHSA-63hm-g96r-2m2q",
+          "sources": [
+            "GitHub:GHSA-63hm-g96r-2m2q"
+          ],
+          "fixed_by_locked_after": true
+        }
+      ]
+    },
+    {
+      "package": "symfony/filesystem",
+      "dependency_kind": "runtime",
+      "locked_before": "v7.4.11",
+      "locked_after": "v7.4.25",
+      "source_reference_after": "c6adf2262feb9e08ba64632d2703987c24555e0d",
+      "release_time_after": "2026-11-27T10:49:08+00:00",
+      "behaviour_metadata_changes": [],
+      "servana_exposure": "Transitive via aws/aws-sdk-php and Laravel; Servana code does not import Symfony\\Component\\Filesystem. Path::* root parsing reachable only through vendor internals.",
+      "advisories": [
+        {
+          "advisory_id": "PKSA-455j-x2ky-s2n8",
+          "cve": "CVE-2026-135803",
+          "title": "CVE-2026-135803: Filesystem Path Treats Any Prefix Before \"://\" as a Root, Letting Paths Escape Their Base Directory",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T10:45:07+00:00",
+          "link": "https://symfony.com/cve-2026-135803",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/filesystem/CVE-2026-135803.yaml"
+          ],
+          "fixed_by_locked_after": true
+        }
+      ]
+    },
+    {
+      "package": "symfony/http-foundation",
+      "dependency_kind": "runtime",
+      "locked_before": "v7.4.21",
+      "locked_after": "v7.4.25",
+      "source_reference_after": "1ebfef402856383ce114ff009d4fc961bf290743",
+      "release_time_after": "2026-11-27T13:27:53+00:00",
+      "behaviour_metadata_changes": [],
+      "servana_exposure": "Request host/scheme/port, trusted proxies and URL roots are used on every request. bootstrap/app.php trusts only an explicit TRUSTED_PROXIES list or \"*\" (not the private_ranges shortcut); empty by default and in tests. Host-derived URL generation is a real exposure class; regression tests added.",
+      "advisories": [
+        {
+          "advisory_id": "PKSA-nxjs-s6hn-vb6m",
+          "cve": "CVE-2026-121619",
+          "title": "The \"private_ranges\" Trusted Proxies Shortcut Trusts Clients Presenting an IPv4-Mapped, 6to4, Teredo or NAT64 Address as Reverse Proxies",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T11:26:51+00:00",
+          "link": "https://github.com/symfony/symfony/security/advisories/GHSA-xg2q-4rrq-657q",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/http-foundation/CVE-2026-121619.yaml"
+          ],
+          "fixed_by_locked_after": true
+        },
+        {
+          "advisory_id": "PKSA-7b9s-mkdg-qfhs",
+          "cve": "CVE-2026-133748",
+          "title": "CVE-2026-133748: NoPrivateNetworkHttpClient With Custom Subnets Lets IPv4-Mapped Addresses Through",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T11:23:22+00:00",
+          "link": "https://symfony.com/cve-2026-133748",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/http-foundation/CVE-2026-133748.yaml"
+          ],
+          "fixed_by_locked_after": true
+        },
+        {
+          "advisory_id": "PKSA-qgp8-6q73-5w6n",
+          "cve": "CVE-2026-135802",
+          "title": "CVE-2026-135802: Generated URLs Can Point to a Host Chosen by the Client",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=2.0.0,<2.1.0|>=2.1.0,<2.2.0|>=2.2.0,<2.3.0|>=2.3.0,<2.4.0|>=2.4.0,<2.5.0|>=2.5.0,<2.6.0|>=2.6.0,<2.7.0|>=2.7.0,<2.8.0|>=2.8.0,<3.0.0|>=3.0.0,<3.1.0|>=3.1.0,<3.2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.4.0|>=3.4.0,<4.0.0|>=4.0.0,<4.1.0|>=4.1.0,<4.2.0|>=4.2.0,<4.3.0|>=4.3.0,<4.4.0|>=4.4.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T10:45:07+00:00",
+          "link": "https://symfony.com/cve-2026-135802",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/http-foundation/CVE-2026-135802.yaml"
+          ],
+          "fixed_by_locked_after": true
+        },
+        {
+          "advisory_id": "PKSA-mfk7-7n9q-vfyt",
+          "cve": "CVE-2026-135801",
+          "title": "CVE-2026-135801: Path Rules Enforced in Front of PHP Can Be Bypassed by Appending the Path to the Script Name",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=5.4.50,<5.4.56|>=6.4.29,<6.4.50|>=7.3.7,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T10:45:07+00:00",
+          "link": "https://symfony.com/cve-2026-135801",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/http-foundation/CVE-2026-135801.yaml"
+          ],
+          "fixed_by_locked_after": true
+        },
+        {
+          "advisory_id": "PKSA-24ph-xkrh-y79j",
+          "cve": "CVE-2026-118514",
+          "title": "CVE-2026-118514: HEAD Requests Bypass the methods Option of security.access_control Rules and Firewalls: Incomplete Fix for CVE-2026-45075",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T10:45:07+00:00",
+          "link": "https://symfony.com/cve-2026-118514",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/http-foundation/CVE-2026-118514.yaml"
+          ],
+          "fixed_by_locked_after": true
+        }
+      ]
+    },
+    {
+      "package": "symfony/http-kernel",
+      "dependency_kind": "runtime",
+      "locked_before": "v7.4.13",
+      "locked_after": "v7.4.25",
+      "source_reference_after": "b510604a58547c9c28a599a16ad7ab0d8df64076",
+      "release_time_after": "2026-11-27T14:40:20+00:00",
+      "behaviour_metadata_changes": [
+        "require",
+        "require-dev"
+      ],
+      "servana_exposure": "Kernel used by Laravel on every request; inline fragment rendering (HIncludeFragmentRenderer/InlineFragmentRenderer) is not used by Servana. Forwarded-header URL behaviour covered by the same regression tests.",
+      "advisories": [
+        {
+          "advisory_id": "PKSA-k1tg-4k6j-w4xf",
+          "cve": "CVE-2026-133743",
+          "title": "CVE-2026-133743: Inline Fragments Let Untrusted Forwarded Headers Change the URLs of asset() and absolute_url(): Incomplete Fix for CVE-2026-123339",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12",
+          "reported_at": "2026-11-25T09:12:09+00:00",
+          "link": "https://symfony.com/cve-2026-133743",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/http-kernel/CVE-2026-133743.yaml"
+          ],
+          "fixed_by_locked_after": true
+        },
+        {
+          "advisory_id": "PKSA-3gxv-7xhq-mgmz",
+          "cve": "CVE-2026-123339",
+          "title": "Inline Fragments Let Untrusted Forwarded Headers Set the Host, Scheme and Port of the URLs Generated for the Main Request",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=2.8.44,<3.0.0|>=3.4.14,<4.0.0|>=4.0.14,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T10:45:07+00:00",
+          "link": "https://github.com/symfony/symfony/security/advisories/GHSA-wg5q-m2ww-f3c9",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/http-kernel/CVE-2026-123339.yaml"
+          ],
+          "fixed_by_locked_after": true
+        }
+      ]
+    },
+    {
+      "package": "symfony/mailer",
+      "dependency_kind": "runtime",
+      "locked_before": "v7.4.12",
+      "locked_after": "v7.4.24",
+      "source_reference_after": "19470de2526c9d5cdb136c5574e504024f523882",
+      "release_time_after": "2026-11-24T17:14:14+00:00",
+      "behaviour_metadata_changes": [],
+      "servana_exposure": "Magic-link and invitation mail use Laravel mail over Symfony Mailer (config/mail.php smtp with MAIL_SCHEME); require_tls is not configured. STARTTLS MitM class applies to production SMTP transport; no test can prove network-transport security, recorded as residual.",
+      "advisories": [
+        {
+          "advisory_id": "PKSA-vqxj-j8fm-1q3k",
+          "cve": "CVE-2026-133751",
+          "title": "CVE-2026-133751: Mailer's require_tls Can Be Bypassed by a Man in the Middle",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12",
+          "reported_at": "2026-11-25T09:22:46+00:00",
+          "link": "https://symfony.com/cve-2026-133751",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/mailer/CVE-2026-133751.yaml"
+          ],
+          "fixed_by_locked_after": true
+        },
+        {
+          "advisory_id": "PKSA-9r8k-3vgs-8f3v",
+          "cve": "CVE-2026-133755",
+          "title": "CVE-2026-133755: Mailer Trusts Replies That a Man in the Middle Injects Right After STARTTLS",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12",
+          "reported_at": "2026-11-25T09:22:46+00:00",
+          "link": "https://symfony.com/cve-2026-133755",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/mailer/CVE-2026-133755.yaml"
+          ],
+          "fixed_by_locked_after": true
+        }
+      ]
+    },
+    {
+      "package": "symfony/mime",
+      "dependency_kind": "runtime",
+      "locked_before": "v7.4.13",
+      "locked_after": "v7.4.24",
+      "source_reference_after": "de952f839520f9945b337eeab67e49c68b24ea6b",
+      "release_time_after": "2026-11-24T16:26:23+00:00",
+      "behaviour_metadata_changes": [
+        "require-dev"
+      ],
+      "servana_exposure": "Every Servana email is built by Symfony Mime. Parameter-name header injection (CVE-2026-45070) covered by a direct regression test; address CR/LF injection already covered by tests/Feature/Security/EmailHeaderInjectionTest.php.",
+      "advisories": [
+        {
+          "advisory_id": "PKSA-wtxr-p26d-nn42",
+          "cve": "CVE-2026-45070",
+          "title": "CVE-2026-45070: Email Header Injection via Non-Token Characters in Mime Parameter Names",
+          "severity": "medium",
+          "affected_versions": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.55|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.49|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.22|>=8.0.0,<8.1.0|>=8.1.0,<8.1.10",
+          "reported_at": "2026-10-28T18:08:54+00:00",
+          "link": "https://symfony.com/cve-2026-45070",
+          "sources": [
+            "GitHub:GHSA-vqc8-7275-q272",
+            "FriendsOfPHP/security-advisories:symfony/mime/CVE-2026-45070.yaml"
+          ],
+          "fixed_by_locked_after": true
+        }
+      ]
+    },
+    {
+      "package": "symfony/routing",
+      "dependency_kind": "runtime",
+      "locked_before": "v7.4.13",
+      "locked_after": "v7.4.24",
+      "source_reference_after": "63fd985c6afe7ac69f89fb90a72715ca20cddc08",
+      "release_time_after": "2026-11-24T18:01:43+00:00",
+      "behaviour_metadata_changes": [],
+      "servana_exposure": "Laravel compiles route patterns through Symfony Routing; Servana declares no Route::domain host patterns and does not use Symfony UrlGenerator (Laravel has its own). Advisory paths not reachable from Servana code found; updated for the gate.",
+      "advisories": [
+        {
+          "advisory_id": "PKSA-pbtx-4qgh-mmkh",
+          "cve": "CVE-2026-133746",
+          "title": "CVE-2026-133746: UrlGenerator Can Still Generate URLs to Another Host: Incomplete Fix for CVE-2026-45065",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12",
+          "reported_at": "2026-11-25T09:12:09+00:00",
+          "link": "https://symfony.com/cve-2026-133746",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/routing/CVE-2026-133746.yaml"
+          ],
+          "fixed_by_locked_after": true
+        },
+        {
+          "advisory_id": "PKSA-2vy6-qchn-f13r",
+          "cve": "CVE-2026-133754",
+          "title": "CVE-2026-133754: UrlGenerator Lets Host Placeholder Values Send Generated URLs to Another Host",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12",
+          "reported_at": "2026-11-25T09:12:09+00:00",
+          "link": "https://symfony.com/cve-2026-133754",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/routing/CVE-2026-133754.yaml"
+          ],
+          "fixed_by_locked_after": true
+        },
+        {
+          "advisory_id": "PKSA-y8c5-1b7f-r1gj",
+          "cve": "CVE-2026-118516",
+          "title": "CVE-2026-118516: Host Placeholders Can Match the Start of the Path in Compiled URL Matchers, Bypassing Path-Based Access Control",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=4.1.0,<4.2.0|>=4.2.0,<4.3.0|>=4.3.0,<4.4.0|>=4.4.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T10:45:07+00:00",
+          "link": "https://symfony.com/cve-2026-118516",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/routing/CVE-2026-118516.yaml"
+          ],
+          "fixed_by_locked_after": true
+        }
+      ]
+    },
+    {
+      "package": "symfony/yaml",
+      "dependency_kind": "dev",
+      "locked_before": "v7.4.21",
+      "locked_after": "v7.4.25",
+      "source_reference_after": "539dd469c25466d7225d6cadac1795201c9cf454",
+      "release_time_after": "2026-11-27T13:07:44+00:00",
+      "behaviour_metadata_changes": [],
+      "servana_exposure": "require-dev only (absent from the production image: composer install --no-dev). Parses repository-controlled YAML in tests (docs/auth/permission-matrix.yaml, UI-08 fixtures). No untrusted input.",
+      "advisories": [
+        {
+          "advisory_id": "PKSA-nktx-f1n1-b4yd",
+          "cve": "CVE-2026-123792",
+          "title": "Exponential and Quadratic Parse Times in the YAML Parser Let a Single Document Hold a Process",
+          "severity": "UNRATED (unknown; not treated as low)",
+          "affected_versions": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11",
+          "reported_at": "2026-11-04T10:45:07+00:00",
+          "link": "https://github.com/symfony/symfony/security/advisories/GHSA-hwfg-qwvh-2wfx",
+          "sources": [
+            "FriendsOfPHP/security-advisories:symfony/yaml/CVE-2026-123792.yaml"
+          ],
+          "fixed_by_locked_after": true
+        }
+      ]
+    }
+  ]
+}
