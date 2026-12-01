@@ -104,6 +104,21 @@ final class PlatformFeeException extends Exception
         );
     }
 
+    /**
+     * Maker/checker (Plan §2.1 rule 7, §9 rules 4 and 16, §19.3 `platform.platform_fee.configure` MC
+     * entry, §19.5; ADR-007; SEC-P00-01): the user who created a platform-fee configuration may never
+     * approve it. Uses the repository-wide per-artifact maker/checker denial contract
+     * `403 maker_is_checker` and names no other actor.
+     */
+    public static function makerIsChecker(): self
+    {
+        return new self(
+            'The creator of a platform-fee configuration may not approve it. A different administrator must approve it.',
+            'maker_is_checker',
+            403,
+        );
+    }
+
     public function errorCode(): string
     {
         return $this->errorCode;

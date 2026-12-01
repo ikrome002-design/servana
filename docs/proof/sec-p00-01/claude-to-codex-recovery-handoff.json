@@ -1,0 +1,520 @@
+{
+  "proof_id": "SEC-P00-01",
+  "manifest_kind": "recovery handoff (adds to claude-to-codex-handoff.json; the original carriers and Codex addenda are preserved as ordinary covered content)",
+  "manifest_version": 1,
+  "generated": "2026-12-01, Claude Code recovery session; generator kept outside the repository (agent scratchpad make_handoff.py)",
+  "repository": "ikrome002-design/servana",
+  "worktree": "sec-p00-01",
+  "branch": "security/sec-p00-01-platform-fee-maker-checker",
+  "head": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+  "head_tree": "49ea32efe1ae69271ad0090e8f29c43a40451c66",
+  "expected_pr_base": "main",
+  "origin_main_at_handoff": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+  "index_entries_staged": 0,
+  "path_order": "UTF-8 bytewise ascending",
+  "digest_algorithm": "SHA256(concat(path + NUL + lowercase_sha256 + LF)) over covered paths",
+  "carrier_paths": [
+    "docs/proof/sec-p00-01/claude-to-codex-recovery-handoff.json",
+    "docs/proof/sec-p00-01/claude-to-codex-recovery-handoff.md"
+  ],
+  "carrier_rule": "This JSON manifest and its Markdown twin are excluded from the covered set (they carry the digest) and are recorded here as intended added paths.",
+  "deleted_or_renamed_paths": [],
+  "mode_changes": [],
+  "covered_path_count": 28,
+  "intended_path_count": 30,
+  "covered_set_digest": "e42f1fd97ef0bf6b83d53c11ac3087a042a4c0b4e296abe5dbda17a83337d569",
+  "prior_values_preserved": {
+    "original_handoff_covered_paths": 19,
+    "original_handoff_covered_digest": "07157409a77b6a6a4d4276488e29022440cbb358bebdbc1406a7cf44e97d9894",
+    "original_handoff_incoming_paths_with_carriers": 21,
+    "original_handoff_incoming_digest": "6730e3cf89ab702854680d68c642c99f0075fdae6bc56a170e744db6d088b051",
+    "codex_audit_checkpoint_paths": 23
+  },
+  "checkpoint_comparison": [
+    {
+      "path": "app/Domain/Billing/Actions/ApprovePlatformFeeConfiguration.php",
+      "checkpoint_sha256": "ccff632b6a023538a7727c644a6b47f5e24181ef54105787a47d1329c424a9b1",
+      "now_sha256": "ccff632b6a023538a7727c644a6b47f5e24181ef54105787a47d1329c424a9b1",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "app/Domain/Billing/Exceptions/PlatformFeeException.php",
+      "checkpoint_sha256": "6438bce866e75d583145738ca6b4542a3b93599b478e82a2dff6953a172ffada",
+      "now_sha256": "1d83fbbd9a4b13e009f3d46ffad79fac441e98c16157c2f434c3ab1c8d34356c",
+      "changed_in_recovery": true
+    },
+    {
+      "path": "docs/CHANGELOG.md",
+      "checkpoint_sha256": "c993bbf1db88af4c97c13ea478bbd86819aa624e8def5979fbb9bab06b59543c",
+      "now_sha256": "286527dce35529c62eb151c684f1015c97e3c9b4761fb14c523840f2f69b0785",
+      "changed_in_recovery": true
+    },
+    {
+      "path": "docs/PROGRESS.md",
+      "checkpoint_sha256": "9643b05c0dab2458178ddc96ade80a23f9166e022af74243b3266c7a9a594827",
+      "now_sha256": "c7b13e05bef5313d52438bbfd2e9f965ab113dd1d0a42538d687445426aa4eab",
+      "changed_in_recovery": true
+    },
+    {
+      "path": "docs/proof/sec-p00-01.md",
+      "checkpoint_sha256": "bb053dd344ba4831476daa9537f688275fe5cb403bb283103e437b34ae12c51d",
+      "now_sha256": "a63cb56bf19678c103517308b17126616767d9f9d52de6f37d790e8f6e88d253",
+      "changed_in_recovery": true
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.json",
+      "checkpoint_sha256": "c2f9723300645feacc5098de640fd410b5845b8e6b30bde08933e20b2c2a0d66",
+      "now_sha256": "c2f9723300645feacc5098de640fd410b5845b8e6b30bde08933e20b2c2a0d66",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.md",
+      "checkpoint_sha256": "931e6248b42566f2a7d83395e8b17d4ee177d158a2a6b3dd377fd7220ae7d76b",
+      "now_sha256": "931e6248b42566f2a7d83395e8b17d4ee177d158a2a6b3dd377fd7220ae7d76b",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/codex-release-addendum.json",
+      "checkpoint_sha256": "d832b8a836c19b1a324258d96597065724f7ad478f74b3fc48e00b32b5075a84",
+      "now_sha256": "d832b8a836c19b1a324258d96597065724f7ad478f74b3fc48e00b32b5075a84",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/codex-release-addendum.md",
+      "checkpoint_sha256": "a93763338c5bde67901a82b8905a13de51d61d1cd7a5ad945e2b5272993d98de",
+      "now_sha256": "a93763338c5bde67901a82b8905a13de51d61d1cd7a5ad945e2b5272993d98de",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/command-event-trace.json",
+      "checkpoint_sha256": "3ca53d29e2f1d6aa4674d6a6d75daa27acc344683bc90176196fd8e7752aacbc",
+      "now_sha256": "3ca53d29e2f1d6aa4674d6a6d75daa27acc344683bc90176196fd8e7752aacbc",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/green-focused.junit.xml",
+      "checkpoint_sha256": "b1c8471692bee3432e99bf118a6b8957cac3136b7a85399aaa8e38929168cc4d",
+      "now_sha256": "b1c8471692bee3432e99bf118a6b8957cac3136b7a85399aaa8e38929168cc4d",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/green-focused.txt",
+      "checkpoint_sha256": "ab6ba041c2a0194543f294d6a3296ada4156e3aed069e9d7a52320e317275212",
+      "now_sha256": "ab6ba041c2a0194543f294d6a3296ada4156e3aed069e9d7a52320e317275212",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/race-baseline.json",
+      "checkpoint_sha256": "fbf639546522f9abaa3334aa94465abeeaf6fb5e7b7942f6d476cb63fcc1aadd",
+      "now_sha256": "fbf639546522f9abaa3334aa94465abeeaf6fb5e7b7942f6d476cb63fcc1aadd",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/race-fixed.json",
+      "checkpoint_sha256": "d334518a91c4ac7748b0817026f8278728e697c01b60d6fc04fdf51f16a13380",
+      "now_sha256": "d334518a91c4ac7748b0817026f8278728e697c01b60d6fc04fdf51f16a13380",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/red-finaltest.junit.xml",
+      "checkpoint_sha256": "1e8b696037b7ce86a1183f64583789f6a32ad830679bb1ffa53e12d654c36610",
+      "now_sha256": "1e8b696037b7ce86a1183f64583789f6a32ad830679bb1ffa53e12d654c36610",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/red-finaltest.txt",
+      "checkpoint_sha256": "eef0b82d78e75adcd400fd3fd1a07993de01a5395b157cb4785cd7ba632454c1",
+      "now_sha256": "eef0b82d78e75adcd400fd3fd1a07993de01a5395b157cb4785cd7ba632454c1",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/phase-entry.json",
+      "checkpoint_sha256": "76e533cb3ee5122e524679d6405f63fa992ed08660ef030ada5e6dd60d169b5d",
+      "now_sha256": "76e533cb3ee5122e524679d6405f63fa992ed08660ef030ada5e6dd60d169b5d",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/test-matrix.json",
+      "checkpoint_sha256": "22fd44e55df7ceff1d082746daac65c94b4eaacdaf4615ac2e29e18b8a765bc6",
+      "now_sha256": "22fd44e55df7ceff1d082746daac65c94b4eaacdaf4615ac2e29e18b8a765bc6",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "docs/remediation/register.yaml",
+      "checkpoint_sha256": "c54b2776cde20ff59a837692b736e5d46ae6598fbd8b64254142eb2687225ea3",
+      "now_sha256": "a23091ec0173ddef4509ae9117b99dbcde18c29af6619c138c813dc21dc348e6",
+      "changed_in_recovery": true
+    },
+    {
+      "path": "docs/traceability/servana-requirements.csv",
+      "checkpoint_sha256": "4c2d89f5c897bcc9598a92b544b6005c66f6752900a106bcb3d6081691ed75ca",
+      "now_sha256": "4c2d89f5c897bcc9598a92b544b6005c66f6752900a106bcb3d6081691ed75ca",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "scripts/sec-p00-01-approval-race.php",
+      "checkpoint_sha256": "e87187fb6e249bfafb08cfc3d4fd3f0ea18d24dcabd93d82512a5ea2632e1781",
+      "now_sha256": "e87187fb6e249bfafb08cfc3d4fd3f0ea18d24dcabd93d82512a5ea2632e1781",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "tests/Feature/Billing/PlatformFeeConfigurationApiTest.php",
+      "checkpoint_sha256": "b38590d322bd036786a95dcfa0ee5d8f8b69bdfe39cc5fa2ef4bca3622564b27",
+      "now_sha256": "b38590d322bd036786a95dcfa0ee5d8f8b69bdfe39cc5fa2ef4bca3622564b27",
+      "changed_in_recovery": false
+    },
+    {
+      "path": "tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php",
+      "checkpoint_sha256": "277c85e85eb1c0d908db369ed0cd5a89ceb294b3bc12694e840a19dd09ed5486",
+      "now_sha256": "167c4aff5d3bbc78a2a3aaaebbf6b4ce2928fe2a2faaa618fab0684f3466928f",
+      "changed_in_recovery": true
+    }
+  ],
+  "added_since_checkpoint": [
+    "docs/proof/sec-p00-01/evidence/recovery-pest-full-locksample.csv",
+    "docs/proof/sec-p00-01/evidence/recovery-pest-full-summary.txt",
+    "docs/proof/sec-p00-01/evidence/recovery-vitest-summary.txt",
+    "docs/proof/sec-p00-01/local-gate-recovery.md",
+    "docs/proof/sec-p00-01/recovery-test-matrix.json"
+  ],
+  "recovery_changes": {
+    "executable_or_test_inputs": "comment-only: PlatformFeeException::makerIsChecker() docblock and the PlatformFeeConfigurationMakerCheckerTest.php header comment (citation §2.1 rule 7, §9 rules 4 and 16). No behaviour change.",
+    "records": "PROGRESS, CHANGELOG, register (citation + recovery status line), sec-p00-01.md (append-only section 11; first 25,279 bytes still sha256 bb053dd3…), new local-gate-recovery.md, recovery-test-matrix.json, evidence/recovery-*.",
+    "unchanged_historical": "claude-to-codex-handoff.{json,md}, codex-release-addendum.{json,md}, test-matrix.json, phase-entry.json, command-event-trace.json and evidence/{green-focused,red-finaltest,race-*}."
+  },
+  "gate_input_identity": "R01 Pint, R03 full parallel Pest and R04 Larastan ran on container bytes equal to this manifest for every app/, tests/, scripts/ and docs/traceability path (per-path SHA-256 comparison before each gate). R08/R09 documentary guards ran after the final Markdown/CSV edits. recovery-test-matrix.json and the two carriers were written afterwards; no test reads them (the docs guards check only Markdown basenames under docs/).",
+  "gates": {
+    "backend_parallel_pest": "PASS (3,690 passed / 11 skipped / 0 failed; exit 0)",
+    "pint": "PASS 1,954",
+    "larastan_l8": "PASS 1,494",
+    "vitest_default_parallel": "FAILED (timeouts and worker-start timeouts on a 2-core host; owner action A1)",
+    "composer_validate_audit": "PASS (no advisories)",
+    "npm_audit_high": "FAILED (critical cross-spawn GHSA-ghv9-86vm-4v8m on the unchanged lockfile; owner action A2)",
+    "documentary_guards": "PASS (Traceability 15/20 --fail-on-skipped; Docs 96/8,755)",
+    "gitleaks_changed_paths": "PASS: gitleaks 8.30.1 dir scan of each covered path plus stdin scan of git diff with the repository config and --redact, 0 findings. Carriers scanned after writing (reported in the session result). Staged and outgoing scans remain Codex boundaries.",
+    "git_diff_check": "PASS"
+  },
+  "external_evidence": "sec-p00-01-evidence/ (original-2026-11-30/ with gates.sha256 + fe.sha256, recovery-2026-12-01/ with recovery-2026-12-01.sha256size). Outside the repository and the publication inventory; not to be staged.",
+  "lifecycle": {
+    "implemented_locally": true,
+    "local_gates_verified": false,
+    "staged": false,
+    "committed": false,
+    "pushed": false,
+    "pr": null,
+    "hosted_ci": null,
+    "merged": false,
+    "register_status": "in_progress"
+  },
+  "codex_next": "Do not stage: SEC-AC-09 is FAILED (exact Vitest; npm audit high). After owner actions A1 and A2, authenticate this manifest and the new evidence (no full re-audit of the unchanged 30 November candidate is needed); then follow the ordinary staging and publication boundaries. B1-B4 financial-control decisions bound verified_complete.",
+  "paths": [
+    {
+      "path": "app/Domain/Billing/Actions/ApprovePlatformFeeConfiguration.php",
+      "change": "modified",
+      "size_bytes": 3891,
+      "sha256": "ccff632b6a023538a7727c644a6b47f5e24181ef54105787a47d1329c424a9b1",
+      "git_blob_if_staged": "bb36cd906fe3cc7a82b8ee77f5d340e417bfd949",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "e10274c8170c5fe3b2b88636bec4ce9761ebecf0",
+      "baseline_sha256": "aa761203e4a038a990933b973e00a35fc52804552b7baaaf41d210aee920c6f8"
+    },
+    {
+      "path": "app/Domain/Billing/Exceptions/PlatformFeeException.php",
+      "change": "modified",
+      "size_bytes": 5353,
+      "sha256": "1d83fbbd9a4b13e009f3d46ffad79fac441e98c16157c2f434c3ab1c8d34356c",
+      "git_blob_if_staged": "6380959a8a8ec5b4aa6ac503e10683760a951a41",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "4de3cb173d36be80516330d75a31af9dfc75b66a",
+      "baseline_sha256": "ff5f25941f97ffff2b680facaee5c63aa0469059f62f28ea0588a300256a46fb"
+    },
+    {
+      "path": "docs/CHANGELOG.md",
+      "change": "modified",
+      "size_bytes": 418766,
+      "sha256": "286527dce35529c62eb151c684f1015c97e3c9b4761fb14c523840f2f69b0785",
+      "git_blob_if_staged": "9cdea77eaa1e133ca3116a67a7b5586f150225c7",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "76fd16ed40137961b3a8cac7216bfa051bb5fb3b",
+      "baseline_sha256": "5a02a8cd2070d2fdf2595416640c260083b77679c3120cd7677c42f58958a317"
+    },
+    {
+      "path": "docs/PROGRESS.md",
+      "change": "modified",
+      "size_bytes": 554099,
+      "sha256": "c7b13e05bef5313d52438bbfd2e9f965ab113dd1d0a42538d687445426aa4eab",
+      "git_blob_if_staged": "e10ae31ac67ad3fb66078714d4dd547fdd45203d",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "76739cbcb61fec6174c3305ab802d3ebf815ce0f",
+      "baseline_sha256": "95d9f0b023c47c19869e1afc2812ebb00a98e95809ef7c69f391b611fdbfdaa8"
+    },
+    {
+      "path": "docs/proof/sec-p00-01.md",
+      "change": "added_untracked",
+      "size_bytes": 27046,
+      "sha256": "a63cb56bf19678c103517308b17126616767d9f9d52de6f37d790e8f6e88d253",
+      "git_blob_if_staged": "c0ddb906c58b325bbfcd4a6a7d5f14f4c4eae5f4",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.json",
+      "change": "added_untracked",
+      "size_bytes": 10103,
+      "sha256": "c2f9723300645feacc5098de640fd410b5845b8e6b30bde08933e20b2c2a0d66",
+      "git_blob_if_staged": "de98b0d58be2020d4b045367fd47c5ce488c7528",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.md",
+      "change": "added_untracked",
+      "size_bytes": 4435,
+      "sha256": "931e6248b42566f2a7d83395e8b17d4ee177d158a2a6b3dd377fd7220ae7d76b",
+      "git_blob_if_staged": "ff5682fa74a300b5c702987256105e07265a496e",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/codex-release-addendum.json",
+      "change": "added_untracked",
+      "size_bytes": 21544,
+      "sha256": "d832b8a836c19b1a324258d96597065724f7ad478f74b3fc48e00b32b5075a84",
+      "git_blob_if_staged": "6f4bf7f6e785226c9a25414aac4b659602abec9c",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/codex-release-addendum.md",
+      "change": "added_untracked",
+      "size_bytes": 13611,
+      "sha256": "a93763338c5bde67901a82b8905a13de51d61d1cd7a5ad945e2b5272993d98de",
+      "git_blob_if_staged": "f7a53821454a794ef6a1d7be6f593fb68d35c4a0",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/command-event-trace.json",
+      "change": "added_untracked",
+      "size_bytes": 7513,
+      "sha256": "3ca53d29e2f1d6aa4674d6a6d75daa27acc344683bc90176196fd8e7752aacbc",
+      "git_blob_if_staged": "94d03a2a62ca4454ce0ab4fc4965b192711c1a13",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/green-focused.junit.xml",
+      "change": "added_untracked",
+      "size_bytes": 10166,
+      "sha256": "b1c8471692bee3432e99bf118a6b8957cac3136b7a85399aaa8e38929168cc4d",
+      "git_blob_if_staged": "c8e7e2d1633e2c445f054e31a20813ac26078645",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/green-focused.txt",
+      "change": "added_untracked",
+      "size_bytes": 1979,
+      "sha256": "ab6ba041c2a0194543f294d6a3296ada4156e3aed069e9d7a52320e317275212",
+      "git_blob_if_staged": "1f91f334599add5fda2d992c685b625c94435902",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/race-baseline.json",
+      "change": "added_untracked",
+      "size_bytes": 12110,
+      "sha256": "fbf639546522f9abaa3334aa94465abeeaf6fb5e7b7942f6d476cb63fcc1aadd",
+      "git_blob_if_staged": "2f6f3287ee932a209198dad1a47393f03441657c",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/race-fixed.json",
+      "change": "added_untracked",
+      "size_bytes": 11319,
+      "sha256": "d334518a91c4ac7748b0817026f8278728e697c01b60d6fc04fdf51f16a13380",
+      "git_blob_if_staged": "db9ec08c674a6c5e2f96ace1707a18106933a78b",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-pest-full-locksample.csv",
+      "change": "added_untracked",
+      "size_bytes": 14197,
+      "sha256": "e9c94387175cf09b0a1e962537e505008b7f9413963f232df953d19a12b3a98b",
+      "git_blob_if_staged": "6ad9484bd4a37bc6b1c296eeaa5fb6f0df42886e",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-pest-full-summary.txt",
+      "change": "added_untracked",
+      "size_bytes": 2856,
+      "sha256": "14cac72a731d06fcce4e0b621cf3b0e2d1888b898f38fc1201199b0e225543ad",
+      "git_blob_if_staged": "f0a49a9a8db9780f610d50655a6749d89f24802a",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-vitest-summary.txt",
+      "change": "added_untracked",
+      "size_bytes": 2371,
+      "sha256": "9f37fda7e5eda2708a1741b711a6099471ea6742c56d95517b7fe9d2c4ef830e",
+      "git_blob_if_staged": "461289e344c50eb23ad8750c99002511033facf3",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/red-finaltest.junit.xml",
+      "change": "added_untracked",
+      "size_bytes": 10329,
+      "sha256": "1e8b696037b7ce86a1183f64583789f6a32ad830679bb1ffa53e12d654c36610",
+      "git_blob_if_staged": "7b9fe9ea0a7a320ecb5c244933ce49f8f526692c",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/red-finaltest.txt",
+      "change": "added_untracked",
+      "size_bytes": 7970,
+      "sha256": "eef0b82d78e75adcd400fd3fd1a07993de01a5395b157cb4785cd7ba632454c1",
+      "git_blob_if_staged": "4b4cab05ba21735257d5c9dc6476a5fbb6844cd3",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/local-gate-recovery.md",
+      "change": "added_untracked",
+      "size_bytes": 23536,
+      "sha256": "5946f2b2f167d1e55cf647bb92752b784008ef183702eee804b19fb463d22f2c",
+      "git_blob_if_staged": "cee3d00c135006150b53f889792b9a7cf8c742fc",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/phase-entry.json",
+      "change": "added_untracked",
+      "size_bytes": 4256,
+      "sha256": "76e533cb3ee5122e524679d6405f63fa992ed08660ef030ada5e6dd60d169b5d",
+      "git_blob_if_staged": "cbf0553c32e913c7ec4ca2f54c1dcec260c2befe",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/recovery-test-matrix.json",
+      "change": "added_untracked",
+      "size_bytes": 20451,
+      "sha256": "2b766ee45e2824cafb2b336b186e8e9d44349f9f92873cac0090655ecb13799c",
+      "git_blob_if_staged": "202dcda6fda99b154a9ec265e651482d7d0f276e",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/test-matrix.json",
+      "change": "added_untracked",
+      "size_bytes": 11259,
+      "sha256": "22fd44e55df7ceff1d082746daac65c94b4eaacdaf4615ac2e29e18b8a765bc6",
+      "git_blob_if_staged": "fd1434d4987a1e33e3c481c8290a6c666958879b",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/remediation/register.yaml",
+      "change": "modified",
+      "size_bytes": 129935,
+      "sha256": "a23091ec0173ddef4509ae9117b99dbcde18c29af6619c138c813dc21dc348e6",
+      "git_blob_if_staged": "b712251e429652ba0d9081ea337a0da11972d285",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "2d3aa4e1626722f8ac8585c960bb30a4f476c4f7",
+      "baseline_sha256": "51ec52c491329f27f49bff381f1d0bb15cd879b04f95496e634638b6c4eeb268"
+    },
+    {
+      "path": "docs/traceability/servana-requirements.csv",
+      "change": "modified",
+      "size_bytes": 334896,
+      "sha256": "4c2d89f5c897bcc9598a92b544b6005c66f6752900a106bcb3d6081691ed75ca",
+      "git_blob_if_staged": "1203b9b741142b182e13432faa1c9c231f45033f",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "da01f6473ce44ef08866e54408fce6e32ed9bf2e",
+      "baseline_sha256": "a6b1695d4f8ec3c47f67c7d5fa05c7edfe8b42ce6c193eea49f2d2843a4edb14"
+    },
+    {
+      "path": "scripts/sec-p00-01-approval-race.php",
+      "change": "added_untracked",
+      "size_bytes": 9049,
+      "sha256": "e87187fb6e249bfafb08cfc3d4fd3f0ea18d24dcabd93d82512a5ea2632e1781",
+      "git_blob_if_staged": "2257f3cc530bfc6a09c62dc376c0a0ad47f6c95a",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "tests/Feature/Billing/PlatformFeeConfigurationApiTest.php",
+      "change": "modified",
+      "size_bytes": 7968,
+      "sha256": "b38590d322bd036786a95dcfa0ee5d8f8b69bdfe39cc5fa2ef4bca3622564b27",
+      "git_blob_if_staged": "78a19dc4c1dc803e9c27209a65ad471b44b2ba81",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "f43ae7ae93fb57f6987959d2f77d59ae97f9c486",
+      "baseline_sha256": "fc34eaf784d5b292b05709d63d393a3409591f221bb3bb0458b82c09cc8c1562"
+    },
+    {
+      "path": "tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php",
+      "change": "added_untracked",
+      "size_bytes": 16657,
+      "sha256": "167c4aff5d3bbc78a2a3aaaebbf6b4ce2928fe2a2faaa618fab0684f3466928f",
+      "git_blob_if_staged": "9a8c3f81b1cfb7c96783a7a02599302d1ee3dcfb",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    }
+  ]
+}

@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "proof_id": "SEC-P00-01",
+  "date": "2026-11-30",
+  "lifecycle": "CODEX_AUDIT_COMPLETE_LOCAL_GATES_PENDING",
+  "worktree": "sec-p00-01",
+  "branch": "security/sec-p00-01-platform-fee-maker-checker",
+  "repository": "ikrome002-design/servana",
+  "base": "main",
+  "head": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+  "head_tree": "49ea32efe1ae69271ad0090e8f29c43a40451c66",
+  "predecessor": {
+    "pr": 71,
+    "merge_at_utc": "2026-11-30T10:38:24Z",
+    "pr_head": "b66181b57f98749914750e0a73a4a5d63832219c",
+    "pr_head_tree": "49ea32efe1ae69271ad0090e8f29c43a40451c66",
+    "observed_reviews": 0,
+    "pr_ci": 46393633226,
+    "main_ci": 46401902833,
+    "job_count_each": 5,
+    "conclusion": "success",
+    "receipt": "https://github.com/ikrome002-design/servana/pull/71#issuecomment-7275914329"
+  },
+  "governance_sha256": "511de7815f8c20414216de41e81eccc30fe4e3040268295f435bd5cfa471cbda",
+  "incoming": {
+    "covered": 19,
+    "carriers": 2,
+    "total": 21,
+    "modified": 7,
+    "added": 14,
+    "staged": 0,
+    "deletions": 0,
+    "renames": 0,
+    "mode_changes": 0,
+    "covered_sha256": "07157409a77b6a6a4d4276488e29022440cbb358bebdbc1406a7cf44e97d9894",
+    "all_incoming_sha256": "6730e3cf89ab702854680d68c642c99f0075fdae6bc56a170e744db6d088b051",
+    "serialization": "UTF-8 paths sorted by bytes; each row is path + NUL + lower-case SHA-256 + LF",
+    "original_carrier_hashes": {
+      "docs/proof/sec-p00-01/claude-to-codex-handoff.json": "c2f9723300645feacc5098de640fd410b5845b8e6b30bde08933e20b2c2a0d66",
+      "docs/proof/sec-p00-01/claude-to-codex-handoff.md": "931e6248b42566f2a7d83395e8b17d4ee177d158a2a6b3dd377fd7220ae7d76b"
+    },
+    "inventory": [
+      {
+        "path": "app/Domain/Billing/Actions/ApprovePlatformFeeConfiguration.php",
+        "size_bytes": 3891,
+        "sha256": "ccff632b6a023538a7727c644a6b47f5e24181ef54105787a47d1329c424a9b1"
+      },
+      {
+        "path": "app/Domain/Billing/Exceptions/PlatformFeeException.php",
+        "size_bytes": 5331,
+        "sha256": "6438bce866e75d583145738ca6b4542a3b93599b478e82a2dff6953a172ffada"
+      },
+      {
+        "path": "docs/CHANGELOG.md",
+        "size_bytes": 417779,
+        "sha256": "c993bbf1db88af4c97c13ea478bbd86819aa624e8def5979fbb9bab06b59543c"
+      },
+      {
+        "path": "docs/PROGRESS.md",
+        "size_bytes": 553261,
+        "sha256": "9643b05c0dab2458178ddc96ade80a23f9166e022af74243b3266c7a9a594827"
+      },
+      {
+        "path": "docs/proof/sec-p00-01.md",
+        "size_bytes": 25279,
+        "sha256": "bb053dd344ba4831476daa9537f688275fe5cb403bb283103e437b34ae12c51d"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.json",
+        "size_bytes": 10103,
+        "sha256": "c2f9723300645feacc5098de640fd410b5845b8e6b30bde08933e20b2c2a0d66"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.md",
+        "size_bytes": 4435,
+        "sha256": "931e6248b42566f2a7d83395e8b17d4ee177d158a2a6b3dd377fd7220ae7d76b"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/command-event-trace.json",
+        "size_bytes": 7513,
+        "sha256": "3ca53d29e2f1d6aa4674d6a6d75daa27acc344683bc90176196fd8e7752aacbc"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/evidence/green-focused.junit.xml",
+        "size_bytes": 10166,
+        "sha256": "b1c8471692bee3432e99bf118a6b8957cac3136b7a85399aaa8e38929168cc4d"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/evidence/green-focused.txt",
+        "size_bytes": 1979,
+        "sha256": "ab6ba041c2a0194543f294d6a3296ada4156e3aed069e9d7a52320e317275212"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/evidence/race-baseline.json",
+        "size_bytes": 12110,
+        "sha256": "fbf639546522f9abaa3334aa94465abeeaf6fb5e7b7942f6d476cb63fcc1aadd"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/evidence/race-fixed.json",
+        "size_bytes": 11319,
+        "sha256": "d334518a91c4ac7748b0817026f8278728e697c01b60d6fc04fdf51f16a13380"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/evidence/red-finaltest.junit.xml",
+        "size_bytes": 10329,
+        "sha256": "1e8b696037b7ce86a1183f64583789f6a32ad830679bb1ffa53e12d654c36610"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/evidence/red-finaltest.txt",
+        "size_bytes": 7970,
+        "sha256": "eef0b82d78e75adcd400fd3fd1a07993de01a5395b157cb4785cd7ba632454c1"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/phase-entry.json",
+        "size_bytes": 4256,
+        "sha256": "76e533cb3ee5122e524679d6405f63fa992ed08660ef030ada5e6dd60d169b5d"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/test-matrix.json",
+        "size_bytes": 11259,
+        "sha256": "22fd44e55df7ceff1d082746daac65c94b4eaacdaf4615ac2e29e18b8a765bc6"
+      },
+      {
+        "path": "docs/remediation/register.yaml",
+        "size_bytes": 129711,
+        "sha256": "c54b2776cde20ff59a837692b736e5d46ae6598fbd8b64254142eb2687225ea3"
+      },
+      {
+        "path": "docs/traceability/servana-requirements.csv",
+        "size_bytes": 334896,
+        "sha256": "4c2d89f5c897bcc9598a92b544b6005c66f6752900a106bcb3d6081691ed75ca"
+      },
+      {
+        "path": "scripts/sec-p00-01-approval-race.php",
+        "size_bytes": 9049,
+        "sha256": "e87187fb6e249bfafb08cfc3d4fd3f0ea18d24dcabd93d82512a5ea2632e1781"
+      },
+      {
+        "path": "tests/Feature/Billing/PlatformFeeConfigurationApiTest.php",
+        "size_bytes": 7968,
+        "sha256": "b38590d322bd036786a95dcfa0ee5d8f8b69bdfe39cc5fa2ef4bca3622564b27"
+      },
+      {
+        "path": "tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php",
+        "size_bytes": 16637,
+        "sha256": "277c85e85eb1c0d908db369ed0cd5a89ceb294b3bc12694e840a19dd09ed5486"
+      }
+    ]
+  },
+  "self_excluded_paths": [
+    "docs/proof/sec-p00-01/codex-release-addendum.md",
+    "docs/proof/sec-p00-01/codex-release-addendum.json"
+  ],
+  "publication": {
+    "staged": 0,
+    "phase_commit": null,
+    "push": null,
+    "branch_ref": null,
+    "matching_prs": [],
+    "phase_ci": null,
+    "merge": null,
+    "phase_synchronization": null,
+    "mode": "ordinary main-based",
+    "ruleset": 17624771,
+    "bypass_actors": 0,
+    "required_approving_reviews": 0,
+    "strict": true,
+    "required_contexts": [
+      "Backend — Pint, Larastan, Pest",
+      "Frontend — ESLint, vue-tsc, Vitest, build",
+      "Docker — build images",
+      "Security — gitleaks"
+    ],
+    "additional_phase_contexts": [
+      "E2E — Playwright"
+    ]
+  },
+  "preservation": {
+    "owner_p00_head": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+    "owner_p00_status_sha256": "178c0b9e047f8458a4b359f806eb8eae462ac5586924345c204b75829026b619",
+    "owner_p00_staged": 0,
+    "rem_main_ahead_behind": [
+      0,
+      0
+    ],
+    "rem_main_dirty_entries": 0,
+    "wallet": "NO_UNEXPECTED_CHANGE_OBSERVED (prior scoped incident result)"
+  },
+  "verified_tests": {
+    "fixed_focused": {
+      "cases": 21,
+      "assertions": 139,
+      "failures": 0,
+      "source": "incoming JUnit at pre-import test bytes; final focused summary separately recorded in test-matrix.json"
+    },
+    "baseline_documentation": {
+      "cases": 12,
+      "assertions": 55,
+      "failures": 7,
+      "source": "incoming JUnit"
+    },
+    "postgresql": "16.14 (handoff)",
+    "concurrency": {
+      "baseline_trials": 10,
+      "baseline_violations": 12,
+      "fixed_trials": 10,
+      "fixed_violations": 0,
+      "source": "incoming diagnostic artifacts; inspected without running"
+    }
+  },
+  "mandatory_local_blockers": [
+    {
+      "command": "php artisan test --parallel",
+      "status": "FAILED",
+      "passed": 3683,
+      "failed": 7,
+      "skipped": 11,
+      "assertions": 53274,
+      "reason": "Best exact local run exhausted the PostgreSQL lock table. First attempt had an unexplained unmigrated worker database."
+    },
+    {
+      "command": "npm run test",
+      "status": "FAILED",
+      "failed_per_attempt": [
+        17,
+        25,
+        9
+      ],
+      "reason": "Parallel runs timed out. Serial diagnostic passed 1,474 tests in 155 files."
+    }
+  ],
+  "fresh_gates": [
+    {
+      "operation": "Composer 2.9.8 via PHP 8.5.6, --no-plugins --no-scripts audit --locked --no-interaction --format=json",
+      "exit": 0,
+      "advisories": 0,
+      "abandoned": 0,
+      "elapsed_seconds": 7.79
+    },
+    {
+      "operation": "npm 11.12.1 via Node 24.15.0, audit --package-lock-only --ignore-scripts --audit-level=high --registry=https://registry.npmjs.org --json",
+      "exit": 0,
+      "vulnerabilities": 0,
+      "elapsed_seconds": 46.32
+    },
+    {
+      "operation": "gitleaks 8.30.1 dir per incoming file, explicit repository config and ignore, full redaction",
+      "files": 21,
+      "findings": 0,
+      "exit": 0
+    },
+    {
+      "operation": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "runtime_source_identities": {
+    "laravel": "v12.71.0",
+    "composer_lock_sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310",
+    "npm_lock_sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4",
+    "workflow_blob": "e84a71d41099e6446b176ffaeefbe2d24c39f657",
+    "phpunit_blob": "0c61bdb9766a6d2e3bfec1fd3eea3eeef9ec6f6d",
+    "composer_blob": "6a9c6fb0ea1a90b8391ff3ef7b4a2b4c73078cb1"
+  },
+  "trace": [
+    {
+      "tool": "PowerShell with profiles disabled, bundled rg, Python 3.14 isolated mode",
+      "action": "Literal-path file reads, SHA-256 and structured artifact parsing; Git object and NUL-status verification; two new audit carriers only",
+      "events": "local file reads and proof authoring"
+    },
+    {
+      "tool": "Git 2.54.0.windows.1",
+      "action": "Read-only config, refs, worktree list, status, diff, tree/blob reads and no-write hash-object",
+      "events": "no external diff or text conversion on source reviews; no effective filter on candidate; default sample hooks; no Git event"
+    },
+    {
+      "tool": "GitHub CLI 2.94.0",
+      "action": "Owner authentication status, read-only repository and default ref, exact branch ref, all-state PR, rules, reviews, workflow, run and receipt queries",
+      "events": "GitHub reads only; no event dispatch"
+    },
+    {
+      "tool": "Docker CLI",
+      "action": "Phase-labelled container status only",
+      "events": "no start or test execution"
+    },
+    {
+      "tool": "Composer phar and npm-cli.js with runtime paths resolved",
+      "action": "Lock-only advisory network queries with project plugins or lifecycle scripts inactive",
+      "events": "Packagist and npm registry requests only"
+    },
+    {
+      "tool": "Gitleaks 8.30.1",
+      "action": "Direct regular-file scanning of exact incoming inventory with repository config and full redaction",
+      "events": "local reads only"
+    },
+    {
+      "tool": "Git and GitHub",
+      "action": "Staging, commit, push, PR, hosted CI and merge",
+      "events": "NOT_EXECUTED; local gates failed; refresh relevant event trace before eligible operation"
+    }
+  ],
+  "limitations": [
+    "Raw full-suite logs and separate AI Vibe Coding Manifesto.txt, Product Technical Details v.2..txt and responses++.txt were unavailable in the supplied locations. Governing repository instructions and live accepted lifecycle were used.",
+    "Focused and concurrency results are inspections of existing artifacts, with final-byte focused result reported in the handoff. This audit did not rerun scenarios against the accepted base or run full suites.",
+    "The exception comment and phase-entry text cite Plan §9 rule 7 for maker-checker. Current §9 rule 7 is session revocation. The relevant security text is §9 rules 4 and 16, §19.3 and §19.5.",
+    "Supersede still supports single-actor activation of new terms. Draft authorship does not separately represent the last editor. Resolving either wider control requires an owner decision on the financial workflow.",
+    "Historical approvals and production actor inventory were not examined."
+  ],
+  "acceptance": {
+    "sec": [
+      {
+        "id": "SEC-AC-01",
+        "state": "PASSED",
+        "evidence": "GitHub PR #71, accepted tree and both CI runs verified. Worktree and actor identity matched the handoff. Plan §19.3, §19.5, the permission matrix and Phase 20E Option A establish the creator/checker rule."
+      },
+      {
+        "id": "SEC-AC-02",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "Recounted original JUnit records. Fixed focused suite 21 passed, 139 assertions. Accepted-base artifact 12 cases with 7 failures. Test code and artifact hashes reviewed. No baseline execution in this audit."
+      },
+      {
+        "id": "SEC-AC-03",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "Persisted creator checked under row lock, with request-authenticated user passed by the controller. The focused proof covers zero successful maker mutation or audit and correct checker attribution."
+      },
+      {
+        "id": "SEC-AC-04",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "Reviewed existing Sanctum, active-principal, platform, MFA, permission and policy chain. Focused cases cover signed-out, merchant, missing MFA, stale step-up and suspended platform accounts. Host contract unchanged."
+      },
+      {
+        "id": "SEC-AC-05",
+        "state": "PARTIAL",
+        "evidence": "Focused proof covers stable user identity, untrusted actor-field rejection and replay. General idempotency conflict contract exists. The existing supersede path still permits single-actor activation of new terms, and editor-as-maker has no separate identity in the model."
+      },
+      {
+        "id": "SEC-AC-06",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "State-error precedence, future/due configuration behavior and stale model covered. Ten PostgreSQL concurrency trials are documented per version. Fixed artifact records no violations. The runtime diagnostic was not executed in this audit."
+      },
+      {
+        "id": "SEC-AC-07",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "Guard precedes all approval state and success audit writes. Recorded effective selection and ledger/adjustment assertions. Monetary terms, snapshots, billing math, periods and settlement code are outside the delta. Full local backend gate remains failed."
+      },
+      {
+        "id": "SEC-AC-08",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "Existing routes, grants, migrations, generated contracts and UI match accepted base. The existing error renderer and frontend error handler carry the denial. Contract checks are recorded in the handoff."
+      },
+      {
+        "id": "SEC-AC-09",
+        "state": "FAILED",
+        "evidence": "Parallel backend and frontend suites failed. Fresh lock-only audits and incoming gitleaks passed. Staged and outgoing scanning remain pending at their Git boundaries."
+      },
+      {
+        "id": "SEC-AC-10",
+        "state": "PASSED",
+        "evidence": "19 covered and 21 incoming paths matched raw sizes, hashes, baseline objects and predicted blobs. Two separate Codex carriers identify frozen scope and exact remaining gates."
+      },
+      {
+        "id": "SEC-AC-11",
+        "state": "NOT_EXECUTED",
+        "evidence": "Mandatory local gates prevent admission to staging and commit. No matching remote ref or PR exists and no phase CI, merge or synchronization was initiated."
+      }
+    ],
+    "governance": [
+      {
+        "id": "SRV-REC-01",
+        "state": "PASSED",
+        "evidence": "Verified existing isolated worktree, Git common directory, phase branch, owner authentication and GitHub repository."
+      },
+      {
+        "id": "SRV-REC-02",
+        "state": "PASSED",
+        "evidence": "PR #71 merged at the live base. Feature and merge tree IDs match, with original feature head the second parent. Both CI runs succeeded. Reviews endpoint returned zero records."
+      },
+      {
+        "id": "SRV-REC-03",
+        "state": "PASSED",
+        "evidence": "Exact NUL-delimited status, accepted base/tree, recorded bytes, modes, preimage hashes and predicted blobs reconciled. Both original carriers individually hashed."
+      },
+      {
+        "id": "SRV-REC-04",
+        "state": "PARTIAL",
+        "evidence": "Entry index empty and phase delta contained. All 21 incoming paths passed redacted secret scan. No outgoing objects exist to scan."
+      },
+      {
+        "id": "SRV-REC-05",
+        "state": "PARTIAL",
+        "evidence": "Narrow approval rule identified and implemented in candidate. Adjacent supersede activation needs a distinct financial-workflow ruling. The editor rule has a separate identity-policy decision."
+      },
+      {
+        "id": "SRV-REC-06",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "PostgreSQL 16.14, isolated databases, LUAT-D03 canary, rollback and concurrency recorded. Containers were observed stopped. Full parallel backend results remain failed."
+      },
+      {
+        "id": "SRV-REC-07",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "Reviewed direct action and server access-boundary tests, existing middleware/policy and error contract, and matching JUnit."
+      },
+      {
+        "id": "SRV-REC-08",
+        "state": "PARTIAL",
+        "evidence": "Focused evidence supports the ordinary approval guard, audit and replay behavior. Existing single-actor supersede is separately called out. Full local backend gates are incomplete."
+      },
+      {
+        "id": "SRV-REC-09",
+        "state": "PASSED",
+        "evidence": "No partner, provider, signing or external capability source in the phase delta. Available proof covers the existing local boundaries."
+      },
+      {
+        "id": "SRV-REC-10",
+        "state": "FAILED",
+        "evidence": "Handoff reports lint, types, generated contracts and build pass. Local default-parallel Vitest failed. Hosted phase Playwright remains pending publication."
+      },
+      {
+        "id": "SRV-REC-11",
+        "state": "FAILED",
+        "evidence": "Pint and Larastan L8 recorded as passing. Fresh Composer, npm and changed-path secret scans pass. Local full parallel backend and frontend failed."
+      },
+      {
+        "id": "SRV-REC-12",
+        "state": "PASSED_AUDIT_ONLY",
+        "evidence": "Read-only review, remote queries, registry audits, scanner and local proof authoring. Workflow and hooks checked. Mutation event recheck remains pending at publication."
+      },
+      {
+        "id": "SRV-REC-13",
+        "state": "VERIFIED_HANDOFF",
+        "evidence": "Root cause, patch, test commands/results and residual risk reviewed. Corrected an authority citation here. Historical evidence preserved."
+      },
+      {
+        "id": "SRV-REC-14",
+        "state": "PARTIAL",
+        "evidence": "Proof, progress, changelog, register and traceability reviewed. PR #71 receipt corroborated. Exact incoming inventory verified. Staged and committed proof pending."
+      },
+      {
+        "id": "SRV-REC-15",
+        "state": "NOT_EXECUTED",
+        "evidence": "Exact branch/ref search and all-state PR queries found no prior publication."
+      },
+      {
+        "id": "SRV-REC-16",
+        "state": "NOT_EXECUTED",
+        "evidence": "No phase PR CI. PR #71 runs are predecessor evidence."
+      },
+      {
+        "id": "SRV-REC-17",
+        "state": "PENDING",
+        "evidence": "Active ruleset 17624771 has strict required GitHub Actions contexts and zero configured approving reviews or bypass actors. PR eligibility is evaluated after publication and CI."
+      },
+      {
+        "id": "SRV-REC-18",
+        "state": "NOT_EXECUTED",
+        "evidence": "No phase merge. Existing REM checkout on clean synchronized main at the predecessor SHA, with tracking delta 0 0."
+      },
+      {
+        "id": "SRV-REC-19",
+        "state": "NOT_APPLICABLE",
+        "evidence": "Ordinary feature branch based on accepted main. No authorized stack."
+      },
+      {
+        "id": "SRV-REC-20",
+        "state": "PASSED",
+        "evidence": "Local audit only. No external capability activation or product-policy change. DEC-32 and P00 remain separately governed."
+      }
+    ]
+  },
+  "reviewed_paths": [
+    "app/Domain/Billing/Actions/ApprovePlatformFeeConfiguration.php",
+    "app/Domain/Billing/Exceptions/PlatformFeeException.php",
+    "docs/CHANGELOG.md",
+    "docs/PROGRESS.md",
+    "docs/proof/sec-p00-01.md",
+    "docs/proof/sec-p00-01/claude-to-codex-handoff.json",
+    "docs/proof/sec-p00-01/claude-to-codex-handoff.md",
+    "docs/proof/sec-p00-01/command-event-trace.json",
+    "docs/proof/sec-p00-01/evidence/green-focused.junit.xml",
+    "docs/proof/sec-p00-01/evidence/green-focused.txt",
+    "docs/proof/sec-p00-01/evidence/race-baseline.json",
+    "docs/proof/sec-p00-01/evidence/race-fixed.json",
+    "docs/proof/sec-p00-01/evidence/red-finaltest.junit.xml",
+    "docs/proof/sec-p00-01/evidence/red-finaltest.txt",
+    "docs/proof/sec-p00-01/phase-entry.json",
+    "docs/proof/sec-p00-01/test-matrix.json",
+    "docs/remediation/register.yaml",
+    "docs/traceability/servana-requirements.csv",
+    "scripts/sec-p00-01-approval-race.php",
+    "tests/Feature/Billing/PlatformFeeConfigurationApiTest.php",
+    "tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php",
+    "docs/proof/sec-p00-01/codex-release-addendum.md",
+    "docs/proof/sec-p00-01/codex-release-addendum.json"
+  ]
+}

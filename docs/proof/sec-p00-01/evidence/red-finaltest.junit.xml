@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php" tests="12" assertions="55" errors="0" failures="7" skipped="0" time="107.681268">
+    <testcase name="it SEC-P00-01: denies the creator approving their own configuration (403 maker_is_checker, nothing changes)" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: denies the creator approving their own configuration (403 maker_is_checker, nothing changes)" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="3" time="106.302669">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">it SEC-P00-01: denies the creator approving their own configuration (403 maker_is_checker, nothing changes)Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+at vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:141
+at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:107</failure>
+    </testcase>
+    <testcase name="it SEC-P00-01: lets a distinct authorized administrator approve exactly once with true checker attribution" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: lets a distinct authorized administrator approve exactly once with true checker attribution" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="9" time="0.145026"/>
+    <testcase name="it SEC-P00-01: follows existing activation semantics — a future effective_from is scheduled, not active" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: follows existing activation semantics — a future effective_from is scheduled, not active" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="6" time="0.129235"/>
+    <testcase name="it SEC-P00-01: ignores caller-supplied actor fields — spoofed approved_by/created_by cannot unlock self-approval" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: ignores caller-supplied actor fields — spoofed approved_by/created_by cannot unlock self-approval" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="3" time="0.123755">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">it SEC-P00-01: ignores caller-supplied actor fields — spoofed approved_by/created_by cannot unlock self-approvalExpected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+at vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:141
+at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:170</failure>
+    </testcase>
+    <testcase name="it SEC-P00-01: a second session of the same user is still the same actor" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: a second session of the same user is still the same actor" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="3" time="0.115900">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">it SEC-P00-01: a second session of the same user is still the same actorExpected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+at vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:141
+at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:181</failure>
+    </testcase>
+    <testcase name="it SEC-P00-01: replays a denied attempt as the same denial (never false success) and leaves the checker path intact" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: replays a denied attempt as the same denial (never false success) and leaves the checker path intact" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="3" time="0.119079">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">it SEC-P00-01: replays a denied attempt as the same denial (never false success) and leaves the checker path intactExpected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+at vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:141
+at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:195</failure>
+    </testcase>
+    <testcase name="it SEC-P00-01: the creator cannot drive the scheduled → active activation either; the checker attribution survives" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: the creator cannot drive the scheduled → active activation either; the checker attribution survives" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="1" time="0.104377">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">it SEC-P00-01: the creator cannot drive the scheduled → active activation either; the checker attribution survivesExpected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+at vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:141
+at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:220</failure>
+    </testcase>
+    <testsuite name="it SEC-P00-01: keeps the existing 422 invalid_state_transition precedence for non-approvable states" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="0.110611">
+      <testcase name="it SEC-P00-01: keeps the existing 422 invalid_state_transition precedence for non-approvable states with data set &quot;('active')&quot;" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: keeps the existing 422 invalid_state_transition precedence for non-approvable states with data set &quot;('active')&quot;" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="3" time="0.110611"/>
+    </testsuite>
+    <testcase name="it SEC-P00-01: rejects approving a cancelled configuration with 422 regardless of actor" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: rejects approving a cancelled configuration with 422 regardless of actor" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="10" time="0.175577"/>
+    <testcase name="it SEC-P00-01: enforces the rule at the action itself, against the persisted locked row (not a stale model)" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: enforces the rule at the action itself, against the persisted locked row (not a stale model)" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="1" time="0.071729">
+      <failure type="PHPUnit\Framework\AssertionFailedError">it SEC-P00-01: enforces the rule at the action itself, against the persisted locked row (not a stale model)Self-approval was not rejected.
+at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:275</failure>
+    </testcase>
+    <testcase name="it SEC-P00-01: a denied approval leaves the existing effective configuration and fee ledger untouched" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: a denied approval leaves the existing effective configuration and fee ledger untouched" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="3" time="0.132360">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">it SEC-P00-01: a denied approval leaves the existing effective configuration and fee ledger untouchedExpected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponseAssert.php:45
+at vendor/laravel/framework/src/Illuminate/Testing/TestResponse.php:175
+at vendor/laravel/framework/src/Illuminate/Testing/Concerns/AssertsStatusCodes.php:141
+at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:305</failure>
+    </testcase>
+    <testcase name="it SEC-P00-01: keeps the existing access boundaries on approve for a would-be distinct checker" file="tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php::it SEC-P00-01: keeps the existing access boundaries on approve for a would-be distinct checker" class="Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest" classname="Tests.Feature.Billing.PlatformFeeConfigurationMakerCheckerTest" assertions="10" time="0.150950"/>
+  </testsuite>
+</testsuites>

@@ -6,10 +6,59 @@ roadmap (Plan §§79–80), which supersedes the old §27 roadmap.
 
 ## [Unreleased]
 
-### REM-DEP-004 — inherited Composer and npm advisory remediation (`security/rem-dep-004-composer-advisories`) — in_progress; unstaged handoff to Codex
+### SEC-P00-01 — platform-fee configuration maker/checker remediation (`security/sec-p00-01-platform-fee-maker-checker`) — in_progress; B1/B2 merge hold
+
+Base `1fa90eb…` (PR #71 merge). Owner-authorized security correction of existing Phase 20E work;
+proof [`docs/proof/sec-p00-01.md`](proof/sec-p00-01.md).
+
+- **Security** — `ApprovePlatformFeeConfiguration` refuses approval by the configuration's own creator
+  with `403 maker_is_checker` (Plan §2.1 rule 7, §9 rules 4 and 16, §19.3 MC entry for
+  `platform.platform_fee.configure`, §19.5; ADR-007). The check compares the trusted authenticated actor with the persisted, row-locked
+  `created_by`, runs after the transition check (invalid states keep `422 invalid_state_transition`)
+  and before any mutation, activation or audit. New `PlatformFeeException::makerIsChecker()`; the
+  message names no other actor.
+- **Tests** — `tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php` (12 tests: 7 fail on
+  the unchanged source, all pass after the fix); the existing lifecycle test in
+  `PlatformFeeConfigurationApiTest.php` now approves as a distinct checker. Proof diagnostic
+  `scripts/sec-p00-01-approval-race.php` races the creator against one or two checkers on real
+  PostgreSQL row locks (before: 12 violations in 10 runs; after: 0).
+- **Not changed** — routes, permissions and grants, state machine, fee arithmetic, schema (no
+  migration), OpenAPI and TypeScript contracts, UI, legal copy, existing configurations.
+- **Owner decisions (2026-12-01)** — B1 requires distinct approval of a draft successor and B2 requires
+  creator-only draft edits and version-bound review. Both controls await implementation and independent
+  verification. B3 authorizes the narrow PR and holds its merge. B4 requires a separate historical review
+  before production acceptance.
+- **Local gates** — all pass except the exact parallel Pest and Vitest commands, which are not green on the
+  contended local host (PostgreSQL lock-table exhaustion in unrelated tests; Vitest timeouts with the serial
+  run green). Details in the proof §5. (Superseded 2026-12-01: hosted CI does not decide failed
+  mandatory local gates.)
+- **Local gate recovery (2026-12-01)** — root causes were test-environment faults, not application
+  defects: stale populated per-worker databases made concurrent `migrate:fresh` drops exhaust the
+  PostgreSQL lock table, and Laravel recreated an empty worker database mid-run. On fresh worker
+  databases with unchanged PostgreSQL defaults the exact `php artisan test --parallel` passed (3,690
+  passed, 11 skipped, 0 failed); Pint and Larastan L8 passed on final bytes. The exact `npm run test`
+  still fails on the 2-core local host (timeouts and worker-start timeouts only), and a new critical
+  `cross-spawn` advisory fails `npm audit --audit-level=high` on the unchanged lockfile — both need
+  owner action. Citation corrected to Plan §2.1 rule 7 and §9 rules 4 and 16 (comments and records only).
+  Record: [`docs/proof/sec-p00-01/local-gate-recovery.md`](proof/sec-p00-01/local-gate-recovery.md).
+- **Dependency security (2026-12-01, owner-authorized within SEC-P00-01)** — `package-lock.json` only:
+  `cross-spawn` 7.0.6 → 7.1.2 (dev, via `eslint@10.15.0`), closing GHSA-ghv9-86vm-4v8m / CVE-2026-137199
+  (critical) and the maintainer advisory GHSA-w3gc-668g-rf8f (high, which 7.1.0 does not fix). No `package.json`,
+  override or toolchain change. `npm audit --audit-level=high` reports 0 findings. Record:
+  [`dependency-remediation-cross-spawn.md`](proof/sec-p00-01/dependency-remediation-cross-spawn.md).
+- **Frontend gate (2026-12-01)** — the exact `npm run test` passed on native Windows with verified Node 20.20.2 /
+  npm 10.8.2 (155/155 files, 1,474/1,474 tests). The full CI Frontend sequence is green, and the SPA build is
+  byte-identical to the Linux build. Evidence and release status are in the
+  [Codex recovery addendum](proof/sec-p00-01/codex-recovery-addendum.md).
+
+### REM-DEP-004 — inherited Composer and npm advisory remediation (`security/rem-dep-004-composer-advisories`) — verified_complete; PR #71 merged as `1fa90eb`
 
 Base `b3e7537…` (PR #70 merge). Owner-authorized dependency remediation (Composer 2026-11-29; scope
 expanded to npm 2026-11-30, same ID and branch); proof [`docs/proof/rem-dep-004.md`](proof/rem-dep-004.md).
+*Receipt (recorded by SEC-P00-01, 2026-11-30):* PR #71 merged through the ordinary protected path as
+`1fa90ebd975eee5f32d80eeff99d099ce5862ca6` (tested head `b66181b`, tree `49ea32ef`); PR CI
+`46393633226` and post-merge main CI `46401902833` five jobs success each; Codex closeout
+[addendum](proof/rem-dep-004/codex-release-addendum.md).
 
 - **Security** — `composer.lock` moves exactly the eight packages named by 16 advisories published
   after PR #70's CI: `laravel/framework` v12.69.3 → v12.71.0 (first fixed release on the 12 line),

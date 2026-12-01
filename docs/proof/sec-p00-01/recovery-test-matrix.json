@@ -1,0 +1,385 @@
+{
+  "proof_id": "SEC-P00-01",
+  "record": "Local gate recovery matrix, 2026-12-01 (SEC-P00-01 recovery prompt). Adds to, and does not replace, test-matrix.json (2026-11-30). Narrative and twelve-field findings: local-gate-recovery.md.",
+  "outcome": "BACKEND_GATE_VERIFIED_FRONTEND_GATE_FAILED",
+  "register_status": "in_progress",
+  "candidate": {
+    "worktree": "sec-p00-01",
+    "branch": "security/sec-p00-01-platform-fee-maker-checker",
+    "head": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+    "head_tree": "49ea32efe1ae69271ad0090e8f29c43a40451c66",
+    "origin_main_at_recovery": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+    "test_input_identity": "Container candidates secp0001-php:/srv/cand and secp0001-node:/srv/cand are git clones at 1fa90eb. Every worktree changed path was copied in and verified by per-path SHA-256 before each gate (CANDIDATE_MATCHES_WORKTREE). The PHP candidate's git status path set equals the worktree's. All 622 tracked resources/spa/src files are byte-equal in the Node candidate. The final executable bytes are the post-citation-edit versions of PlatformFeeException.php and PlatformFeeConfigurationMakerCheckerTest.php (recorded in claude-to-codex-recovery-handoff.json).",
+    "frontend_inputs_equal_base": "git diff --quiet 1fa90eb -- resources package.json package-lock.json vite.config.ts vitest.setup.ts tsconfig*.json: equal",
+    "locks": {
+      "composer.lock_sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310",
+      "package-lock.json_sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4",
+      "package.json_sha256": "075c949bf07523482662a8b66711f6d2e8b7d778d806121f683eece1fd931edb",
+      "node_modules/.package-lock.json_sha256": "5a9d164bd26acfd42c07544de4959088c2ea0c51309aa618b43975386d19ab56"
+    },
+    "spa_build": "public/spa in the PHP candidate: 707 files, .vite/manifest.json 7b5bb79fe8e940a88e14310d2dcd886e0e26a96e19d1398c4701c0b1ab039f1e, index.html 4ec79113d3a38107986697b510a27ed6809b28261150ff005b6461d57a2998d3 (unchanged from 2026-11-30)"
+  },
+  "toolchain": {
+    "php": "secp0001-php, image servana-app:dev sha256:84c9b82f8aac…, PHP 8.3.35 (cli, NTS)",
+    "node": "secp0001-node, image node:20-alpine sha256:11cedc39e663…, Node v20.20.2, npm 10.8.2, vitest 4.1.12, @rolldown/binding-linux-x64-musl loads",
+    "postgres": "secp0001-pg, image postgres:16-alpine sha256:de3a4eab8fdf…, PostgreSQL 16.14 (x86_64-pc-linux-musl), scram-sha-256; max_locks_per_transaction 64, max_connections 100, max_prepared_transactions 0 (defaults, unchanged)",
+    "services": "secp0001-redis (redis:7-alpine 7.4.9), secp0001-meili (getmeili/meilisearch:v1.10, CI master key), secp0001-clamav (clamav/clamav-debian:1.4, ClamAV 1.4.5; freshclam updated daily.cld to 28198 at start; PONG at 07:18:51Z; stopped after R03)",
+    "gitleaks": "8.30.1 (WinGet package), repository .gitleaks.toml and .gitleaksignore",
+    "host": "Windows 10 Pro; Intel Core i7-6500U (2 cores / 4 threads, 2.5 GHz), 7.9 GiB RAM (0.4 GiB free); Docker Desktop 29.9.3 VM: 4 CPUs, 3.77 GiB, 1 GiB swap (100% used); 17 running containers of other projects (p00f-*, wallet-*) left untouched"
+  },
+  "environment_corrections": [
+    {
+      "id": "ENV-1",
+      "what": "Dropped the four stale phase-owned per-worker databases servana_test_test_{1..4} before R03 so Laravel's runner recreated and migrated them (CI start state).",
+      "ownership_proof": "container label servana.phase=sec-p00-01; created by this phase's run 1 (server log 17:04:30-53Z, OIDs 79229/79231/79232; worker 2 re-created as OID 100912); zero connections; schema state recorded first (R02-prerun-worker-dbs.txt)",
+      "effect_on_assertions": "none"
+    },
+    {
+      "id": "ENV-2",
+      "what": "Stopped own secp0001-clamav after R03 and ran Vitest with no PHP job, install or scan running.",
+      "effect_on_assertions": "none"
+    },
+    {
+      "id": "DIAG-1",
+      "what": "log_statement=ddl via ALTER SYSTEM + pg_reload_conf for the R03 window, then ALTER SYSTEM RESET (verified 'none').",
+      "effect_on_assertions": "none (logging only)"
+    },
+    {
+      "id": "DIAG-2",
+      "what": "In-container pg_locks sampler (one count query per 2 s; 761 samples), stopped by sentinel file.",
+      "effect_on_assertions": "none"
+    }
+  ],
+  "not_changed": "No tracked CI workflow, Compose, runtime default, PostgreSQL capacity setting, Docker/WSL setting, test, timeout, worker count, retry, assertion, dependency or lockfile.",
+  "gates": [
+    {
+      "id": "R01",
+      "gate": "composer pint -- --test",
+      "trigger": "comment-line edits in two PHP files",
+      "result": "PASS 1,954 files",
+      "exit": 0,
+      "seconds": 57,
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R01-pint.log",
+          "sha256": "6b2b888563e238bdaab0f0e98f78f3aa33b2f1d51049c1bd887a41ac0133ba5a",
+          "bytes": 2333
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R01-pint.rc",
+          "sha256": "687953eb8ae1532b5080552930a32a503c6da3593a5cabf409b9f3ec778c6caf",
+          "bytes": 13
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "gate": "php artisan test --parallel (exact CI step env; --log-junit added for evidence)",
+      "trigger": "environment correction ENV-1 + final bytes",
+      "result": "PASS - 3,690 passed, 11 skipped, 0 failed, 0 errors, 0 incomplete; 53,289 assertions; Parallel: 4 processes; JUnit 3,701 cases",
+      "exit": 0,
+      "seconds": 2391,
+      "suite_duration_s": 2310.35,
+      "skips": [
+        "Ui05GeneratedArtifactStalenessTest x4 (needs Node in PHP image)",
+        "DesignTokenGenerationTest x1 (needs Node)",
+        "Ui06GeneratedArtifactStalenessTest x1 (needs Node)",
+        "FutureResourceIsolationTest x4 (skipped in CI too)",
+        "ApiLatencyBenchmarkTest x1 (SERVANA_RUN_BENCHMARK unset, as CI)"
+      ],
+      "sec_cases": "PlatformFeeConfigurationMakerCheckerTest + PlatformFeeConfigurationApiTest: 21 cases, 0 failed, on final bytes",
+      "lock_peak": "6,533 non-fast-path (6,600 total) at 07:58:25Z, 3-4 worker backends; attributed to TenantBackfillMigrationTest (R-6); zero 'out of shared memory' errors",
+      "databases_after": "servana_test and servana_test_test_1..4: 108 tables, 132 migrations each; worker OIDs 163841-163844 created 07:20:53-56Z by the runner; no later drop/create",
+      "canary": "servana.luat_d03_canary count 1, aggregate md5 2644ec4d57161ba98457b85ee4959296 before and after",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full.log",
+          "sha256": "3619c73d3ab1648e23a6e2696d1ff0ee04783fe93d3660719764c568c2d0665c",
+          "bytes": 59581
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full.rc",
+          "sha256": "901f2a1da735e250e3c20f8c84148c7dfa3b4156e6bc99bf7913c891a5ff2109",
+          "bytes": 15
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full.progress",
+          "sha256": "2be1a886dd3fb42edfe8474c47877b897207f3dbe0e48d40c1dbd7b8e1feefe0",
+          "bytes": 104
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full.junit.xml",
+          "sha256": "18ffc517f63de387ac9a7dfa0eca653013d676d338ae89d100be98a343716728",
+          "bytes": 1570988
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full.junit-summary.txt",
+          "sha256": "14cac72a731d06fcce4e0b621cf3b0e2d1888b898f38fc1201199b0e225543ad",
+          "bytes": 2856
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full-pre.txt",
+          "sha256": "ec36737082b1a5eb9ce4f0db1ca9cf460b67f47f0e8f9fdc4356147948a59130",
+          "bytes": 326
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full-post.txt",
+          "sha256": "a3f21d19bf5637ea61209b967fd623e4b6a59693fcedc05a9f24f6a4a8a46a19",
+          "bytes": 472
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full-locksample.csv",
+          "sha256": "e9c94387175cf09b0a1e962537e505008b7f9413963f232df953d19a12b3a98b",
+          "bytes": 14197
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full-pg.log",
+          "sha256": "b9fbbcf5d3f607b9dcd567de26e97f5773ada7711a28957881892a2d9f474ef5",
+          "bytes": 3085305
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full-vm-before.txt",
+          "sha256": "6c67fca545d69d22724860954872e082dba34506d03e86dab7841c685212f96b",
+          "bytes": 170
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R02-prerun-worker-dbs.txt",
+          "sha256": "de4fb5c1b431a1e090e096d6e4b4d4a79457138c494f92dc95c78584199e4f3c",
+          "bytes": 319
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "gate": "composer stan (Larastan level 8, exact)",
+      "trigger": "docblock edit in PlatformFeeException.php",
+      "result": "PASS - [OK] No errors, 1,494 files, first attempt",
+      "exit": 0,
+      "seconds": 460,
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R04-stan.log",
+          "sha256": "c92351ffab7b03e9c3714584c693db2aec9a58d8b4b1445ed076cd254e66890b",
+          "bytes": 352
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R04-stan.rc",
+          "sha256": "75e6df7a5461dfb5bd0b3efc1e1f24b3bc7d1577bac9f5778a806f85b6b3854b",
+          "bytes": 14
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R04-stan.progress",
+          "sha256": "0917ca377361402e4f029c74783b041cc31ed3f005f2086d7862c8889c1f0acb",
+          "bytes": 75
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "gate": "npm run test (= vitest run; reporters default+junit added for evidence)",
+      "trigger": "environment correction ENV-2 (isolation); inputs equal base",
+      "result": "FAILED - 5 failed | 147 passed (152 files); 8 failed | 1,342 passed (1,350 tests); 3 errors 'Failed to start forks worker ... Timeout waiting for worker to respond' (PublicPages.spec.ts, Ui01Render001.spec.ts, hr/Compensation.spec.ts never ran); every failure 'Test timed out in 5000ms'",
+      "exit": 1,
+      "seconds": 528,
+      "durations": "494.25 s (transform 292.70 s, setup 4.63 s, import 562.25 s, tests 232.68 s, environment 399.10 s)",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R05-vitest.log",
+          "sha256": "c420368080b9602ec641223b9abd1f3c1370c00c07eb08d004324666ba50fe8d",
+          "bytes": 93035
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R05-vitest.rc",
+          "sha256": "3008a6286b97cad748bed357745d979ee061f032ba3ee61ca7ea316930c16fef",
+          "bytes": 14
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R05-vitest.progress",
+          "sha256": "e5303758d89cf15073b6906453a845503e502e852b0dff48f5b6c471aad3bb28",
+          "bytes": 79
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R05-vitest.junit.xml",
+          "sha256": "31fbac7b0cf9c15a64186b433e25fa57bfc4ef7a9b8673cc3073d3ba235df66e",
+          "bytes": 339020
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R05-vitest-vm-before.txt",
+          "sha256": "aa939225e7fc4cf570fcbc6a67ad8e4a69859ad48fa5c85525e26c243f794fd1",
+          "bytes": 943
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "gate": "composer validate --strict && composer audit --no-interaction",
+      "trigger": "policy refresh",
+      "result": "PASS - valid; No security vulnerability advisories found",
+      "exit": 0,
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R06-composer-validate-audit.log",
+          "sha256": "92a86683df034fc3bdeb19e724304b12bae52d0f9c27d1f193778b654462d019",
+          "bytes": 69
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R06-composer-validate-audit.rc",
+          "sha256": "eef5c3852cd4747ea854e4f21d307c46ebfae182ba7c04fe8784f1d1ebe349a1",
+          "bytes": 14
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "gate": "npm audit --audit-level=high; npm audit --json",
+      "trigger": "policy refresh",
+      "result": "FAILED - 1 critical: cross-spawn 7.0.6 (dev, via eslint@10.15.0), GHSA-ghv9-86vm-4v8m, range >=7.0.0 <7.1.0; info/low/moderate/high 0",
+      "exit": 1,
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R07-npm-audit.log",
+          "sha256": "09cded7ad8edba560609f64cbaa52055c687957b474c036c6d36c1ac11eb00c8",
+          "bytes": 415
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R07-npm-audit.json",
+          "sha256": "44ea5874d8056584129a2a2ae36f58f5b42db09dc8e1b8d9e7dee5cc6a0fb03f",
+          "bytes": 1137
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "gate": "php artisan test tests/Feature/Traceability --fail-on-skipped (on final document bytes)",
+      "result": "PASS - 15 passed (20 assertions)",
+      "exit": 0,
+      "seconds": 17
+    },
+    {
+      "id": "R09",
+      "gate": "php artisan test tests/Feature/Docs (documentary guards on final document bytes)",
+      "result": "PASS - 96 passed (8,755 assertions)",
+      "exit": 0,
+      "seconds": 38
+    },
+    {
+      "id": "REUSED",
+      "gate": "red baseline, race diagnostic, EICAR/traceability/performance/UI-15 CI steps, frontend lint/typecheck/generators/negative controls/build/budget",
+      "result": "reused from 2026-11-30: raw logs recovered and hash-verified (95/95); no behavioural input changed (frontend inputs equal base; PHP change is comment-only). EICAR, performance and UI-15 cases also ran inside R03."
+    },
+    {
+      "id": "HOSTED_ONLY",
+      "gate": "Playwright E2E, Docker builds/smokes, full-history gitleaks-action",
+      "result": "pending at publication: hosted CI jobs, not local precommit gates in CLAUDE.md section 7"
+    }
+  ],
+  "acceptance": {
+    "SEC-AC-01": "PASSED (unchanged)",
+    "SEC-AC-02": "VERIFIED_HANDOFF (final-bytes green now inside R03)",
+    "SEC-AC-03": "VERIFIED_HANDOFF (unchanged)",
+    "SEC-AC-04": "VERIFIED_HANDOFF (unchanged)",
+    "SEC-AC-05": "PARTIAL (supersede and editor-as-maker undecided)",
+    "SEC-AC-06": "VERIFIED_HANDOFF (unchanged)",
+    "SEC-AC-07": "VERIFIED_HANDOFF (full backend suite green on final bytes)",
+    "SEC-AC-08": "VERIFIED_HANDOFF (unchanged)",
+    "SEC-AC-09": "FAILED (backend PASS; exact Vitest FAILED; npm audit high FAILED)",
+    "SEC-AC-10": "PASSED for the 23-path checkpoint; final 30-path inventory in claude-to-codex-recovery-handoff.json (Codex to authenticate)",
+    "SEC-AC-11": "NOT_EXECUTED (Codex; blocked by SEC-AC-09)",
+    "SRV-REC-01": "PASSED",
+    "SRV-REC-02": "PASSED",
+    "SRV-REC-03": "PASSED (entry); final inventory in handoff",
+    "SRV-REC-04": "PARTIAL (changed-path gitleaks clean; staged/outgoing at Codex boundaries)",
+    "SRV-REC-05": "PARTIAL",
+    "SRV-REC-06": "VERIFIED_HANDOFF (full parallel backend green, canary intact)",
+    "SRV-REC-07": "VERIFIED_HANDOFF",
+    "SRV-REC-08": "PARTIAL",
+    "SRV-REC-09": "PASSED",
+    "SRV-REC-10": "FAILED (local default-parallel Vitest)",
+    "SRV-REC-11": "FAILED (Vitest; npm critical)",
+    "SRV-REC-12": "PASSED_AUDIT_ONLY",
+    "SRV-REC-13": "VERIFIED_HANDOFF",
+    "SRV-REC-14": "PARTIAL (records reconciled; staging pending)",
+    "SRV-REC-15": "NOT_EXECUTED",
+    "SRV-REC-16": "NOT_EXECUTED",
+    "SRV-REC-17": "PENDING",
+    "SRV-REC-18": "NOT_EXECUTED",
+    "SRV-REC-19": "NOT_APPLICABLE",
+    "SRV-REC-20": "PASSED"
+  },
+  "owner_actions": [
+    "A1: run the unchanged npm run test once on a host with adequate compute (>= 4 physical cores, >= 8 GiB free; the CI ubuntu-latest shape) against the frozen candidate, or give a written equivalent-environment ruling under the governing gate; hosted CI is not a substitute",
+    "A2: authorize a separate dependency remediation moving the dev chain to cross-spawn >= 7.1.0 (GHSA-ghv9-86vm-4v8m); main and this candidate both fail the required Frontend npm audit step until then",
+    "B1-B4: supersede workflow, draft-editing identity, release sequencing, historical exposure (see local-gate-recovery.md section 6); no written decision found at entry",
+    "A4 (optional, non-blocking): TenantBackfillMigrationTest lock headroom (R-6)"
+  ],
+  "command_event_trace": {
+    "static_inputs": "package.json scripts (test = vitest run; no pre/post test hooks), composer.json scripts, .github/workflows/ci.yml blob e84a71d4, phpunit.xml blob 0c61bdb9 are byte-identical to the 2026-11-30 trace; core.hooksPath unset; .git/hooks holds samples only. The prior trace is reused for unchanged commands.",
+    "operations": [
+      {
+        "op": "read-only git (rev-parse, status -z, diff --cached, worktree list, ls-remote origin refs/heads/main, config --get, log) on the phase, owner and REM checkouts; GIT_OPTIONAL_LOCKS=0 for the owner/REM status",
+        "events": "none (ls-remote is a read-only fetch of refs)",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "read-only file reads: prior session scratchpad evidence, prior session transcript (local JSONL), Plan/proof files",
+        "events": "none",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "docker logs/inspect/stats/top; docker cp (read) from stopped secp0001-php",
+        "events": "none",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "docker run --rm alpine:3 probe (secp0001-probe-34674 and secp0001-probe2; local image; first hung and was force-removed)",
+        "events": "own disposable container only",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "docker start/stop of own secp0001-pg, -redis, -meili, -php, -clamav, -node",
+        "events": "own phase containers only; freshclam in the ClamAV image fetched signature updates (as on 2026-11-30)",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "psql in secp0001-pg: identity/auth/settings/canary probes; rolled-back lock probe on servana_test_test_1; ALTER SYSTEM log_statement ddl then RESET; DROP DATABASE servana_test_test_1..4",
+        "events": "own disposable instance only",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "tar sync of worktree changed paths into the container candidates",
+        "events": "none",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "composer pint -- --test; composer stan; php artisan test --parallel; php artisan test tests/Feature/Traceability --fail-on-skipped; php artisan test tests/Feature/Docs; composer validate --strict; composer audit",
+        "events": "phase containers; packagist advisory GET",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "npm run test; npm audit (--audit-level=high, --json); npm ls cross-spawn",
+        "events": "phase container; npm registry advisory GET",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "gitleaks dir / stdin on final changed paths (host)",
+        "events": "none",
+        "status": "EXECUTED"
+      },
+      {
+        "op": "Git staging, commit, push, PR, CI dispatch, merge; GitHub writes",
+        "events": "would trigger hosted workflows",
+        "status": "NOT_EXECUTED - Codex only"
+      },
+      {
+        "op": "Docker/WSL restart, prune, volume removal, daemon or VM resource change, stopping other projects' containers",
+        "events": "shared infrastructure",
+        "status": "NOT_EXECUTED - prohibited"
+      },
+      {
+        "op": "anything that launches, schedules or configures ChatGPT Codex Daybreak; any other agent",
+        "events": "-",
+        "status": "NOT_EXECUTED"
+      }
+    ]
+  }
+}

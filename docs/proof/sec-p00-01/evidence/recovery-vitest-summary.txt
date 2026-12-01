@@ -1,0 +1,23 @@
+SEC-P00-01 recovery R05 — exact Vitest gate (npm run test = vitest run; reporters default+junit added for evidence only)
+Container secp0001-node (node:20-alpine 11cedc39…), Node v20.20.2, npm 10.8.2, vitest 4.1.12, 4 CPUs visible; started 2026-12-01T08:14:28Z
+Raw log sha256 c420368080b9602ec641223b9abd1f3c1370c00c07eb08d004324666ba50fe8d (93,035 B); JUnit sha256 31fbac7b0cf9c15a64186b433e25fa57bfc4ef7a9b8673cc3073d3ba235df66e (339,020 B); external folder Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/
+Exit: rc=1 secs=528
+
+ Test Files  5 failed | 147 passed (152)
+      Tests  8 failed | 1342 passed (1350)
+     Errors  3 errors
+
+Failed cases (all 'Test timed out in 5000ms'):
+src/content/generatedContent.spec.ts > legal content preservation > reproduces a representative legal document byte for byte
+src/content/generatedContent.spec.ts > legal content preservation > resolves the route document type to that role's own file
+src/screens/screenInventory.spec.ts > screen inventory coverage > implemented screens have a spec file that exists on disk
+src/pages/platform/MerchantPages.spec.ts > Increment 9D — three Merchant governance pages > Registration monitoring — /merchants/registrations > filters by the one status the shipped read allowlists, and resets to page one
+src/pages/platform/MerchantPages.spec.ts > Increment 9D — three Merchant governance pages > Registration monitoring — /merchants/registrations > pages through the server pagination rather than showing page one as the whole platform
+src/pages/platform/PlatformAuditAndAccount.spec.ts > Increment 9E — Platform Audit (§5.4.18) > renders no export control and states the export disposition
+src/pages/platform/SmsBillingSettings.spec.ts > SmsBillingSettings.vue — contract page §5.4.9 > records a last-refreshed time so a stale figure is identifiable
+src/pages/platform/SmsBillingSettings.spec.ts > SmsBillingSettings.vue — contract page §5.4.9 > distinguishes message count, recipient count, billable units and amount
+
+Unhandled errors (worker start timeouts; these files never ran):
+Failed to start forks worker for test files resources/spa/src/pages/public/PublicPages.spec.ts.
+Failed to start forks worker for test files resources/spa/src/pages/Ui01Render001.spec.ts.
+Failed to start forks worker for test files resources/spa/src/pages/hr/Compensation.spec.ts.

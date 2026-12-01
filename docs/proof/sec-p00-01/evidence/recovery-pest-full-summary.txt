@@ -1,0 +1,35 @@
+top suite {'tests': '3701', 'assertions': '53289', 'errors': '0', 'failures': '0', 'skipped': '11', 'time': '8653.589724'}
+cases 3701 failed 0 skipped 11
+--- slowest cases
+402.7 TenantBackfillMigrationTest :: it backfills merchant_id from the parent on the upgrade path without cross-contamination
+389.9 OpenApiContractTest :: it keeps docs/api/openapi.json byte-current with the generator
+388.7 TenantAwareJobTest :: it rehydrates the tenant context inside the job
+385.6 CorrelationIdStorageBoundTest :: it bounds an inbound correlation id to what audit_logs can actually store
+382.7 ClientContactProtectionTest :: it normalizes equivalent Kenyan phone forms to one canonical number
+381.4 TestDatabaseIsolationTest :: it connects database-backed tests to a dedicated test database, never the developer database
+267.9 LandingImageManifestContractTest :: it measures every selected image from the file rather than declaring it
+246.4 LandingImageDerivativeContractTest :: it leaves all sixty-one supplied originals byte-identical
+206.5 SearchCommandTest :: it backfills every indexed type and reports a per-type count
+205.4 SearchEngineIntegrationTest :: it indexes a client through the Scout observer and finds it through the endpoint
+--- skips
+Ui05GeneratedArtifactStalenessTest :: it finds the committed role content up to date with its sources
+Ui05GeneratedArtifactStalenessTest :: it finds the committed landing images and derivatives up to date
+Ui05GeneratedArtifactStalenessTest :: it finds the UI source inventory up to date after the brand quarantine
+Ui05GeneratedArtifactStalenessTest :: it proves every generator guard still fires
+DesignTokenGenerationTest :: it proves the generator itself is deterministic when Node is available
+FutureResourceIsolationTest :: it GET /invoices/{ulid-of-other-merchant} → 404 + audit unauthorized_access
+FutureResourceIsolationTest :: it Finance of Branch X lists payments of Branch Y (same merchant) → empty/404 + audit
+FutureResourceIsolationTest :: it Export job given an unscoped query → export service refuses
+FutureResourceIsolationTest :: it Personnel requests another personnel queue → 404
+ApiLatencyBenchmarkTest :: it meets the Section 72 read and write p95 targets on representative data
+Ui06GeneratedArtifactStalenessTest :: it finds the committed UI-06 audit artifacts up to date with their sources
+--- slowest files
+680.5 Tests\Feature\Search\SearchCommandTest 13
+658.3 Tests\Feature\Search\SearchEngineIntegrationTest 14
+402.7 Tests\Feature\Tenancy\TenantBackfillMigrationTest 1
+400.3 Tests\Feature\Api\OpenApiContractTest 9
+399.2 Tests\Unit\ClientContactProtectionTest 7
+391.8 Tests\Feature\Api\CorrelationIdStorageBoundTest 3
+389.1 Tests\Unit\TenantAwareJobTest 5
+381.4 Tests\Unit\TestDatabaseIsolationTest 1
+maker-checker + lifecycle cases 21 failed 0

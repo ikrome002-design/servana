@@ -1,0 +1,41 @@
+{
+  "proof_id": "SEC-P00-01",
+  "assignment": "Platform fee configuration maker-checker remediation: prove, and correct where confirmed, the missing distinct-actor guard in the existing Phase 20E ApprovePlatformFeeConfiguration flow (owner prompt 'SEC-P00-01 Prompt 1', 2026-11-30). Not P00, not P01, not DEC-32/BE-25, not a chapter-L phase.",
+  "authority": {
+    "owner_authorization": "The prompt authorizes the precise correction of the existing financial approval control where confirmed by the retained authority and a controlled reproduction, the related regression tests, evidence and an isolated worktree. It does not authorize changing financial calculations, the state machine, the permission catalogue or grants, legal terms, the stack, product approval requirements or production configuration. No staging, commit, push, PR, CI dispatch or merge by Claude.",
+    "retained_rule": "Plan §9 rule 7; §9.4; §19.3 row platform.platform_fee.configure (MC: 'configuration approver should differ from its creator'); §19.4; §19.5; docs/auth/permission-matrix.yaml maker_checker_incompatibilities; ADR-007 (403 maker_is_checker, no small-team bypass)",
+    "rule_provenance": "Added in Phase 20E (PR #38, commit c088199, 2026-07-14) under the owner's Option A decision of 2026-07-13. The only '(advisory)' wording is docs/proof/phase-20e.md:691 (lower authority, no owner ruling).",
+    "prior_finding": "Owner checkout docs/proof/p00-adoption/source-authority-and-decisions.md (untracked, sha256 42ed4f5f2ffb44b0e43f16b54660b88bcd097fd2be5a316107ca54815138ab7e) row 'Q5 (continuation)' option (a). Its original diagnostic artifact was unavailable; the defect was reproduced afresh on 1fa90eb.",
+    "governance": "Servana_Solo_Founder_Governance_Stacked_PR_and_Codex_Closeout.md Parts I-II (owner-held, not committed; digest 511de7815f8c20414216de41e81eccc30fe4e3040268295f435bd5cfa471cbda re-hashed read-only in the owner checkout on 2026-11-30 and matching the digest cited by its uncommitted P00 CLAUDE.md §5). Claude implements and leaves an exact unstaged handoff; Codex owns staging, commit, push, PR, CI and merge.",
+    "register_check": "docs/remediation/register.yaml and docs/PROGRESS.md on 1fa90eb contain no SEC-P00-01 item; the ID is used once, here."
+  },
+  "repository": {
+    "remote": "ikrome002-design/servana (public)",
+    "accepted_base": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6 = origin/main = live main (gh api, 2026-11-30); tree 49ea32efe1ae69271ad0090e8f29c43a40451c66; PR #71 merge (merged 2026-11-30T10:38:24Z, head b66181b57f98749914750e0a73a4a5d63832219c); PR CI 46393633226 five jobs success; post-merge main CI 46401902833 (push, head 1fa90eb) five jobs success",
+    "no_existing_assignment": "no local or remote branch matching *sec* / *maker* and no SEC-P00-01 PR existed before creation"
+  },
+  "worktree": {
+    "path": "sec-p00-01",
+    "branch": "security/sec-p00-01-platform-fee-maker-checker",
+    "created": "2026-11-30T11:20:19Z from 1fa90ebd975eee5f32d80eeff99d099ce5862ca6 (branch reflog)",
+    "common_git_dir": "<owner-checkout>/.git",
+    "head_unchanged": true,
+    "index_staged_paths": 0
+  },
+  "owner_p00_checkout_preserved": {
+    "path": "<owner-checkout>",
+    "branch": "phase-p00-november-backend-adoption",
+    "head": "b3e753736598f8e0c8cede4c9d3b28411c11217f",
+    "status_sha256_porcelain_v1_z": "178c0b9e047f8458a4b359f806eb8eae462ac5586924345c204b75829026b619 (at start, mid-run and at handoff)",
+    "index_staged_paths": 0,
+    "rem_dep_004_worktree": "not modified or removed"
+  },
+  "toolchain": {
+    "php": "8.3.35 (servana-app:dev)",
+    "composer_lock": "76e0641d… (unchanged)",
+    "node": "20.20.2 / npm 10.8.2 (node:20-alpine)",
+    "postgres": "16.14",
+    "gitleaks": "8.30.1 (local winget install)"
+  },
+  "scope_result": "Defect confirmed and corrected in the approve action only. Supersede self-activation and draft-editor approval recorded as owner decisions, not implemented. No migration, route, permission, state, money, OpenAPI, UI, lockfile or CI change."
+}

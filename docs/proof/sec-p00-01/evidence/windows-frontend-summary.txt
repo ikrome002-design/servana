@@ -1,0 +1,36 @@
+SEC-P00-01 continuation — CI Frontend job sequence on native Windows (2026-12-01)
+Node v20.20.2 (node-v20.20.2-win-x64.zip sha256 dc3700fdd57a63eedb8fd7e3c7baaa32e6a740a1b904167ff4204bc68ed8bf77; SHASUMS256.txt gpgv good signature, key CC68F5A3106FF448322E48ED27F5E38D5B0A215F), npm 10.8.2
+Candidate: local clone of security/sec-p00-01-platform-fee-maker-checker at 1fa90eb + 31 worktree changed paths; 5,441 tracked files byte-equal to the worktree; package-lock.json b7b6ffc093a09110af214e299a4d32f0873b18c6860fee186f89bbb79a521320
+Capacity before Vitest: cpu_busy_pct_samples: 21.9, 5.5, 23.9, 17.6, 5.1;free_ram_gib: 1.14;logical_cpus: 4;node_procs: 0;
+
+Step results (rc / seconds):
+  W01-npm-ci               rc=0 secs=203
+  W03-lint                 rc=0 secs=94
+  W04-typecheck            rc=0 secs=116
+  W05-api-contract         rc=0 secs=42
+  W06-screen-inventory     rc=0 secs=46
+  W07-account-hosts        rc=0 secs=1
+  W08-design-tokens        rc=0 secs=1
+  W09-content-check        rc=0 secs=8
+  W10-assets-check         rc=0 secs=18
+  W11-ui05-negative        rc=0 secs=94
+  W12-ui06-check           rc=0 secs=25
+  W13-nav-check            rc=0 secs=9
+  W14-nav-negative         rc=0 secs=83
+  W15-ui17-edge-security   rc=0 secs=1
+  W16-vitest               rc=0 secs=274
+  W17-build                rc=0 secs=76
+  W18-ui17-budget          rc=0 secs=13
+  W19-ui17-negative        rc=0 secs=102
+  W20-npm-audit            rc=0 secs=6
+
+Vitest (npm run test = vitest run; reporters default+junit for evidence only):
+ Test Files  155 passed (155)
+      Tests  1474 passed (1474)
+  JUnit W16-vitest.junit.xml sha256 4f34bd861e286958ece1287769f16e1ae4916c65ee5b24de165314ee1fce1907: 1,474 cases, 0 failures, 0 errors, 0 skipped, 155 files
+  Raw log W16-vitest.log sha256 3110a661d4d86b478047341f826a6100c408bb39f7d9a51e90a60797a09de888
+
+npm audit --audit-level=high: found 0 vulnerabilities (rc 0); metadata {"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+SPA build: 707 files byte-identical to the 2026-11-30 Linux build (per-file sha256 list digest 297bbdd1b90e2817b9af3f4c6b3a78b322ff180653c82232ae100c2c6b1097fc; .vite/manifest.json 7b5bb79f…, index.html 4ec79113…)
+Candidate git status after all steps: 31 paths = the intended set (no generator residue)
+External folder: Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/ (W*, D*; listed in recovery-2026-12-01.sha256size)

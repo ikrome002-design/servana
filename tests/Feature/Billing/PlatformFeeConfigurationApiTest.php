@@ -107,6 +107,10 @@ it('rejects a basis-points value above 100%', function (): void {
 
 it('drives the full lifecycle: create → update → approve (active) and blocks editing an approved config', function (): void {
     $admin = pfcAdmin();
+    // Maker/checker (SEC-P00-01; Plan §19.3/§19.5, ADR-007): the creator may not approve, so a DISTINCT
+    // synthetic administrator with the same entitlement approves. Same-actor denial is proven in
+    // PlatformFeeConfigurationMakerCheckerTest.
+    $checker = pfcAdmin();
 
     $created = test()->statefulMfa(now()->getTimestamp())->actingAs($admin, 'sanctum')
         ->postJson('/api/v1/platform/billing/platform-fee-configurations', pfcPayload(), pfcIdem())
@@ -119,8 +123,8 @@ it('drives the full lifecycle: create → update → approve (active) and blocks
         ->assertOk()
         ->assertJsonPath('data.percentage_basis_points', 300);
 
-    // approve → active (effective today)
-    test()->statefulMfa(now()->getTimestamp())->actingAs($admin, 'sanctum')
+    // approve → active (effective today) by the distinct checker
+    test()->statefulMfa(now()->getTimestamp())->actingAs($checker, 'sanctum')
         ->postJson("/api/v1/platform/billing/platform-fee-configurations/{$ulid}/approve", ['change_reason' => 'Go live'], pfcIdem())
         ->assertOk()
         ->assertJsonPath('data.status', 'active');

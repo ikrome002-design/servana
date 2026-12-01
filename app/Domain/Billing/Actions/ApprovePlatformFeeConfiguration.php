@@ -8,6 +8,7 @@ use App\Domain\Audit\Contracts\AuditRecorder;
 use App\Domain\Audit\Enums\AuditEvent;
 use App\Domain\Billing\Enums\PlatformFeeConfigurationStatus;
 use App\Domain\Billing\Exceptions\BillingOverlapException;
+use App\Domain\Billing\Exceptions\PlatformFeeException;
 use App\Domain\Billing\Models\PlatformFeeConfiguration;
 use App\Domain\Billing\Services\PlatformFeeConfigurationStateMachine;
 use App\Models\User;
@@ -20,7 +21,9 @@ use Illuminate\Support\Facades\DB;
  * Increment 6). The target state is derived server-side from `effective_from`: a future window →
  * `scheduled`; an already-effective window → `active`. Stamps approval metadata. The active/scheduled
  * effective-window exclusion is DB-authoritative; a violation surfaces a friendly 409. Platform-governed
- * (Super-Admin; MFA + fresh step-up). Audits `platform_fee.configuration_approved`.
+ * (Super-Admin; MFA + fresh step-up). Audits `platform_fee.configuration_approved`. Maker/checker: the
+ * configuration's creator can never approve it (`403 maker_is_checker`; SEC-P00-01) — there is no
+ * small-team bypass (ADR-007).
  */
 final class ApprovePlatformFeeConfiguration
 {
@@ -44,6 +47,13 @@ final class ApprovePlatformFeeConfiguration
                 : PlatformFeeConfigurationStatus::Active;
 
             $this->stateMachine->ensure($locked->status, $target);
+
+            // Maker/checker (SEC-P00-01): compare the trusted authenticated actor with the PERSISTED,
+            // row-locked creator — never a request field or a possibly stale in-memory model. Runs after
+            // the transition check (so invalid states keep their 422) and before any mutation or audit.
+            if ((int) $locked->created_by === (int) $actor->id) {
+                throw PlatformFeeException::makerIsChecker();
+            }
 
             try {
                 $locked->forceFill([

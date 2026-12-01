@@ -1019,11 +1019,47 @@ items:
     test_plan: "composer validate --strict; composer audit (locked and installed, exact CI command); clean install on pinned PHP 8.3; Pint; Larastan level 8; focused advisory-surface regressions; CI test steps (ClamAV EICAR, traceability, performance, UI-15 security set); full Pest --parallel on PostgreSQL 16 against the final SPA build; clean npm ci on Node 20 with native-binding check; npm ls; npm audit; every CI Frontend step (lint, vue-tsc, API contract, generators and negative controls, full Vitest, build, UI-17 budget and controls); minimatch/glob consumer behaviour probe; targeted Linux Playwright build-compatibility specs."
     proof_artifact: "docs/proof/rem-dep-004.md; docs/proof/rem-dep-004/"
     owner: "dependency remediation (worktree branch security/rem-dep-004-composer-advisories, base b3e7537); Codex owns audit and publication"
-    completion_commit: null
-    blocks: "Every PR to main via the Backend (composer audit) and Frontend (npm audit) required checks, including P00."
+    completion_commit: "1fa90ebd975eee5f32d80eeff99d099ce5862ca6 (PR #71 ordinary protected merge to main, 2026-11-30T10:38:24Z; tested head b66181b57f98749914750e0a73a4a5d63832219c; feature, CI-candidate and accepted tree 49ea32efe1ae69271ad0090e8f29c43a40451c66)"
+    blocks: "closed — PR #71 merged; the Backend and Frontend audit steps pass on main (PR CI 46393633226 and post-merge main CI 46401902833, five jobs success each). P00 still needs its own source/adoption decision; this item no longer blocks it."
     rollback_forward_repair: "Reviewed revert PR restores the previous lock (re-introduces the 16 advisories and the failing required check; emergency-only)."
-    reviewer: "TBD (Codex independent technical audit; not a human GitHub approval)"
-    status: in_progress   # local implementation present, unstaged, in the REM-DEP-004 worktree; see proof for the exact local gate state
+    reviewer: "Codex independent technical audit (docs/proof/rem-dep-004/codex-release-addendum.md; PR #71 closeout comment 7275914329, MERGED_VERIFIED_CLEAN_MAIN) — an automated assessment, not a human GitHub approval; ruleset 17624771 requires zero approving reviews"
+    status: verified_complete   # SEC-P00-01 stale-record receipt 2026-11-30: PR #71 merged as 1fa90eb; PR CI 46393633226 and post-merge main CI 46401902833 both five jobs success
+
+  - id: SEC-P00-01
+    classification: C1
+    gating_category: FEATURE_DELIVERY_OBLIGATION
+    scope_requirement: >
+      Plan §2.1 rule 7 ("Maker/checker separation is enforced server-side for financial workflows"), §9
+      rule 4 authorization order (maker/checker incompatibility), §9 rule 16 (maker/checker + financial
+      integrity), §19.3 row `platform.platform_fee.configure`
+      MC entry "configuration approver should differ from its creator", §19.4 and §19.5 ("Same-user
+      maker/checker conflict denial for every MC pair in §19.3"); docs/auth/permission-matrix.yaml
+      `maker_checker_incompatibilities` on the same key; ADR-007 (403 maker_is_checker, no small-team
+      bypass). The rule entered the matrix in Phase 20E (PR #38, c088199) under the owner's 2026-07-13
+      Option A decision; the single "(advisory)" label in docs/proof/phase-20e.md is lower authority and
+      records no owner ruling. Owner-authorized remediation: SEC-P00-01 Prompt 1 (2026-11-30).
+    repository_evidence: >
+      BEFORE (accepted main 1fa90eb, ApprovePlatformFeeConfiguration sha256 aa761203…): the action locked
+      the row, checked the transition and set approved_by = actor with no creator comparison. A
+      fully MFA-stepped-up creator approving its own draft over HTTP got 200 and an active, resolver-visible
+      configuration with created_by = approved_by and one configuration_approved audit row; the new
+      regression suite failed 7 of 12 tests (exactly the self-approval cases) on the unchanged source; a
+      real-PostgreSQL multi-process race (scripts/sec-p00-01-approval-race.php) recorded 12 violations
+      in 10 runs. AFTER: the same suite and the race diagnostic pass with 0 violations. Evidence:
+      docs/proof/sec-p00-01.md and docs/proof/sec-p00-01/.
+    root_cause: "Phase 20E implemented the §19.3 MC rule only as matrix metadata: ApprovePlatformFeeConfiguration::handle never compared the persisted created_by with the approving actor, and no other layer (policy, form request, middleware, DB) enforces it."
+    affected_files_tables_routes: "app/Domain/Billing/Actions/ApprovePlatformFeeConfiguration.php; app/Domain/Billing/Exceptions/PlatformFeeException.php (new makerIsChecker()); route POST api/v1/platform/billing/platform-fee-configurations/{configuration}/approve (unchanged); table platform_fee_configurations (read under the existing row lock, no DDL). Tests: tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php (new), PlatformFeeConfigurationApiTest.php (lifecycle test approves as a distinct checker). Diagnostic: scripts/sec-p00-01-approval-race.php."
+    security_data_business_impact: "A single platform Super Administrator (permission platform.platform_fee.configure, fresh MFA step-up) could create and approve platform-fee terms alone, so new terms became effective without a second person. No cross-tenant, unauthenticated or merchant-role path; no exploitation or financial loss is asserted, and no live data was accessed. Historical approvals were outside the inspected dataset. Owner decision B4 requires a separate controlled read-only review before production acceptance."
+    precise_correction: "Inside the existing transaction, after lockForUpdate() and the state-machine transition check and before any mutation or audit, ApprovePlatformFeeConfiguration compares the trusted authenticated actor with the persisted row-locked created_by and throws PlatformFeeException::makerIsChecker() — 403, error code maker_is_checker (the existing ADR-007 / PaymentMakerCheckerGuard contract), rendered through the existing error envelope; no other actor identity disclosed. Invalid states keep their 422 invalid_state_transition precedence. No route, permission, state, money, schema, OpenAPI or UI change."
+    migration_impact: "none"
+    test_plan: "Red/green regression (12 tests) on the unchanged and fixed source; distinct-checker positive control (active and scheduled targets); spoofed actor fields; same user second session; idempotency replay of denial and success; factory-scheduled boundary approval; invalid-state precedence; stale in-memory model on direct action call; resolver/ledger/adjustment non-mutation; signed-out, merchant, no-MFA, stale step-up and suspended-admin boundaries; multi-process PostgreSQL race; existing Phase 20E suites; Pint; Larastan level 8; full CI Backend and Frontend sequences."
+    proof_artifact: "docs/proof/sec-p00-01.md; docs/proof/sec-p00-01/"
+    owner: "security remediation (worktree branch security/sec-p00-01-platform-fee-maker-checker, base 1fa90eb); Codex owns audit and publication"
+    completion_commit: null
+    blocks: "Owner amendment 2026-12-01: B1 requires a draft successor, exact distinct approval and a valid effective handover. B2 requires original-creator-only material edits and version-bound approval. Both controls remain outstanding. B3 holds final merge pending implementation and independent verification of B1/B2. B4 requires a separate controlled historical review before production acceptance."
+    rollback_forward_repair: "Reviewed revert PR before production; reverting reintroduces creator self-approval. No data repair, migration or flag involved. Operational limitation: a sole administrator cannot approve their own configuration — a second, distinct authorized platform administrator must exist; no bypass is provided."
+    reviewer: "Codex independent technical audit documented in docs/proof/sec-p00-01/codex-recovery-addendum.md"
+    status: in_progress   # B1-B4 approved on 2026-12-01. B1/B2 implementation and verification hold merge. B4 is a production acceptance gate.
 
   - id: REM-PERM-002
     classification: C1

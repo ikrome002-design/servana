@@ -1,0 +1,1059 @@
+{
+  "proof_id": "SEC-P00-01",
+  "manifest_kind": "refreshed implementation handoff (single current handoff; supersedes claude-to-codex-recovery-handoff.* for staging purposes; the original handoff, both Codex addenda and the recovery handoff are preserved unchanged as covered content)",
+  "manifest_version": 1,
+  "generated": "2026-12-01 continuation, Claude Code; generator kept outside the repository (agent scratchpad make_refreshed.py)",
+  "repository": "ikrome002-design/servana",
+  "worktree": "sec-p00-01",
+  "branch": "security/sec-p00-01-platform-fee-maker-checker",
+  "head": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+  "head_tree": "49ea32efe1ae69271ad0090e8f29c43a40451c66",
+  "expected_pr_base": "main",
+  "origin_main_at_handoff": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+  "index_entries_staged": 0,
+  "path_order": "UTF-8 bytewise ascending",
+  "digest_algorithm": "SHA256(concat(path + NUL + lowercase_sha256 + LF)) over covered paths",
+  "carrier_paths": [
+    "docs/proof/sec-p00-01/claude-to-codex-refreshed-handoff.json",
+    "docs/proof/sec-p00-01/claude-to-codex-refreshed-handoff.md"
+  ],
+  "carrier_rule": "This JSON manifest and its Markdown twin are excluded from the covered set (they carry the digest) and are recorded here as intended added paths.",
+  "deleted_or_renamed_paths": [],
+  "mode_changes": [],
+  "covered_path_count": 33,
+  "intended_path_count": 35,
+  "covered_set_digest": "efe1e351c9eaedf9a708ff1f50f108b0415795c60838fbf2b52a32d5c514b4ce",
+  "prior_values_preserved": {
+    "original_handoff": {
+      "covered": 19,
+      "digest": "07157409a77b6a6a4d4276488e29022440cbb358bebdbc1406a7cf44e97d9894",
+      "incoming_with_carriers": 21,
+      "incoming_digest": "6730e3cf89ab702854680d68c642c99f0075fdae6bc56a170e744db6d088b051"
+    },
+    "codex_audit_checkpoint_paths": 23,
+    "recovery_handoff": {
+      "covered": 28,
+      "digest": "e42f1fd97ef0bf6b83d53c11ac3087a042a4c0b4e296abe5dbda17a83337d569",
+      "intended": 30
+    }
+  },
+  "comparison_with_recovery_handoff": [
+    {
+      "path": "app/Domain/Billing/Actions/ApprovePlatformFeeConfiguration.php",
+      "recovery_handoff_sha256": "ccff632b6a023538a7727c644a6b47f5e24181ef54105787a47d1329c424a9b1",
+      "now_sha256": "ccff632b6a023538a7727c644a6b47f5e24181ef54105787a47d1329c424a9b1",
+      "changed": false
+    },
+    {
+      "path": "app/Domain/Billing/Exceptions/PlatformFeeException.php",
+      "recovery_handoff_sha256": "1d83fbbd9a4b13e009f3d46ffad79fac441e98c16157c2f434c3ab1c8d34356c",
+      "now_sha256": "1d83fbbd9a4b13e009f3d46ffad79fac441e98c16157c2f434c3ab1c8d34356c",
+      "changed": false
+    },
+    {
+      "path": "docs/CHANGELOG.md",
+      "recovery_handoff_sha256": "286527dce35529c62eb151c684f1015c97e3c9b4761fb14c523840f2f69b0785",
+      "now_sha256": "30c84dd52f96353a1f5bc4f8b4f58734c21ce3d8e54543e38f6a53c7f634829b",
+      "changed": true
+    },
+    {
+      "path": "docs/PROGRESS.md",
+      "recovery_handoff_sha256": "c7b13e05bef5313d52438bbfd2e9f965ab113dd1d0a42538d687445426aa4eab",
+      "now_sha256": "79a1c80fe9e56310dc83d5ca66c9fe640c3bc01f498c3369f5d929a790a7abb3",
+      "changed": true
+    },
+    {
+      "path": "docs/proof/sec-p00-01.md",
+      "recovery_handoff_sha256": "a63cb56bf19678c103517308b17126616767d9f9d52de6f37d790e8f6e88d253",
+      "now_sha256": "2de4bb53ed7778b836ea26f22a0ad4e441c9ae907907f488b3f0580bb6d48a65",
+      "changed": true
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.json",
+      "recovery_handoff_sha256": "c2f9723300645feacc5098de640fd410b5845b8e6b30bde08933e20b2c2a0d66",
+      "now_sha256": "c2f9723300645feacc5098de640fd410b5845b8e6b30bde08933e20b2c2a0d66",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.md",
+      "recovery_handoff_sha256": "931e6248b42566f2a7d83395e8b17d4ee177d158a2a6b3dd377fd7220ae7d76b",
+      "now_sha256": "931e6248b42566f2a7d83395e8b17d4ee177d158a2a6b3dd377fd7220ae7d76b",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-recovery-handoff.json",
+      "recovery_handoff_sha256": "314cb75857cca4d795278064667ca323be49d8d7e8cba9cb110b21ca1c0aaed5",
+      "now_sha256": "314cb75857cca4d795278064667ca323be49d8d7e8cba9cb110b21ca1c0aaed5",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-recovery-handoff.md",
+      "recovery_handoff_sha256": "88f9e0c0a8ee925d3a13466aa3b7a2e956eb41cf2ce876116f7127d2285e86a8",
+      "now_sha256": "88f9e0c0a8ee925d3a13466aa3b7a2e956eb41cf2ce876116f7127d2285e86a8",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/codex-release-addendum.json",
+      "recovery_handoff_sha256": "d832b8a836c19b1a324258d96597065724f7ad478f74b3fc48e00b32b5075a84",
+      "now_sha256": "d832b8a836c19b1a324258d96597065724f7ad478f74b3fc48e00b32b5075a84",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/codex-release-addendum.md",
+      "recovery_handoff_sha256": "a93763338c5bde67901a82b8905a13de51d61d1cd7a5ad945e2b5272993d98de",
+      "now_sha256": "a93763338c5bde67901a82b8905a13de51d61d1cd7a5ad945e2b5272993d98de",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/command-event-trace.json",
+      "recovery_handoff_sha256": "3ca53d29e2f1d6aa4674d6a6d75daa27acc344683bc90176196fd8e7752aacbc",
+      "now_sha256": "3ca53d29e2f1d6aa4674d6a6d75daa27acc344683bc90176196fd8e7752aacbc",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/green-focused.junit.xml",
+      "recovery_handoff_sha256": "b1c8471692bee3432e99bf118a6b8957cac3136b7a85399aaa8e38929168cc4d",
+      "now_sha256": "b1c8471692bee3432e99bf118a6b8957cac3136b7a85399aaa8e38929168cc4d",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/green-focused.txt",
+      "recovery_handoff_sha256": "ab6ba041c2a0194543f294d6a3296ada4156e3aed069e9d7a52320e317275212",
+      "now_sha256": "ab6ba041c2a0194543f294d6a3296ada4156e3aed069e9d7a52320e317275212",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/race-baseline.json",
+      "recovery_handoff_sha256": "fbf639546522f9abaa3334aa94465abeeaf6fb5e7b7942f6d476cb63fcc1aadd",
+      "now_sha256": "fbf639546522f9abaa3334aa94465abeeaf6fb5e7b7942f6d476cb63fcc1aadd",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/race-fixed.json",
+      "recovery_handoff_sha256": "d334518a91c4ac7748b0817026f8278728e697c01b60d6fc04fdf51f16a13380",
+      "now_sha256": "d334518a91c4ac7748b0817026f8278728e697c01b60d6fc04fdf51f16a13380",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-pest-full-locksample.csv",
+      "recovery_handoff_sha256": "e9c94387175cf09b0a1e962537e505008b7f9413963f232df953d19a12b3a98b",
+      "now_sha256": "e9c94387175cf09b0a1e962537e505008b7f9413963f232df953d19a12b3a98b",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-pest-full-summary.txt",
+      "recovery_handoff_sha256": "14cac72a731d06fcce4e0b621cf3b0e2d1888b898f38fc1201199b0e225543ad",
+      "now_sha256": "14cac72a731d06fcce4e0b621cf3b0e2d1888b898f38fc1201199b0e225543ad",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-vitest-summary.txt",
+      "recovery_handoff_sha256": "9f37fda7e5eda2708a1741b711a6099471ea6742c56d95517b7fe9d2c4ef830e",
+      "now_sha256": "9f37fda7e5eda2708a1741b711a6099471ea6742c56d95517b7fe9d2c4ef830e",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/red-finaltest.junit.xml",
+      "recovery_handoff_sha256": "1e8b696037b7ce86a1183f64583789f6a32ad830679bb1ffa53e12d654c36610",
+      "now_sha256": "1e8b696037b7ce86a1183f64583789f6a32ad830679bb1ffa53e12d654c36610",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/red-finaltest.txt",
+      "recovery_handoff_sha256": "eef0b82d78e75adcd400fd3fd1a07993de01a5395b157cb4785cd7ba632454c1",
+      "now_sha256": "eef0b82d78e75adcd400fd3fd1a07993de01a5395b157cb4785cd7ba632454c1",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/local-gate-recovery.md",
+      "recovery_handoff_sha256": "5946f2b2f167d1e55cf647bb92752b784008ef183702eee804b19fb463d22f2c",
+      "now_sha256": "7f6c3f4fb7cbd9ee07d49f6006195f48912793255323f983436b2a67bf4f196b",
+      "changed": true
+    },
+    {
+      "path": "docs/proof/sec-p00-01/phase-entry.json",
+      "recovery_handoff_sha256": "76e533cb3ee5122e524679d6405f63fa992ed08660ef030ada5e6dd60d169b5d",
+      "now_sha256": "76e533cb3ee5122e524679d6405f63fa992ed08660ef030ada5e6dd60d169b5d",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/recovery-test-matrix.json",
+      "recovery_handoff_sha256": "2b766ee45e2824cafb2b336b186e8e9d44349f9f92873cac0090655ecb13799c",
+      "now_sha256": "2b766ee45e2824cafb2b336b186e8e9d44349f9f92873cac0090655ecb13799c",
+      "changed": false
+    },
+    {
+      "path": "docs/proof/sec-p00-01/test-matrix.json",
+      "recovery_handoff_sha256": "22fd44e55df7ceff1d082746daac65c94b4eaacdaf4615ac2e29e18b8a765bc6",
+      "now_sha256": "22fd44e55df7ceff1d082746daac65c94b4eaacdaf4615ac2e29e18b8a765bc6",
+      "changed": false
+    },
+    {
+      "path": "docs/remediation/register.yaml",
+      "recovery_handoff_sha256": "a23091ec0173ddef4509ae9117b99dbcde18c29af6619c138c813dc21dc348e6",
+      "now_sha256": "5b5074a511e09bca1220171a4278c442b09e7e59193bc34ed5fabd2b560f5fdf",
+      "changed": true
+    },
+    {
+      "path": "docs/traceability/servana-requirements.csv",
+      "recovery_handoff_sha256": "4c2d89f5c897bcc9598a92b544b6005c66f6752900a106bcb3d6081691ed75ca",
+      "now_sha256": "4c2d89f5c897bcc9598a92b544b6005c66f6752900a106bcb3d6081691ed75ca",
+      "changed": false
+    },
+    {
+      "path": "scripts/sec-p00-01-approval-race.php",
+      "recovery_handoff_sha256": "e87187fb6e249bfafb08cfc3d4fd3f0ea18d24dcabd93d82512a5ea2632e1781",
+      "now_sha256": "e87187fb6e249bfafb08cfc3d4fd3f0ea18d24dcabd93d82512a5ea2632e1781",
+      "changed": false
+    },
+    {
+      "path": "tests/Feature/Billing/PlatformFeeConfigurationApiTest.php",
+      "recovery_handoff_sha256": "b38590d322bd036786a95dcfa0ee5d8f8b69bdfe39cc5fa2ef4bca3622564b27",
+      "now_sha256": "b38590d322bd036786a95dcfa0ee5d8f8b69bdfe39cc5fa2ef4bca3622564b27",
+      "changed": false
+    },
+    {
+      "path": "tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php",
+      "recovery_handoff_sha256": "167c4aff5d3bbc78a2a3aaaebbf6b4ce2928fe2a2faaa618fab0684f3466928f",
+      "now_sha256": "167c4aff5d3bbc78a2a3aaaebbf6b4ce2928fe2a2faaa618fab0684f3466928f",
+      "changed": false
+    }
+  ],
+  "added_since_recovery_handoff": [
+    "docs/proof/sec-p00-01/dependency-remediation-cross-spawn.md",
+    "docs/proof/sec-p00-01/evidence/windows-frontend-summary.txt",
+    "package-lock.json"
+  ],
+  "outcome": "LOCAL_GATES_VERIFIED (descriptive); register status in_progress (owner decisions B1-B4 open)",
+  "dependency_delta": {
+    "file": "package-lock.json",
+    "before_sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4",
+    "after_sha256": "b7b6ffc093a09110af214e299a4d32f0873b18c6860fee186f89bbb79a521320",
+    "change": "node_modules/cross-spawn: version 7.0.6 -> 7.1.2; resolved cross-spawn-7.0.6.tgz -> cross-spawn-7.1.2.tgz; integrity sha512-uV2QOWP2... -> sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg== (equals registry dist.integrity); 3 lines; no other entry",
+    "unchanged": "package.json 075c949b..., composer.json, composer.lock 76e0641d..., toolchain pins, CI workflow",
+    "method": "npm update cross-spawn --package-lock-only --ignore-scripts --no-audit --no-fund (npm 10.8.2 / Node 20.20.2, scratch copy in phase container secp0001-node); no overrides, resolutions, --force or audit suppression",
+    "path": "eslint@10.15.0 (dev; declares ^7.0.6) -> cross-spawn; no other dependents; transitive deps identical (which ^2.0.1, path-key ^3.1.0, shebang-command ^2.0.0); engines node >= 8 unchanged",
+    "record": "docs/proof/sec-p00-01/dependency-remediation-cross-spawn.md",
+    "evidence": [
+      {
+        "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/D00-package-lock.before.json",
+        "sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4",
+        "bytes": 201099
+      },
+      {
+        "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/D01-package-lock.diff",
+        "sha256": "4e702d88726ee88e52faedbdb8d762cd74eb83a35e7c49147abae165853916ee",
+        "bytes": 750
+      },
+      {
+        "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/D02-npm-audit-lockonly-after.log",
+        "sha256": "42c4684110f06715b806324e72069aea1ee486d6668520874038469f07cfe268",
+        "bytes": 98
+      }
+    ]
+  },
+  "advisory_evidence": {
+    "GHSA-ghv9-86vm-4v8m": {
+      "cve": "CVE-2026-137199",
+      "severity": "critical (CVSS v4 9.2)",
+      "cwe": "CWE-78",
+      "published": "2026-12-01T02:58:48Z",
+      "affected": ">= 7.0.0, < 7.1.0; < 6.0.7",
+      "patched": "7.1.0 / 6.0.7",
+      "status_after": "not affected (7.1.2)",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/D03-ghsa-ghv9-86vm-4v8m.json",
+          "sha256": "66fc95455bfd66ce1142d07a3f90573c4b8e57b6030cd49e0db6ac712ca174cd",
+          "bytes": 5545
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R07-npm-audit.json",
+          "sha256": "44ea5874d8056584129a2a2ae36f58f5b42db09dc8e1b8d9e7dee5cc6a0fb03f",
+          "bytes": 1137
+        }
+      ]
+    },
+    "GHSA-w3gc-668g-rf8f": {
+      "severity": "high",
+      "kind": "maintainer repository advisory, published 2026-11-28T23:12:21Z, not yet in the reviewed global DB",
+      "affected": ">= 7.0.0, < 7.1.1",
+      "patched": "7.1.1",
+      "status_after": "not affected (7.1.2); reason 7.1.0 was rejected",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/D04-ghsa-w3gc-668g-rf8f-repo-advisory.json",
+          "sha256": "cbbe8d3d8982acc6f64f857403cf6c46241b915a73850479cda3ba8f10912b25",
+          "bytes": 695
+        }
+      ]
+    },
+    "GHSA-m6qr-m48x-3xhh": {
+      "severity": "medium (per v7.1.0 release notes)",
+      "patched": "7.1.0",
+      "status_after": "not affected (7.1.2)"
+    }
+  },
+  "test_matrix": [
+    {
+      "gate": "composer pint -- --test",
+      "env": "secp0001-php (Linux container)",
+      "result": "PASS 1,954 files, exit 0",
+      "inputs": "final PHP bytes (unchanged since)",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R01-pint.log",
+          "sha256": "6b2b888563e238bdaab0f0e98f78f3aa33b2f1d51049c1bd887a41ac0133ba5a",
+          "bytes": 2333
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R01-pint.rc",
+          "sha256": "687953eb8ae1532b5080552930a32a503c6da3593a5cabf409b9f3ec778c6caf",
+          "bytes": 13
+        }
+      ]
+    },
+    {
+      "gate": "php artisan test --parallel (exact CI step env)",
+      "env": "secp0001-php + secp0001-pg 16.14 (defaults), fresh worker DBs",
+      "result": "PASS 3,690 passed / 11 skipped (explained) / 0 failed; 53,289 assertions; 4 processes; exit 0",
+      "inputs": "final PHP/test bytes; SPA build byte-identical to the new Windows build",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full.log",
+          "sha256": "3619c73d3ab1648e23a6e2696d1ff0ee04783fe93d3660719764c568c2d0665c",
+          "bytes": 59581
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full.rc",
+          "sha256": "901f2a1da735e250e3c20f8c84148c7dfa3b4156e6bc99bf7913c891a5ff2109",
+          "bytes": 15
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full.junit.xml",
+          "sha256": "18ffc517f63de387ac9a7dfa0eca653013d676d338ae89d100be98a343716728",
+          "bytes": 1570988
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full-post.txt",
+          "sha256": "a3f21d19bf5637ea61209b967fd623e4b6a59693fcedc05a9f24f6a4a8a46a19",
+          "bytes": 472
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R03-pest-full-pg.log",
+          "sha256": "b9fbbcf5d3f607b9dcd567de26e97f5773ada7711a28957881892a2d9f474ef5",
+          "bytes": 3085305
+        }
+      ]
+    },
+    {
+      "gate": "composer stan (Larastan L8)",
+      "env": "secp0001-php",
+      "result": "PASS 1,494 files, exit 0",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R04-stan.log",
+          "sha256": "c92351ffab7b03e9c3714584c693db2aec9a58d8b4b1445ed076cd254e66890b",
+          "bytes": 352
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R04-stan.rc",
+          "sha256": "75e6df7a5461dfb5bd0b3efc1e1f24b3bc7d1577bac9f5778a806f85b6b3854b",
+          "bytes": 14
+        }
+      ]
+    },
+    {
+      "gate": "composer validate --strict && composer audit",
+      "env": "secp0001-php",
+      "result": "PASS, no advisories",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R06-composer-validate-audit.log",
+          "sha256": "92a86683df034fc3bdeb19e724304b12bae52d0f9c27d1f193778b654462d019",
+          "bytes": 69
+        }
+      ]
+    },
+    {
+      "gate": "npm ci (clean, lock-derived)",
+      "env": "native Windows, Node 20.20.2 / npm 10.8.2",
+      "result": "PASS, 314 packages, exit 0",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W01-npm-ci.log",
+          "sha256": "799410050c649257890106f2d2bcf7c93f5c4de4e682aa56392c93be4d44833a",
+          "bytes": 452
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W01-npm-ci.rc",
+          "sha256": "446142a86556f0fe04738ec96f07dcb35f7db37656a36681edee6660e24fa5f9",
+          "bytes": 14
+        }
+      ]
+    },
+    {
+      "gate": "npm audit --audit-level=high (+ --json, signatures)",
+      "env": "native Windows",
+      "result": "PASS 0 findings at every severity; 313 verified registry signatures, 102 attestations",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W02-npm-audit.log",
+          "sha256": "fe8684aa5ddd2b36a4b39ffae5aba8caf7bc1128f8e733a7e04e842bd965092e",
+          "bytes": 34
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W02-npm-audit.json",
+          "sha256": "4f341acf50331b490aacc272be8a54cdde608c971d1a74d3f4e9fc5947115042",
+          "bytes": 364
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W20-npm-audit.log",
+          "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3",
+          "bytes": 24
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W20-npm-audit.rc",
+          "sha256": "b05becb7342684ce014f100e8f5b6f0eb90054d08c262f04bc0109da3364234e",
+          "bytes": 12
+        }
+      ]
+    },
+    {
+      "gate": "CI Frontend contract steps: lint, typecheck, api:contract:check, screen inventory, account hosts, design tokens, content:check, assets:check, UI-05 negative, UI-06 check, nav:check, nav negative, UI-17 edge security",
+      "env": "native Windows",
+      "result": "PASS, all exit 0",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W03-lint.log",
+          "sha256": "330f51fc3d7975e136ac0d59f43745d3972559602d1a1f3240dd312617e90597",
+          "bytes": 789
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W04-typecheck.log",
+          "sha256": "c77af0202b30ddf01c8dd5341817be274c4bc45f62a03c9afbf3aa6a581ea1c1",
+          "bytes": 47
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W05-api-contract.log",
+          "sha256": "b1d2cc13b259ac14cfcbb498fbbc09568953630ba2e9668bbc6ad80b99bd07d2",
+          "bytes": 128
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W06-screen-inventory.log",
+          "sha256": "36fd190caf4cfb1d88d86fc93bfdf1f8e7b7e0e902d925c2acbe5a8258a1cf82",
+          "bytes": 320
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W10-assets-check.log",
+          "sha256": "6374bd33775aed61ebae9e970696d3d463f40fb8fb099241f1fee717aca6844a",
+          "bytes": 1080
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W14-nav-negative.log",
+          "sha256": "6d256d6b3719711402398b2da970764ce68be98b2c7252aabdadee766f6ef8c2",
+          "bytes": 2154
+        }
+      ]
+    },
+    {
+      "gate": "npm run test (exact; reporters added for evidence only)",
+      "env": "native Windows; capacity measured before run",
+      "result": "PASS 155/155 files, 1,474/1,474 tests, 0 skipped, exit 0, 269 s",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W16-vitest-capacity-before.txt",
+          "sha256": "54459309104f2d565e736be6c669ce4047015d281f5c03360692e786a38b6860",
+          "bytes": 102
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W16-vitest.log",
+          "sha256": "3110a661d4d86b478047341f826a6100c408bb39f7d9a51e90a60797a09de888",
+          "bytes": 51702
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W16-vitest.rc",
+          "sha256": "5562faea579d21815262d5bd302222ac1740adc4c2905225a97af60483578d82",
+          "bytes": 14
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W16-vitest.junit.xml",
+          "sha256": "4f34bd861e286958ece1287769f16e1ae4916c65ee5b24de165314ee1fce1907",
+          "bytes": 359204
+        }
+      ]
+    },
+    {
+      "gate": "npm run build; UI-17 budget; UI-17 negative controls",
+      "env": "native Windows",
+      "result": "PASS; build 707 files byte-identical to the 2026-11-30 Linux build; budget OK; 18/18 controls",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W17-build.log",
+          "sha256": "6e89130bc7677c3cb2f50bee4e1a489d8c8f7be99c2f8dcb33c7f30cc6e803dd",
+          "bytes": 43060
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W18-ui17-budget.log",
+          "sha256": "ab7ee71f1af4da7df347c0d862c1a02d22e51735df0c76af83402f7b2f1d9503",
+          "bytes": 893
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W19-ui17-negative.log",
+          "sha256": "fa8b7ec2cfea8da989381ebbb4f5708f4457b58510ec1d5407bf9cd96fe09ef7",
+          "bytes": 745
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W22-spa-linux-build-2026-11-30.sha256",
+          "sha256": "297bbdd1b90e2817b9af3f4c6b3a78b322ff180653c82232ae100c2c6b1097fc",
+          "bytes": 83090
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/W22-spa-windows-build-2026-12-01.sha256",
+          "sha256": "297bbdd1b90e2817b9af3f4c6b3a78b322ff180653c82232ae100c2c6b1097fc",
+          "bytes": 83090
+        }
+      ]
+    },
+    {
+      "gate": "documentary guards on final document bytes (Traceability --fail-on-skipped; tests/Feature/Docs)",
+      "env": "secp0001-php",
+      "result": "see documentary_guards_final"
+    },
+    {
+      "gate": "gitleaks 8.30.1 (repo config, --redact) per covered path + git diff stdin; git diff --check",
+      "env": "host",
+      "result": "see secret_scan_final"
+    },
+    {
+      "gate": "Superseded failing attempts (kept): Docker Vitest R05 (8 timeouts, 3 worker-start timeouts); npm audit R07 (1 critical)",
+      "result": "FAILED, superseded by W16 and W02/W20; not re-run in Docker",
+      "evidence": [
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R05-vitest.log",
+          "sha256": "c420368080b9602ec641223b9abd1f3c1370c00c07eb08d004324666ba50fe8d",
+          "bytes": 93035
+        },
+        {
+          "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R07-npm-audit.json",
+          "sha256": "44ea5874d8056584129a2a2ae36f58f5b42db09dc8e1b8d9e7dee5cc6a0fb03f",
+          "bytes": 1137
+        }
+      ]
+    },
+    {
+      "gate": "Hosted-only: Playwright E2E, Docker builds/smokes, full-history gitleaks-action",
+      "result": "pending at publication (Codex)"
+    }
+  ],
+  "documentary_guards_final": {
+    "traceability": "php artisan test tests/Feature/Traceability --fail-on-skipped: 15 passed (20 assertions), exit 0",
+    "docs": "php artisan test tests/Feature/Docs: 96 passed (8,755 assertions), exit 0",
+    "inputs": "PHP candidate synced to all 33 covered paths (per-path SHA-256 equal) after the final record edits; the two refreshed carriers are written afterwards and no test reads them (Docs guards check Markdown basenames only)",
+    "canary": "servana.luat_d03_canary count 1, aggregate md5 2644ec4d57161ba98457b85ee4959296 (unchanged)",
+    "evidence": [
+      {
+        "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R10-traceability-final.log",
+        "sha256": "961298805d763f82dc1b366677d8060d4bd26522998d4c9e7c98d470843e061d",
+        "bytes": 1384
+      },
+      {
+        "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R10-traceability-final.rc",
+        "sha256": "613b0ddf4a1627a130ecbbbeca5a203f25960730d4e6f0417b06b1228fc7ab1a",
+        "bytes": 13
+      },
+      {
+        "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R11-docs-guards-final.log",
+        "sha256": "b115dc8e42c4d1c3169764f7a55758913d91807aec68aeb761bce6fd241a8a98",
+        "bytes": 8346
+      },
+      {
+        "path": "Servana worktrees/sec-p00-01-evidence/recovery-2026-12-01/R11-docs-guards-final.rc",
+        "sha256": "571f6a67ea38c5625fe0d577e6e5da68630180b8ad8718edd5999beb39e5fb85",
+        "bytes": 13
+      }
+    ]
+  },
+  "secret_scan_final": "gitleaks 8.30.1 (WinGet), repository .gitleaks.toml + .gitleaksignore, --redact: dir scan of each of the 33 covered paths -> 0 findings; git diff | gitleaks stdin -> 0 findings; git diff --check -> clean. Both refreshed carriers are scanned after writing (result reported in the session). Staged and outgoing scans remain Codex boundaries.",
+  "frontend_environment_equivalence": "Node 20.20.2 (official zip sha256 dc3700fd... matched SHASUMS256.txt; gpgv good signature, release key CC68F5A3106FF448322E48ED27F5E38D5B0A215F) / npm 10.8.2; candidate = local clone at 1fa90eb + 31 changed paths, 5,441 tracked files byte-equal to the worktree, LF enforced; os.availableParallelism() 4 (same default Vitest pool as CI's 4-vCPU runner); 14 of 16 comparable step logs byte-identical to the Linux-container logs; SPA build byte-identical (707/707).",
+  "backend_impact_assessment": "No PHP, test, script, CSV or PHP-config byte changed after R03/R04; no PHP test reads package-lock.json (RuntimeParityTest and UiIconSourceGuardTest read package.json, unchanged); SPA artifact byte-identical; backend evidence remains valid without re-execution.",
+  "source_identities": {
+    "plan": "Servana Software Development Plan.md sha256 a43bc8cafdeaee317fcb37c2326a927413e61de826e3f724c462abdf3f837a13 (blob e05a25b5), read from the phase worktree at 1fa90eb",
+    "governance": "Servana_Solo_Founder_Governance_Stacked_PR_and_Codex_Closeout.md sha256 511de781... (owner-held; unchanged reference)",
+    "ci_workflow_blob": "e84a71d41099e6446b176ffaeefbe2d24c39f657",
+    "phpunit_blob": "0c61bdb9766a6d2e3bfec1fd3eea3eeef9ec6f6d",
+    "composer_json_blob": "6a9c6fb0ea1a90b8391ff3ef7b4a2b4c73078cb1",
+    "composer_lock_sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310",
+    "package_json_sha256": "075c949bf07523482662a8b66711f6d2e8b7d778d806121f683eece1fd931edb",
+    "package_lock_sha256": "b7b6ffc093a09110af214e299a4d32f0873b18c6860fee186f89bbb79a521320",
+    "spa_manifest_sha256": "7b5bb79fe8e940a88e14310d2dcd886e0e26a96e19d1398c4701c0b1ab039f1e",
+    "php_image": "servana-app:dev sha256:84c9b82f8aac (PHP 8.3.35)",
+    "postgres": "postgres:16-alpine sha256:de3a4eab8fdf (16.14)",
+    "node_container": "node:20-alpine sha256:11cedc39e663 (used only for the lockfile update)"
+  },
+  "command_event_trace_continuation": [
+    {
+      "op": "gh api advisories/GHSA-ghv9-86vm-4v8m; gh api 'advisories?ecosystem=npm&affects=cross-spawn'; gh api repos/moxystudio/node-cross-spawn/releases and security-advisories/GHSA-w3gc-668g-rf8f",
+      "events": "REST GET only",
+      "status": "EXECUTED"
+    },
+    {
+      "op": "npm view cross-spawn (versions, time, dist, dependencies, engines) with host npm",
+      "events": "registry GET only",
+      "status": "EXECUTED"
+    },
+    {
+      "op": "docker start/stop secp0001-node; npm update cross-spawn --package-lock-only --ignore-scripts on a /tmp scratch copy; npm audit --package-lock-only",
+      "events": "own container; registry GET; no lifecycle scripts",
+      "status": "EXECUTED"
+    },
+    {
+      "op": "curl nodejs.org/dist/v20.20.2/{SHASUMS256.txt,SHASUMS256.txt.sig,node-v20.20.2-win-x64.zip}; curl github.com/nodejs/release-keys gpg-only-active-keys/pubring.kbx; sha256sum -c; gpgv",
+      "events": "HTTPS GET only; verified before use",
+      "status": "EXECUTED"
+    },
+    {
+      "op": "git clone --no-hardlinks (local, read-only on the owner repository) into the scratchpad; git remote remove origin in the clone",
+      "events": "local only; no hooks configured",
+      "status": "EXECUTED"
+    },
+    {
+      "op": "npm ci (isolated cache), npm ls, npm audit, npm audit signatures, and the CI Frontend command sequence in the clone (native Windows)",
+      "events": "registry GETs; dependency install scripts from the lock (as in CI); no Git or GitHub mutation",
+      "status": "EXECUTED"
+    },
+    {
+      "op": "docker cp (read) of public/spa from stopped secp0001-php; docker start/stop secp0001-pg and secp0001-php; php artisan test tests/Feature/Traceability --fail-on-skipped and tests/Feature/Docs",
+      "events": "own containers only",
+      "status": "EXECUTED"
+    },
+    {
+      "op": "gitleaks dir/stdin on final paths and diff (host)",
+      "events": "none",
+      "status": "EXECUTED"
+    },
+    {
+      "op": "Git staging, commit, push, PR, CI, merge; GitHub writes; Daybreak; other agents; Docker/WSL/daemon changes; other projects' containers",
+      "events": "-",
+      "status": "NOT_EXECUTED"
+    }
+  ],
+  "acceptance": {
+    "SEC-AC-01": "PASSED",
+    "SEC-AC-02": "VERIFIED_HANDOFF",
+    "SEC-AC-03": "VERIFIED_HANDOFF",
+    "SEC-AC-04": "VERIFIED_HANDOFF",
+    "SEC-AC-05": "PARTIAL (B1 supersede, B2 editor-as-maker open)",
+    "SEC-AC-06": "VERIFIED_HANDOFF",
+    "SEC-AC-07": "VERIFIED_HANDOFF",
+    "SEC-AC-08": "VERIFIED_HANDOFF",
+    "SEC-AC-09": "PASSED (all mandatory local gates green on final bytes)",
+    "SEC-AC-10": "VERIFIED_HANDOFF (this manifest; Codex to authenticate)",
+    "SEC-AC-11": "NOT_EXECUTED (Codex)",
+    "SRV-REC-01": "PASSED",
+    "SRV-REC-02": "PASSED",
+    "SRV-REC-03": "PASSED (entry) / this manifest for final",
+    "SRV-REC-04": "PARTIAL (changed-path scans clean; staged/outgoing at Codex boundaries)",
+    "SRV-REC-05": "PARTIAL",
+    "SRV-REC-06": "VERIFIED_HANDOFF",
+    "SRV-REC-07": "VERIFIED_HANDOFF",
+    "SRV-REC-08": "PARTIAL",
+    "SRV-REC-09": "PASSED",
+    "SRV-REC-10": "PASSED (local frontend; phase Playwright hosted)",
+    "SRV-REC-11": "PASSED",
+    "SRV-REC-12": "PASSED_AUDIT_ONLY",
+    "SRV-REC-13": "VERIFIED_HANDOFF",
+    "SRV-REC-14": "PARTIAL (records reconciled; staging pending)",
+    "SRV-REC-15": "NOT_EXECUTED",
+    "SRV-REC-16": "NOT_EXECUTED",
+    "SRV-REC-17": "PENDING",
+    "SRV-REC-18": "NOT_EXECUTED",
+    "SRV-REC-19": "NOT_APPLICABLE",
+    "SRV-REC-20": "PASSED"
+  },
+  "remaining_risks_and_blockers": [
+    "Owner decisions B1-B4 (supersede workflow, draft-editor identity, release sequencing, historical exposure review) are open; SEC-AC-05 / SRV-REC-05 / SRV-REC-08 PARTIAL; complete financial maker/checker enforcement is not claimed; verified_complete is bounded by them (B3 decides whether the narrow guard may ship separately).",
+    "Hosted CI on the published head (Backend, Frontend, Docker, Security, E2E Playwright) is Codex's publication boundary.",
+    "R-2: Laravel recreates an empty worker DB if its per-test probe hits any QueryException (framework behaviour; pre-existing; not addressed).",
+    "R-6: TenantBackfillMigrationTest alone approaches the PostgreSQL lock budget (6,533 of ~6,400 nominal slots); pre-existing suite fragility, separate optional hardening (A4).",
+    "The exact Vitest gate needed native Windows on this laptop (Docker VM too starved); Codex's own environment choice for any re-verification must meet the same capacity."
+  ],
+  "external_evidence": "sec-p00-01-evidence/ (original-2026-11-30/, recovery-2026-12-01/ with recovery-2026-12-01.sha256size). Not part of the publication inventory; do not stage.",
+  "lifecycle": {
+    "implemented_locally": true,
+    "local_gates_verified": true,
+    "staged": false,
+    "committed": false,
+    "pushed": false,
+    "pr": null,
+    "hosted_ci": null,
+    "merged": false,
+    "register_status": "in_progress"
+  },
+  "codex_next": "Authenticate this manifest (paths, sizes, SHA-256, baseline blobs, predicted blobs, digest) and the new evidence; the guard and backend evidence are unchanged since the 30 November audit apart from comment-only citation bytes. Then apply the ordinary staging/commit/publication boundaries for exactly these intended paths, subject to the owner's B3 sequencing ruling on whether the narrow guard may be published while B1/B2 remain open.",
+  "paths": [
+    {
+      "path": "app/Domain/Billing/Actions/ApprovePlatformFeeConfiguration.php",
+      "change": "modified",
+      "size_bytes": 3891,
+      "sha256": "ccff632b6a023538a7727c644a6b47f5e24181ef54105787a47d1329c424a9b1",
+      "git_blob_if_staged": "bb36cd906fe3cc7a82b8ee77f5d340e417bfd949",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "e10274c8170c5fe3b2b88636bec4ce9761ebecf0",
+      "baseline_sha256": "aa761203e4a038a990933b973e00a35fc52804552b7baaaf41d210aee920c6f8"
+    },
+    {
+      "path": "app/Domain/Billing/Exceptions/PlatformFeeException.php",
+      "change": "modified",
+      "size_bytes": 5353,
+      "sha256": "1d83fbbd9a4b13e009f3d46ffad79fac441e98c16157c2f434c3ab1c8d34356c",
+      "git_blob_if_staged": "6380959a8a8ec5b4aa6ac503e10683760a951a41",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "4de3cb173d36be80516330d75a31af9dfc75b66a",
+      "baseline_sha256": "ff5f25941f97ffff2b680facaee5c63aa0469059f62f28ea0588a300256a46fb"
+    },
+    {
+      "path": "docs/CHANGELOG.md",
+      "change": "modified",
+      "size_bytes": 419646,
+      "sha256": "30c84dd52f96353a1f5bc4f8b4f58734c21ce3d8e54543e38f6a53c7f634829b",
+      "git_blob_if_staged": "0d4770c2017d1209cbd5da95e2da19bae1a6fa12",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "76fd16ed40137961b3a8cac7216bfa051bb5fb3b",
+      "baseline_sha256": "5a02a8cd2070d2fdf2595416640c260083b77679c3120cd7677c42f58958a317"
+    },
+    {
+      "path": "docs/PROGRESS.md",
+      "change": "modified",
+      "size_bytes": 554985,
+      "sha256": "79a1c80fe9e56310dc83d5ca66c9fe640c3bc01f498c3369f5d929a790a7abb3",
+      "git_blob_if_staged": "699e4e9a641410eaaa0b56af028af95969a2ced5",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "76739cbcb61fec6174c3305ab802d3ebf815ce0f",
+      "baseline_sha256": "95d9f0b023c47c19869e1afc2812ebb00a98e95809ef7c69f391b611fdbfdaa8"
+    },
+    {
+      "path": "docs/proof/sec-p00-01.md",
+      "change": "added_untracked",
+      "size_bytes": 28268,
+      "sha256": "2de4bb53ed7778b836ea26f22a0ad4e441c9ae907907f488b3f0580bb6d48a65",
+      "git_blob_if_staged": "d03b69e4daafc61af6ccbe836908020b3f748d5e",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.json",
+      "change": "added_untracked",
+      "size_bytes": 10103,
+      "sha256": "c2f9723300645feacc5098de640fd410b5845b8e6b30bde08933e20b2c2a0d66",
+      "git_blob_if_staged": "de98b0d58be2020d4b045367fd47c5ce488c7528",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-handoff.md",
+      "change": "added_untracked",
+      "size_bytes": 4435,
+      "sha256": "931e6248b42566f2a7d83395e8b17d4ee177d158a2a6b3dd377fd7220ae7d76b",
+      "git_blob_if_staged": "ff5682fa74a300b5c702987256105e07265a496e",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-recovery-handoff.json",
+      "change": "added_untracked",
+      "size_bytes": 24046,
+      "sha256": "314cb75857cca4d795278064667ca323be49d8d7e8cba9cb110b21ca1c0aaed5",
+      "git_blob_if_staged": "37cd0bbf88b548ee3678c592ca435982a334f1c5",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/claude-to-codex-recovery-handoff.md",
+      "change": "added_untracked",
+      "size_bytes": 4179,
+      "sha256": "88f9e0c0a8ee925d3a13466aa3b7a2e956eb41cf2ce876116f7127d2285e86a8",
+      "git_blob_if_staged": "0b6f7305c3126a93d1aafa937ead76498bb827bd",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/codex-release-addendum.json",
+      "change": "added_untracked",
+      "size_bytes": 21544,
+      "sha256": "d832b8a836c19b1a324258d96597065724f7ad478f74b3fc48e00b32b5075a84",
+      "git_blob_if_staged": "6f4bf7f6e785226c9a25414aac4b659602abec9c",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/codex-release-addendum.md",
+      "change": "added_untracked",
+      "size_bytes": 13611,
+      "sha256": "a93763338c5bde67901a82b8905a13de51d61d1cd7a5ad945e2b5272993d98de",
+      "git_blob_if_staged": "f7a53821454a794ef6a1d7be6f593fb68d35c4a0",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/command-event-trace.json",
+      "change": "added_untracked",
+      "size_bytes": 7513,
+      "sha256": "3ca53d29e2f1d6aa4674d6a6d75daa27acc344683bc90176196fd8e7752aacbc",
+      "git_blob_if_staged": "94d03a2a62ca4454ce0ab4fc4965b192711c1a13",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/dependency-remediation-cross-spawn.md",
+      "change": "added_untracked",
+      "size_bytes": 7581,
+      "sha256": "ac8d8661dc2e0949a3d8154ba46dffa1f98cefc4dee5253bf71cc32b49e3958a",
+      "git_blob_if_staged": "d7ab5b4057c736267231eda1ec6e124f555e896a",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/green-focused.junit.xml",
+      "change": "added_untracked",
+      "size_bytes": 10166,
+      "sha256": "b1c8471692bee3432e99bf118a6b8957cac3136b7a85399aaa8e38929168cc4d",
+      "git_blob_if_staged": "c8e7e2d1633e2c445f054e31a20813ac26078645",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/green-focused.txt",
+      "change": "added_untracked",
+      "size_bytes": 1979,
+      "sha256": "ab6ba041c2a0194543f294d6a3296ada4156e3aed069e9d7a52320e317275212",
+      "git_blob_if_staged": "1f91f334599add5fda2d992c685b625c94435902",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/race-baseline.json",
+      "change": "added_untracked",
+      "size_bytes": 12110,
+      "sha256": "fbf639546522f9abaa3334aa94465abeeaf6fb5e7b7942f6d476cb63fcc1aadd",
+      "git_blob_if_staged": "2f6f3287ee932a209198dad1a47393f03441657c",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/race-fixed.json",
+      "change": "added_untracked",
+      "size_bytes": 11319,
+      "sha256": "d334518a91c4ac7748b0817026f8278728e697c01b60d6fc04fdf51f16a13380",
+      "git_blob_if_staged": "db9ec08c674a6c5e2f96ace1707a18106933a78b",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-pest-full-locksample.csv",
+      "change": "added_untracked",
+      "size_bytes": 14197,
+      "sha256": "e9c94387175cf09b0a1e962537e505008b7f9413963f232df953d19a12b3a98b",
+      "git_blob_if_staged": "6ad9484bd4a37bc6b1c296eeaa5fb6f0df42886e",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-pest-full-summary.txt",
+      "change": "added_untracked",
+      "size_bytes": 2856,
+      "sha256": "14cac72a731d06fcce4e0b621cf3b0e2d1888b898f38fc1201199b0e225543ad",
+      "git_blob_if_staged": "f0a49a9a8db9780f610d50655a6749d89f24802a",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/recovery-vitest-summary.txt",
+      "change": "added_untracked",
+      "size_bytes": 2371,
+      "sha256": "9f37fda7e5eda2708a1741b711a6099471ea6742c56d95517b7fe9d2c4ef830e",
+      "git_blob_if_staged": "461289e344c50eb23ad8750c99002511033facf3",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/red-finaltest.junit.xml",
+      "change": "added_untracked",
+      "size_bytes": 10329,
+      "sha256": "1e8b696037b7ce86a1183f64583789f6a32ad830679bb1ffa53e12d654c36610",
+      "git_blob_if_staged": "7b9fe9ea0a7a320ecb5c244933ce49f8f526692c",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/red-finaltest.txt",
+      "change": "added_untracked",
+      "size_bytes": 7970,
+      "sha256": "eef0b82d78e75adcd400fd3fd1a07993de01a5395b157cb4785cd7ba632454c1",
+      "git_blob_if_staged": "4b4cab05ba21735257d5c9dc6476a5fbb6844cd3",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/evidence/windows-frontend-summary.txt",
+      "change": "added_untracked",
+      "size_bytes": 2418,
+      "sha256": "4deb351a939a0a34f8fd0bf48411a5db987e112d8c4f0bdca0972a98559675df",
+      "git_blob_if_staged": "212be88e4522908fe32f2c71387c1cf95c6d61bf",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/local-gate-recovery.md",
+      "change": "added_untracked",
+      "size_bytes": 30654,
+      "sha256": "7f6c3f4fb7cbd9ee07d49f6006195f48912793255323f983436b2a67bf4f196b",
+      "git_blob_if_staged": "9ff2bdcf282364bd3b7ade6a16116578695cabf1",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/phase-entry.json",
+      "change": "added_untracked",
+      "size_bytes": 4256,
+      "sha256": "76e533cb3ee5122e524679d6405f63fa992ed08660ef030ada5e6dd60d169b5d",
+      "git_blob_if_staged": "cbf0553c32e913c7ec4ca2f54c1dcec260c2befe",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/recovery-test-matrix.json",
+      "change": "added_untracked",
+      "size_bytes": 20451,
+      "sha256": "2b766ee45e2824cafb2b336b186e8e9d44349f9f92873cac0090655ecb13799c",
+      "git_blob_if_staged": "202dcda6fda99b154a9ec265e651482d7d0f276e",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/proof/sec-p00-01/test-matrix.json",
+      "change": "added_untracked",
+      "size_bytes": 11259,
+      "sha256": "22fd44e55df7ceff1d082746daac65c94b4eaacdaf4615ac2e29e18b8a765bc6",
+      "git_blob_if_staged": "fd1434d4987a1e33e3c481c8290a6c666958879b",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "docs/remediation/register.yaml",
+      "change": "modified",
+      "size_bytes": 130074,
+      "sha256": "5b5074a511e09bca1220171a4278c442b09e7e59193bc34ed5fabd2b560f5fdf",
+      "git_blob_if_staged": "2e13721e1dc9e472270367aa065f7666cd227535",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "2d3aa4e1626722f8ac8585c960bb30a4f476c4f7",
+      "baseline_sha256": "51ec52c491329f27f49bff381f1d0bb15cd879b04f95496e634638b6c4eeb268"
+    },
+    {
+      "path": "docs/traceability/servana-requirements.csv",
+      "change": "modified",
+      "size_bytes": 334896,
+      "sha256": "4c2d89f5c897bcc9598a92b544b6005c66f6752900a106bcb3d6081691ed75ca",
+      "git_blob_if_staged": "1203b9b741142b182e13432faa1c9c231f45033f",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "da01f6473ce44ef08866e54408fce6e32ed9bf2e",
+      "baseline_sha256": "a6b1695d4f8ec3c47f67c7d5fa05c7edfe8b42ce6c193eea49f2d2843a4edb14"
+    },
+    {
+      "path": "package-lock.json",
+      "change": "modified",
+      "size_bytes": 201099,
+      "sha256": "b7b6ffc093a09110af214e299a4d32f0873b18c6860fee186f89bbb79a521320",
+      "git_blob_if_staged": "f21145c60afad49b5244b4367126da0c59376e0e",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "967ec64ec6a011277cf49ada10ea6f666cae6700",
+      "baseline_sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4"
+    },
+    {
+      "path": "scripts/sec-p00-01-approval-race.php",
+      "change": "added_untracked",
+      "size_bytes": 9049,
+      "sha256": "e87187fb6e249bfafb08cfc3d4fd3f0ea18d24dcabd93d82512a5ea2632e1781",
+      "git_blob_if_staged": "2257f3cc530bfc6a09c62dc376c0a0ad47f6c95a",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    },
+    {
+      "path": "tests/Feature/Billing/PlatformFeeConfigurationApiTest.php",
+      "change": "modified",
+      "size_bytes": 7968,
+      "sha256": "b38590d322bd036786a95dcfa0ee5d8f8b69bdfe39cc5fa2ef4bca3622564b27",
+      "git_blob_if_staged": "78a19dc4c1dc803e9c27209a65ad471b44b2ba81",
+      "carrier": false,
+      "baseline_mode": "100644",
+      "baseline_blob": "f43ae7ae93fb57f6987959d2f77d59ae97f9c486",
+      "baseline_sha256": "fc34eaf784d5b292b05709d63d393a3409591f221bb3bb0458b82c09cc8c1562"
+    },
+    {
+      "path": "tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php",
+      "change": "added_untracked",
+      "size_bytes": 16657,
+      "sha256": "167c4aff5d3bbc78a2a3aaaebbf6b4ce2928fe2a2faaa618fab0684f3466928f",
+      "git_blob_if_staged": "9a8c3f81b1cfb7c96783a7a02599302d1ee3dcfb",
+      "carrier": false,
+      "baseline_mode": null,
+      "baseline_blob": null,
+      "intended_mode": "100644"
+    }
+  ]
+}

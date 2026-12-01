@@ -1,0 +1,130 @@
+
+   FAIL  Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest
+  ⨯ it SEC-P00-01: denies the creator approving their own configurati… 106.30s
+  ✓ it SEC-P00-01: lets a distinct authorized administrator approve exa… 0.14s
+  ✓ it SEC-P00-01: follows existing activation semantics — a future eff… 0.13s
+  ⨯ it SEC-P00-01: ignores caller-supplied actor fields — spoofed appro… 0.12s
+  ⨯ it SEC-P00-01: a second session of the same user is still the same…  0.12s
+  ⨯ it SEC-P00-01: replays a denied attempt as the same denial (never f… 0.12s
+  ⨯ it SEC-P00-01: the creator cannot drive the scheduled → active acti… 0.10s
+  ✓ it SEC-P00-01: keeps the existing 422 invalid_state_transition prec… 0.11s
+  ✓ it SEC-P00-01: rejects approving a cancelled configuration with 422… 0.18s
+  ⨯ it SEC-P00-01: enforces the rule at the action itself, against the…  0.07s
+  ⨯ it SEC-P00-01: a denied approval leaves the existing effective conf… 0.13s
+  ✓ it SEC-P00-01: keeps the existing access boundaries on approve for…  0.15s
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest >…
+  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+
+  at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:107
+    103▕     $before = mcState($ulid);
+    104▕     $auditIds = AuditLog::query()->pluck('id')->all();
+    105▕
+    106▕     $response = mcApprove($maker, $ulid)
+  ➜ 107▕         ->assertForbidden()
+    108▕         ->assertJsonPath('error.code', 'maker_is_checker');
+    109▕
+    110▕     // No other actor identity is disclosed in the denial.
+    111▕     expect((string) $response->getContent())
+
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest >…
+  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+
+  at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:170
+    166▕         'approved_by' => $other->id,
+    167▕         'created_by' => $other->id,
+    168▕         'actor_id' => $other->id,
+    169▕         'user_id' => $other->id,
+  ➜ 170▕     ])->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
+    171▕
+    172▕     expect(mcState($ulid))->toBe($before)->and(mcApprovedAudits())->toBe(0);
+    173▕ });
+    174▕
+
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest >…
+  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+
+  at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:181
+    177▕     $ulid = mcDraftBy($maker);
+    178▕
+    179▕     // Fresh, independent authenticated session (new MFA/step-up timestamp) for the same users.id.
+    180▕     test()->flushSession();
+  ➜ 181▕     mcApprove($maker, $ulid)->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
+    182▕
+    183▕     test()->flushSession();
+    184▕     mcApprove($maker, $ulid)->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
+    185▕
+
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest >…
+  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+
+  at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:195
+    191▕     $checker = mcAdmin();
+    192▕     $ulid = mcDraftBy($maker);
+    193▕     $key = mcIdem();
+    194▕
+  ➜ 195▕     mcApprove($maker, $ulid, [], $key)->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
+    196▕     mcApprove($maker, $ulid, [], $key)->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
+    197▕
+    198▕     expect(mcState($ulid)['status'])->toBe('draft');
+    199▕
+
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest >…
+  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+
+  at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:220
+    216▕         'created_by' => $maker->id, 'approved_by' => $checker->id,
+    217▕     ]);
+    218▕     $before = mcState($scheduled->ulid);
+    219▕
+  ➜ 220▕     mcApprove($maker, $scheduled->ulid)->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
+    221▕     expect(mcState($scheduled->ulid))->toBe($before)
+    222▕         ->and($before['status'])->toBe('scheduled')
+    223▕         ->and($before['approved_by'])->toBe($checker->id);
+    224▕
+
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Billing\PlatformFeeConfigurat…  AssertionFailedError
+  Self-approval was not rejected.
+
+  at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:275
+    271▕     $stale->created_by = $checker->id;
+    272▕
+    273▕     try {
+    274▕         $action->handle($stale, $maker, 'Direct self-approval attempt.');
+  ➜ 275▕         $this->fail('Self-approval was not rejected.');
+    276▕     } catch (PlatformFeeException $e) {
+    277▕         expect($e->errorCode())->toBe('maker_is_checker')->and($e->status())->toBe(403);
+    278▕     }
+    279▕
+
+  1   tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:275
+
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest >…
+  Expected response status code [403] but received 200.
+Failed asserting that 200 is identical to 403.
+
+  at tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php:305
+    301▕     $adjustments = DB::table('platform_fee_adjustments')->count();
+    302▕
+    303▕     $ulid = mcDraftBy($maker, ['effective_from' => today()->addMonth()->toDateString(), 'percentage_basis_points' => 900]);
+    304▕
+  ➜ 305▕     mcApprove($maker, $ulid)->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
+    306▕
+    307▕     $resolver = app(ResolveEffectivePlatformFeeConfiguration::class);
+    308▕     expect(mcState($current->ulid))->toBe($currentBefore)
+    309▕         ->and($resolver->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', today())?->ulid)->toBe($current->ulid)
+
+
+  Tests:    7 failed, 5 passed (55 assertions)
+  Duration: 107.77s
