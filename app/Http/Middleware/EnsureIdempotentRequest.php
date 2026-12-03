@@ -15,8 +15,10 @@ use App\Domain\Idempotency\Support\CanonicalRequestHasher;
 use App\Domain\Idempotency\Support\IdempotencyScopeResolver;
 use App\Domain\Idempotency\Support\ReplayResponseSanitizer;
 use Closure;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -36,6 +38,10 @@ final class EnsureIdempotentRequest
 
     public const RETENTION_RETRIABLE = 'retriable';
 
+    public const EXECUTION_ATOMIC = 'atomic';
+
+    public const ATOMIC_STANDARD = self::class.':'.self::RETENTION_STANDARD.','.self::EXECUTION_ATOMIC;
+
     public function __construct(
         private readonly IdempotencyStore $store,
         private readonly CanonicalRequestHasher $hasher,
@@ -43,7 +49,7 @@ final class EnsureIdempotentRequest
         private readonly ReplayResponseSanitizer $sanitizer,
     ) {}
 
-    public function handle(Request $request, Closure $next, string $retention = self::RETENTION_STANDARD): Response
+    public function handle(Request $request, Closure $next, string $retention = self::RETENTION_STANDARD, string $execution = ''): Response
     {
         $rawKey = $this->idempotencyKey($request);
 
@@ -54,29 +60,51 @@ final class EnsureIdempotentRequest
         $lockTtl = (int) Config::get('servana.idempotency.lock_ttl_seconds', 30);
         $retentionSeconds = $this->retentionSeconds($retention);
 
-        $outcome = $this->store->claim($scope, $keyHash, $requestHash, $this->meta($request), $lockTtl, $retentionSeconds);
+        $atomic = $execution === self::EXECUTION_ATOMIC;
+        if ($atomic) {
+            $retentionSeconds = max($retentionSeconds, 72 * 3600);
+        }
+        $process = function () use ($request, $next, $scope, $keyHash, $requestHash, $lockTtl, $retentionSeconds, $atomic): Response {
+            $outcome = $this->store->claim($scope, $keyHash, $requestHash, $this->meta($request), $lockTtl, $retentionSeconds);
 
-        return match ($outcome->result) {
-            ClaimResult::ConflictDifferent => throw new IdempotencyKeyReusedException,
-            ClaimResult::InProgress => throw new RequestInProgressException($outcome->retryAfterSeconds ?? $lockTtl),
-            ClaimResult::Replay => $this->sanitizer->toResponse(
-                $outcome->row ?? throw new \LogicException('Replay outcome without a row.'),
-            ),
-            ClaimResult::Claimed => $this->execute(
-                $request,
-                $next,
-                $outcome->row ?? throw new \LogicException('Claimed outcome without a row.'),
-                $retentionSeconds,
-            ),
+            return match ($outcome->result) {
+                ClaimResult::ConflictDifferent => throw new IdempotencyKeyReusedException,
+                ClaimResult::InProgress => throw new RequestInProgressException($outcome->retryAfterSeconds ?? $lockTtl),
+                ClaimResult::Replay => $this->sanitizer->toResponse(
+                    $outcome->row ?? throw new \LogicException('Replay outcome without a row.'),
+                ),
+                ClaimResult::Claimed => $this->execute(
+                    $request,
+                    $next,
+                    $outcome->row ?? throw new \LogicException('Claimed outcome without a row.'),
+                    $retentionSeconds,
+                    $atomic,
+                ),
+            };
         };
+
+        if (! $atomic) {
+            return $process();
+        }
+
+        // These database-only actions and their replay response must commit together.
+        // A concurrent retry gets the existing in-progress response while the transaction is open.
+        return DB::transaction(static function () use ($process, $scope, $keyHash, $lockTtl): Response {
+            $lock = DB::scalar('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 0))', ['idempotency:'.$scope.':'.$keyHash]);
+            if ($lock !== true) {
+                throw new RequestInProgressException($lockTtl);
+            }
+
+            return $process();
+        });
     }
 
     /** Run the domain action once, then persist a replay-safe result. */
-    private function execute(Request $request, Closure $next, IdempotencyKey $row, int $retentionSeconds): Response
+    private function execute(Request $request, Closure $next, IdempotencyKey $row, int $retentionSeconds, bool $atomic): Response
     {
         try {
             /** @var Response $response */
-            $response = $next($request);
+            $response = $atomic ? $this->executeWithSavepoint($request, $next) : $next($request);
         } catch (\Throwable $e) {
             // The action threw (server failure): release the lock and store only a
             // redacted code so an identical request can retry. Never store the
@@ -104,6 +132,23 @@ final class EnsureIdempotentRequest
         }
 
         return $response;
+    }
+
+    private function executeWithSavepoint(Request $request, Closure $next): Response
+    {
+        try {
+            return DB::transaction(static function () use ($request, $next): Response {
+                $response = $next($request);
+                if (! $response->isSuccessful()) {
+                    throw new HttpResponseException($response);
+                }
+
+                return $response;
+            });
+        } catch (HttpResponseException $e) {
+            // Roll back the action before classifying or storing the refusal.
+            return $e->getResponse();
+        }
     }
 
     private function idempotencyKey(Request $request): string

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import axios from 'axios';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import SvButton from '@/components/ui/SvButton.vue';
 import SvTextInput from '@/components/ui/SvTextInput.vue';
 import SvDialog from '@/components/ui/SvDialog.vue';
@@ -8,9 +8,11 @@ import SvSelect from '@/components/ui/SvSelect.vue';
 import SvStateBoundary from '@/components/ui/SvStateBoundary.vue';
 import SvTextArea from '@/components/ui/SvTextArea.vue';
 import { useCan } from '@/composables/useCan';
+import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import {
   usePlatformFeeConfigStore,
+  PlatformFeeIntentError,
   type PlatformFeeConfigPayload,
   type PlatformFeeConfiguration,
 } from '@/stores/platformFeeConfigStore';
@@ -19,16 +21,24 @@ import {
   PLATFORM_FEE_BILLING_MODE_OPTIONS,
   PLATFORM_FEE_STATUS_LABELS,
   PLATFORM_FEE_TIER_OPTIONS,
+  hasPlatformFeeReviewTerms,
   platformFeeConfigTermsLabel,
+  platformFeeReviewFields,
 } from '@/content/platformFee';
 
 // Phase 20E — percentage platform-fee CONFIGURATION governance (Plan §51, §52). Super-Admin only,
 // under `platform.platform_fee.configure`; platform scope, MFA + a fresh billing-configuration step-up
 // on every mutation (server-enforced — this UI is a UX-only gate). Approved monetary terms are IMMUTABLE:
-// a change is a supersede (new version), never an in-place edit. Named transitions only — no generic
-// status selector. The `shared` tier is always shown by that canonical label (never the persisted
+// a change is a proposed replacement (new version), never an in-place edit. Named transitions only — no
+// generic status selector. The `shared` tier is always shown by that canonical label (never the persisted
 // `split_tier` value).
+//
+// SEC-P00-01 B1/B2: only the creator edits a draft; a different administrator reviews the exact terms in
+// a review dialog and approves THAT version. If the terms changed after the review the server refuses
+// (409) and this surface refreshes and asks for a new review — it never retries with the new version.
+// The capability flags come from the server for the signed-in viewer; they are UX hints only.
 const store = usePlatformFeeConfigStore();
+const auth = useAuthStore();
 const notifications = useNotificationStore();
 const { can } = useCan();
 
@@ -39,8 +49,20 @@ const modalOpen = ref(false);
 const mode = ref<Mode>('create');
 const targetId = ref<string | null>(null);
 const cancelTarget = ref<PlatformFeeConfiguration | null>(null);
+const reviewId = ref<string | null>(null);
+const reviewTarget = ref<PlatformFeeConfiguration | null>(null);
+const reviewPredecessor = ref<PlatformFeeConfiguration | null>(null);
+const reviewError = ref<string | null>(null);
+const reviewStale = ref(false);
+const reviewLoading = ref(false);
+const approvalReason = ref('');
+let reviewSequence = 0;
+const approving = ref(false);
 const actionError = ref<string | null>(null);
 const submitting = ref(false);
+const cancelling = ref(false);
+/** Billing mode and currency are the predecessor's when proposing or editing a replacement. */
+const scopeLocked = ref(false);
 
 const form = reactive({
   billing_mode: 'percentage_on_merchant_client_invoice',
@@ -76,14 +98,39 @@ const boundaryState = computed<'loading' | 'empty' | 'error' | 'success'>(() => 
 });
 
 const modalTitle = computed(() =>
-  mode.value === 'create' ? 'New draft configuration' : mode.value === 'edit' ? 'Edit draft configuration' : 'Supersede with a new version',
+  mode.value === 'create' ? 'New draft configuration' : mode.value === 'edit' ? 'Edit draft configuration' : 'Propose a replacement',
 );
 
 function statusLabel(status: string): string {
   return PLATFORM_FEE_STATUS_LABELS[status] ?? status;
 }
 
+/** The configuration a replacement proposal replaces, when it is in the loaded list. */
+function predecessorOf(config: PlatformFeeConfiguration): PlatformFeeConfiguration | null {
+  if (config.predecessor_id === null) return null;
+  return store.configurations.find((c) => c.id === config.predecessor_id) ?? null;
+}
+
+/** Short description of the configuration a replacement proposal replaces. */
+function predecessorLabel(config: PlatformFeeConfiguration): string {
+  const predecessor = predecessorOf(config);
+  if (predecessor === null) return 'the configuration in force';
+  return `${platformFeeConfigTermsLabel(predecessor)}, in force from ${predecessor.effective_from}`;
+}
+
+/** Why a draft offers no edit or approve control to this viewer (UX hint; the server decides). */
+function draftNote(config: PlatformFeeConfiguration): string | null {
+  if (config.status !== 'draft') return null;
+  if (config.version === null) {
+    return 'Created before reviewed-version tracking: it cannot be edited or approved. Cancel it and create a new proposal.';
+  }
+  if (config.capabilities.editable) return 'You created this draft. A different administrator must review and approve it.';
+  return null;
+}
+
 onMounted(() => store.fetchConfigurations());
+onUnmounted(() => { ++reviewSequence; });
+watch(() => [auth.user?.id, auth.membership?.id, canManage.value], closeReview);
 
 async function reload(): Promise<void> {
   await store.fetchConfigurations();
@@ -123,6 +170,7 @@ function prefill(config: PlatformFeeConfiguration): void {
 function openCreate(): void {
   mode.value = 'create';
   targetId.value = null;
+  scopeLocked.value = false;
   resetForm();
   modalOpen.value = true;
 }
@@ -130,6 +178,7 @@ function openCreate(): void {
 function openEdit(config: PlatformFeeConfiguration): void {
   mode.value = 'edit';
   targetId.value = config.id;
+  scopeLocked.value = config.predecessor_id !== null;
   resetForm();
   prefill(config);
   modalOpen.value = true;
@@ -138,8 +187,12 @@ function openEdit(config: PlatformFeeConfiguration): void {
 function openSupersede(config: PlatformFeeConfiguration): void {
   mode.value = 'supersede';
   targetId.value = config.id;
+  scopeLocked.value = true;
   resetForm();
   prefill(config);
+  // A replacement starts after the version in force; the administrator chooses the date explicitly.
+  form.effective_from = '';
+  form.effective_to = '';
   modalOpen.value = true;
 }
 
@@ -181,12 +234,18 @@ function buildPayload(): PlatformFeeConfigPayload {
 }
 
 function mapError(err: unknown): void {
+  if (err instanceof PlatformFeeIntentError) {
+    actionError.value = err.message;
+    return;
+  }
   if (axios.isAxiosError(err) && err.apiError) {
     Object.assign(errors, err.apiError.fields);
     actionError.value =
       err.apiError.code === 'platform_fee_configuration_overlap'
         ? 'This configuration overlaps an existing approved configuration for the same currency and window.'
-        : err.apiError.message ?? 'The configuration could not be saved (a fresh step-up may be required).';
+        : err.apiError.code === 'permission_denied'
+          ? 'Only the administrator who created this draft can change its terms.'
+          : err.apiError.message ?? 'The configuration could not be saved (a fresh step-up may be required).';
   } else {
     actionError.value = 'Something went wrong.';
   }
@@ -202,8 +261,11 @@ async function submit(): Promise<void> {
       await store.updateDraft(targetId.value, payload);
       notifications.addToast({ type: 'success', message: 'Draft configuration updated.' });
     } else if (mode.value === 'supersede' && targetId.value !== null) {
-      await store.transition(targetId.value, 'supersede', payload);
-      notifications.addToast({ type: 'success', message: 'Configuration superseded with a new version.' });
+      await store.proposeReplacement(targetId.value, payload);
+      notifications.addToast({
+        type: 'success',
+        message: 'Replacement proposed. The current configuration stays in force until a different administrator approves it.',
+      });
     } else {
       await store.createConfiguration(payload);
       notifications.addToast({ type: 'success', message: 'Draft configuration created.' });
@@ -217,29 +279,104 @@ async function submit(): Promise<void> {
   }
 }
 
-async function approve(config: PlatformFeeConfiguration): Promise<void> {
+async function openReview(id: string): Promise<void> {
+  const sequence = ++reviewSequence;
+  reviewId.value = id;
+  reviewTarget.value = null;
+  reviewPredecessor.value = null;
+  reviewError.value = null;
+  reviewStale.value = false;
+  reviewLoading.value = true;
+  approvalReason.value = '';
   try {
-    await store.transition(config.id, 'approve', { change_reason: 'Approved from the configuration surface.' });
+    const proposal = await store.fetchConfiguration(id);
+    if (sequence !== reviewSequence) return;
+    if (!hasPlatformFeeReviewTerms(proposal, id) || proposal.status !== 'draft'
+      || !proposal.capabilities?.approvable || !proposal.version || proposal.approved_at !== null) {
+      throw new Error('Incomplete or unreviewable proposal');
+    }
+
+    let predecessor: PlatformFeeConfiguration | null = null;
+    if (proposal.predecessor_id !== null) {
+      predecessor = await store.fetchConfiguration(proposal.predecessor_id);
+      if (sequence !== reviewSequence) return;
+      if (!hasPlatformFeeReviewTerms(predecessor, proposal.predecessor_id) || predecessor.status !== 'active'
+        || typeof predecessor.approved_at !== 'string' || !Number.isFinite(Date.parse(predecessor.approved_at))
+        || predecessor.billing_mode !== proposal.billing_mode || predecessor.currency !== proposal.currency
+        || predecessor.effective_from >= proposal.effective_from
+        || (predecessor.effective_to !== null && predecessor.effective_to < proposal.effective_from)) {
+        throw new Error('Incomplete or incompatible predecessor');
+      }
+    }
+
+    reviewTarget.value = proposal;
+    reviewPredecessor.value = predecessor;
+  } catch {
+    if (sequence === reviewSequence) reviewError.value = 'The full terms could not be verified. Retry loading them before approving.';
+  } finally {
+    if (sequence === reviewSequence) reviewLoading.value = false;
+  }
+}
+
+function closeReview(): void {
+  ++reviewSequence;
+  reviewId.value = null;
+  reviewTarget.value = null;
+  reviewPredecessor.value = null;
+  reviewError.value = null;
+  reviewStale.value = false;
+  reviewLoading.value = false;
+  approvalReason.value = '';
+}
+
+/** Approve exactly the reviewed version. A refusal never triggers an automatic retry. */
+async function confirmApprove(): Promise<void> {
+  const reviewed = reviewTarget.value;
+  const reason = approvalReason.value.trim();
+  if (reviewed === null || approving.value || reviewStale.value || !canManage.value || reason.length < 2) return;
+  const sequence = reviewSequence;
+  approving.value = true;
+  reviewError.value = null;
+  try {
+    await store.approve(reviewed, reason);
+    if (sequence !== reviewSequence) return;
     notifications.addToast({ type: 'success', message: 'Configuration approved.' });
+    closeReview();
     await store.fetchConfigurations();
   } catch (err) {
-    notifications.addToast({
-      type: 'error',
-      message: axios.isAxiosError(err) && err.apiError ? err.apiError.message : 'The configuration could not be approved (a fresh step-up may be required).',
-    });
+    if (sequence !== reviewSequence) return;
+    const code = axios.isAxiosError(err) && err.apiError ? err.apiError.code : null;
+    if (code === 'conflict') {
+      // The terms (or the configuration they replace) changed after this review. Show the current
+      // state; the administrator must open a NEW review of the current version to approve.
+      reviewStale.value = true;
+      reviewError.value = 'This configuration changed after you reviewed it. The list has been refreshed — review the current terms again before approving.';
+      await store.fetchConfigurations();
+    } else if (code === 'maker_is_checker') {
+      reviewError.value = 'You created this configuration. A different administrator must approve it.';
+    } else {
+      reviewError.value = err instanceof PlatformFeeIntentError
+        ? err.message
+        : (axios.isAxiosError(err) && err.apiError ? err.apiError.message : 'The configuration could not be approved.');
+    }
+  } finally {
+    approving.value = false;
   }
 }
 
 async function confirmCancel(): Promise<void> {
-  if (cancelTarget.value === null) return;
+  if (cancelTarget.value === null || cancelling.value || !canManage.value) return;
+  cancelling.value = true;
   actionError.value = null;
   try {
-    await store.transition(cancelTarget.value.id, 'cancel', { change_reason: 'Cancelled from the configuration surface.' });
+    await store.cancel(cancelTarget.value.id, 'Cancelled from the configuration surface.');
     notifications.addToast({ type: 'success', message: 'Configuration cancelled.' });
     cancelTarget.value = null;
     await store.fetchConfigurations();
   } catch (err) {
-    actionError.value = axios.isAxiosError(err) && err.apiError ? err.apiError.message : 'The configuration could not be cancelled.';
+    mapError(err);
+  } finally {
+    cancelling.value = false;
   }
 }
 </script>
@@ -254,6 +391,34 @@ async function confirmCancel(): Promise<void> {
     aria-labelledby="platform-fee-config-heading"
     class="sv-r-panel"
   >
+    <div
+      v-if="store.reconciliationRequired || store.retryPending"
+      class="sv-r-panel__body space-y-2"
+    >
+      <p
+        class="text-sm"
+        role="status"
+      >
+        A previous request has an unknown result. Retry with the original terms if available, or verify the
+        current records before clearing the request.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <SvButton
+          variant="secondary"
+          :loading="store.loading"
+          @click="store.loadForReconciliation"
+        >
+          Load current records
+        </SvButton>
+        <SvButton
+          v-if="store.reconciliationReviewLoaded"
+          variant="secondary"
+          @click="store.reconcile"
+        >
+          I verified the previous result
+        </SvButton>
+      </div>
+    </div>
     <div class="sv-r-panel__head">
       <div class="min-w-0">
         <p class="sv-r-eyebrow sv-r-eyebrow--dot sv-r-tone-green">
@@ -267,8 +432,8 @@ async function confirmCancel(): Promise<void> {
         </h2>
         <p class="sv-r-panel__desc">
           The percentage fee Servana charges merchants on validated merchant-client activity. Approved terms
-          are immutable — change a configuration by superseding it with a new version. Every change requires a
-          fresh step-up.
+          are immutable — change a configuration by proposing a replacement, which a different administrator
+          reviews and approves. Every change requires a fresh step-up.
         </p>
       </div>
       <div class="flex flex-wrap items-end gap-3">
@@ -330,6 +495,19 @@ async function confirmCancel(): Promise<void> {
                 >
                   Approved {{ config.approved_at }}
                 </p>
+                <p
+                  v-if="config.predecessor_id"
+                  class="sv-r-muted mt-0.5"
+                >
+                  Replaces {{ predecessorLabel(config) }}
+                </p>
+                <p
+                  v-if="draftNote(config)"
+                  class="sv-r-muted mt-0.5"
+                  data-testid="platform-fee-draft-note"
+                >
+                  {{ draftNote(config) }}
+                </p>
               </div>
               <div
                 v-if="canManage"
@@ -344,16 +522,16 @@ async function confirmCancel(): Promise<void> {
                 </SvButton>
                 <SvButton
                   v-if="config.capabilities.approvable"
-                  @click="approve(config)"
+                  @click="openReview(config.id)"
                 >
-                  Approve
+                  Review and approve
                 </SvButton>
                 <SvButton
                   v-if="config.capabilities.supersedable"
                   variant="secondary"
                   @click="openSupersede(config)"
                 >
-                  Supersede
+                  Propose replacement
                 </SvButton>
                 <SvButton
                   v-if="config.capabilities.cancellable"
@@ -387,12 +565,20 @@ async function confirmCancel(): Promise<void> {
           {{ actionError }}
         </p>
 
+        <p
+          v-if="mode === 'supersede'"
+          class="sv-r-muted"
+        >
+          The current configuration stays in force until a different administrator approves this proposal and its
+          start date arrives. The start date must be today or later.
+        </p>
         <SvSelect
           id="pf-billing-mode"
           label="Applies to billing mode"
           :model-value="form.billing_mode"
           :options="PLATFORM_FEE_BILLING_MODE_OPTIONS"
           :errors="errors.billing_mode"
+          :disabled="scopeLocked"
           @update:model-value="form.billing_mode = $event"
         />
         <SvSelect
@@ -442,6 +628,7 @@ async function confirmCancel(): Promise<void> {
           label="Currency"
           :model-value="form.currency"
           :errors="errors.currency"
+          :readonly="scopeLocked"
           @update:model-value="form.currency = $event"
         />
         <div class="grid gap-4 md:grid-cols-2">
@@ -488,6 +675,123 @@ async function confirmCancel(): Promise<void> {
           </SvButton>
         </div>
       </form>
+    </SvDialog>
+
+    <SvDialog
+      :open="reviewId !== null"
+      title="Review configuration"
+      @close="closeReview"
+    >
+      <div
+        class="flex flex-col gap-4"
+        data-testid="platform-fee-review"
+      >
+        <p
+          v-if="reviewLoading"
+          role="status"
+        >
+          Loading the persisted terms…
+        </p>
+        <template v-if="reviewTarget">
+          <div class="grid gap-4 md:grid-cols-2">
+            <section
+              v-if="reviewPredecessor"
+              data-testid="platform-fee-review-replaces"
+            >
+              <h3 class="font-semibold">
+                Current configuration
+              </h3>
+              <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                <template
+                  v-for="[field, value] in platformFeeReviewFields(reviewPredecessor)"
+                  :key="field"
+                >
+                  <dt class="sv-r-muted">
+                    {{ field }}
+                  </dt>
+                  <dd>{{ value }}</dd>
+                </template>
+                <dt class="sv-r-muted">
+                  Version
+                </dt>
+                <dd>{{ reviewPredecessor.version ?? 'Before version tracking' }}</dd>
+              </dl>
+            </section>
+            <section>
+              <h3 class="font-semibold">
+                Proposed configuration
+              </h3>
+              <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                <template
+                  v-for="[field, value] in platformFeeReviewFields(reviewTarget)"
+                  :key="field"
+                >
+                  <dt class="sv-r-muted">
+                    {{ field }}
+                  </dt>
+                  <dd>{{ value }}</dd>
+                </template>
+                <dt class="sv-r-muted">
+                  Version
+                </dt>
+                <dd data-testid="platform-fee-review-version">
+                  {{ reviewTarget.version }}
+                </dd>
+              </dl>
+            </section>
+          </div>
+          <p
+            v-if="!reviewPredecessor"
+            class="sv-r-muted"
+          >
+            This proposal has no predecessor.
+          </p>
+          <p
+            v-else
+            class="sv-r-muted"
+          >
+            On approval, the current terms end when the proposed terms take effect.
+          </p>
+          <SvTextArea
+            v-if="!reviewStale"
+            id="pf-approval-reason"
+            v-model="approvalReason"
+            label="Approval reason"
+            :maxlength="1000"
+            :disabled="approving"
+          />
+        </template>
+        <p
+          v-if="reviewError"
+          class="rounded-control bg-red-50 px-3 py-2 text-sm text-error dark:bg-red-900/20"
+          role="alert"
+        >
+          {{ reviewError }}
+        </p>
+        <div class="flex justify-end gap-3">
+          <SvButton
+            variant="secondary"
+            @click="closeReview"
+          >
+            {{ reviewStale ? 'Close' : 'Not now' }}
+          </SvButton>
+          <SvButton
+            v-if="reviewId && !reviewTarget && reviewError && !reviewLoading"
+            @click="openReview(reviewId)"
+          >
+            Reload terms
+          </SvButton>
+          <SvButton
+            v-if="reviewTarget && !reviewStale"
+            :disabled="approvalReason.trim().length < 2 || !canManage || store.reconciliationRequired"
+            :loading="approving"
+            data-testid="platform-fee-confirm-approve"
+            @click="confirmApprove"
+          >
+            {{ store.retryPending ? 'Retry approval' : `Approve version ${reviewTarget.version}` }}
+          </SvButton>
+        </div>
+      </div>
     </SvDialog>
 
     <!-- Cancel confirmation -->

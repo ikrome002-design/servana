@@ -5,11 +5,7 @@ ordinary browser on the eight real account hosts. Everything here was executed a
 2026-10-15 (see [`docs/proof/local-uat-001.md`](../proof/local-uat-001.md)). This is a **local**
 environment: it is not staging, not production, and not product-owner approval of anything.
 
-All commands are PowerShell 7, run from the repository root:
-
-```powershell
-Set-Location 'C:\Users\nderu\Documents\Development\Product\Servana'
-```
+Open PowerShell 7 in the canonical Servana checkout. Run the commands from the root reported by `git rev-parse --show-toplevel`.
 
 ## 1. One-time machine setup
 

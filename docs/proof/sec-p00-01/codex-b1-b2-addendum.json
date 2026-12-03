@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-02",
+  "repository": "ikrome002-design/servana",
+  "pr": 72,
+  "lifecycle": "PR_OPEN_GATES_PENDING",
+  "register_status": "in_progress",
+  "decisions": {
+    "B1": "approved; code acceptance open",
+    "B2": "approved; code acceptance open",
+    "B3": "approved publication subject to gates; merge held",
+    "B4": "approved; production-only obligation pending"
+  },
+  "baseline": {
+    "head": "c3f8debf3880515f934799ef372bb4924dc5f947",
+    "tree": "2147db2c888403ebff87ff016cecba0cd639973e",
+    "parent_main": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+    "pr": 72,
+    "index_at_handoff": "empty",
+    "staged": false,
+    "committed": false
+  },
+  "incoming": {
+    "covered_paths": 51,
+    "covered_digest": "a69e593d9b6b49cc752fd5f51d04e4873ecc7b59f8e91ffd21841308319fcbeb",
+    "paths_with_carriers": 53,
+    "all_digest": "be10403cad37d476a31643f2511839b01cefc993ae5da2962749b7230188f575",
+    "full_pr_paths": 80,
+    "carriers": [
+      {
+        "path": "docs/proof/sec-p00-01/claude-to-codex-b1-b2-handoff.json",
+        "sha256": "365e48c3176035063d7321990c3968d6f701e9e6c8cb0b09e59c948749d5b2f7"
+      },
+      {
+        "path": "docs/proof/sec-p00-01/claude-to-codex-b1-b2-handoff.md",
+        "sha256": "6d618f72c51f08031541e8e465367da3b5533525a962a4f621883ce89247a23d"
+      }
+    ]
+  },
+  "browser": {
+    "index_sha256": "8b297c918e741b9628987d7ecd49f8c19fa66e967769e9bb99b5f3fb9effb5de",
+    "passed": 265,
+    "failed": 0,
+    "skipped": 0,
+    "source_identity": "partial",
+    "raw_candidate_parity_diffs": 1,
+    "unidentified_differences": 1,
+    "files": 11
+  },
+  "evidence": {
+    "index_sha256": "fd0de34f41a82f20c6d9c1e357432dbb171feb3d1f1482834ba7e158993b33d6",
+    "files": 113,
+    "pest": {
+      "passed": 3739,
+      "skipped": 14,
+      "failed": 0,
+      "parallel_processes": 4,
+      "first_attempt_failed": 971,
+      "first_attempt_junit": "partial"
+    },
+    "clamav": {
+      "passed": 3,
+      "run": "separate"
+    },
+    "vitest": {
+      "passed": 1480
+    },
+    "postgres": {
+      "version": "16.14",
+      "race_passed": 30
+    },
+    "openapi": {
+      "paths": 309,
+      "operations": 360
+    },
+    "build": {
+      "files": 707,
+      "manifest_sha256": "e2203c9e4c6fe20f3a386c7dd67a0fd04e1e8fdaaf591a5ebbba87cead04a760"
+    }
+  },
+  "narrow_ci": {
+    "run": 46663180292,
+    "attempt": 1,
+    "synthetic_merge": "295d5d93216114dac6107e3b412a75e0bb9b3e0d",
+    "jobs": {
+      "backend": 142697954684,
+      "frontend": 142697953688,
+      "docker": 142697954523,
+      "security": 142697954355,
+      "playwright": 142697954378
+    },
+    "all": "success"
+  },
+  "protection": {
+    "ruleset": 17624771,
+    "approving_reviews": 0,
+    "submitted_reviews": 0,
+    "classic_metadata_http": 404,
+    "bypass_actors": 0,
+    "strict_contexts": [
+      "Backend — Pint, Larastan, Pest",
+      "Frontend — ESLint, vue-tsc, Vitest, build",
+      "Docker — build images",
+      "Security — gitleaks"
+    ]
+  },
+  "acceptance": {
+    "SEC-AC-01": "Verified local and live PR #71/main and #72 narrow anchor, retained Phase 20E and approved B1–B4.",
+    "SEC-AC-02": "Seven baseline failures and corresponding corrected-candidate tests verified. The original idempotency header report has separate route/client evidence. Four remaining findings require new proof.",
+    "SEC-AC-03": "Verified row-locked persisted creator, state precedence, distinct actor and exact-version guard before approval mutation.",
+    "SEC-AC-04": "Verified retained routes/policy and existing PostgreSQL denial cases. User identity is the users row; separate people are a production requirement.",
+    "SEC-AC-05": "Open: exact persisted predecessor review and same-operation retry protections, F1–F2.",
+    "SEC-AC-06": "Open: retained candidate evidence shows races and rollback; captured-date resolution across bookkeeping needs F4.",
+    "SEC-AC-07": "Open: fee and invoice/ledger calculation surfaces unchanged; append-only evidence needs F3.",
+    "SEC-AC-08": "Open: additive migration and generated artifacts inspected; the corrected retry/review contract needs regeneration and final proof.",
+    "SEC-AC-09": "Open: changed proof will need applicable local gates. A browser source-identity discrepancy, scanner same-run difference and incomplete raw database/runtime evidence remain detailed below.",
+    "SEC-AC-10": "Verified historical 35/37 checkpoint, 51 covered plus two incoming carriers, modes and blobs, and 80 full incoming paths. Final staged verification pending.",
+    "SEC-AC-11": "Open: PR #72 remains open, non-draft and auto-merge off on the narrow head. No continuation commit, CI, merge, or main sync."
+  },
+  "srv_rec": {
+    "SRV-REC-10": "Open: predecessor review regression and browser source identity.",
+    "SRV-REC-11": "Open: apply the actual final local gates to changed inputs. No staging until they pass.",
+    "SRV-REC-12": "Git/filesystem inspection and authenticated GitHub GET only. No new workflow or operational command launched. Event trace for later mutating steps remains pending.",
+    "SRV-REC-13": "Independent findings have the required defect fields in the structured addendum. Fixes and resolution proof are pending.",
+    "SRV-REC-14": "Proof and status records present. Exact staging is gated and pending.",
+    "SRV-REC-15": "Prior narrow publication verified. Continuation publication pending.",
+    "SRV-REC-16": "Narrow run 46663180292 passed all five jobs. Final-head hosted checks pending.",
+    "SRV-REC-17": "Ruleset 17624771 active with strict status contexts, zero approving reviews, no bypass actors and no required CODEOWNER approval. The classic endpoint returned 404. Recheck exact final head before merge.",
+    "SRV-REC-18": "Pending: ordinary protected merge, integrity check and main sync.",
+    "SRV-REC-19": "Not applicable to this package: ordinary main-based PR, no stacking authorized.",
+    "SRV-REC-20": "B4 pending before production; separate eligible people, authorized historical review and any required dispositions. No real records accessed.",
+    "SRV-REC-01": "Verified: existing SEC branch on the intended linked checkout and authenticated repository.",
+    "SRV-REC-02": "Verified: accepted PR #71 and local/remote main at 1fa90ebd; prior narrow head and tree independently matched.",
+    "SRV-REC-03": "Verified incoming paths, evidence index and carrier bytes. Browser run’s one source parity difference remains unclassified.",
+    "SRV-REC-04": "Incoming scope verified; final candidate scan recorded separately; staged/outgoing scans pending.",
+    "SRV-REC-05": "Open: independent B1/B2 acceptance requires F1–F4.",
+    "SRV-REC-06": "Partial: PG16.14 race and constrained full suite authenticated; see environmental evidence gaps.",
+    "SRV-REC-07": "Verified direct creator/version checks and retained route, policy, session, MFA and step-up boundaries for inspected cases.",
+    "SRV-REC-08": "Open: date lookup stability and append-only reason trace; no formula/snapshot modification in candidate.",
+    "SRV-REC-09": "Verified scope: no Wallet, Refer & Earn, Approval, provider or partner paths changed in this delta."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "observed_problem": "One logical draft edit can execute more than once, and a UI retry of a fee mutation mints another key.",
+      "evidence": "The PATCH route omits EnsureIdempotentRequest; updateDraft omits the header; the API suite expects a keyless edit to succeed. The other four store mutations generate a UUID for every invocation, including a retry of identical input. The shared API client has no transport retry that recovers this key.",
+      "affected_files": [
+        "routes/api.php",
+        "resources/spa/src/stores/platformFeeConfigStore.ts",
+        "tests/Feature/Billing/PlatformFeeConfigurationApiTest.php"
+      ],
+      "root_cause": "The route and client treat the version-changing PATCH as a simple update. The client creates mutation keys per invocation.",
+      "why_this_is_root_cause": "The draft action increments version and writes its audit on every successful call. An uncertain create or replacement response can also be followed by an independently accepted duplicate.",
+      "correct_fix": "Use the existing idempotency middleware on draft edits and reuse the existing same-request key lifecycle in the client. Scope a retry to its operation, record and payload, including the reviewed version. Retire the key on completion and use a new key for a genuinely new decision. Regenerate affected contract output through its source.",
+      "files_changed": [],
+      "tests_added_or_updated": [],
+      "test_command": "Read-only route/store/API test inspection. Existing PostgreSQL and Vitest results do not cover this gap.",
+      "test_result": "Confirmed by source and keyless PATCH test. No additional runtime regression executed.",
+      "proof_of_resolution": "Pending: assert no second version, draft or success audit on a retry, and conflict for changed payload with the same key.",
+      "remaining_risk": "SEC-AC-05 and SEC-AC-08 remain open."
+    },
+    {
+      "id": "F2",
+      "observed_problem": "The checker can approve a replacement without seeing its predecessor’s persisted financial terms.",
+      "evidence": "PlatformFeeConfigSection.vue derives the predecessor only from the currently loaded collection. The Draft filter excludes active rows, and pagination can also omit the predecessor. The fallback text supplies no terms and the confirmation remains enabled. Even when present, the summary omits the predecessor’s fee basis and exact shared split.",
+      "affected_files": [
+        "resources/spa/src/pages/platform/billing/PlatformFeeConfigSection.vue",
+        "resources/spa/src/content/platformFee.ts",
+        "resources/spa/src/stores/platformFeeConfigStore.ts",
+        "tests/e2e/phase-20e.spec.ts"
+      ],
+      "root_cause": "The review uses a paginated collection lookup and display label in place of loading and presenting the persisted predecessor record.",
+      "why_this_is_root_cause": "Review and approval are allowed regardless of the lookup result. The existing light/dark test seeds the predecessor in the current list.",
+      "correct_fix": "Use the existing detail read for the linked predecessor and render a complete comparison of persisted terms and effective windows. Gate confirmation on a successful review load, keeping the server-side lineage/version guard and stale-review behavior.",
+      "files_changed": [],
+      "tests_added_or_updated": [],
+      "test_command": "Read-only review of Vue, store, labels and browser scenario. Archived affected browser tests contain 265 passes.",
+      "test_result": "Confirmed by source and fixture selection.",
+      "proof_of_resolution": "Pending: affected component and Chromium coverage for a filtered or paginated list and a failing predecessor read.",
+      "remaining_risk": "SEC-AC-05 and SRV-REC-10 remain open."
+    },
+    {
+      "id": "F3",
+      "observed_problem": "The append-only lifecycle events omit required reasons and some lineage context.",
+      "evidence": "Proposal, edit, approval and cancellation write change_reason to the mutable configuration, while their audit contexts omit it. DatabaseAuditRecorder stores only supplied context. A later edit, approval or cancellation overwrites the row reason. Activation/supersede use a trigger, while supersede omits the reviewed version.",
+      "affected_files": [
+        "app/Domain/Billing/Actions/SupersedePlatformFeeConfiguration.php",
+        "app/Domain/Billing/Actions/UpdatePlatformFeeConfigurationDraft.php",
+        "app/Domain/Billing/Actions/ApprovePlatformFeeConfiguration.php",
+        "app/Domain/Billing/Actions/CancelPlatformFeeConfiguration.php",
+        "app/Domain/Billing/Services/PlatformFeeConfigurationHandover.php",
+        "app/Domain/Audit/Services/DatabaseAuditRecorder.php"
+      ],
+      "root_cause": "Lifecycle context maps leave the reason on the latest row and do not consistently include the relevant predecessor, version and effective window.",
+      "why_this_is_root_cause": "The immutable recorder adds no fallback from the subject, so prior reasons cannot be reconstructed after an overwrite.",
+      "correct_fix": "Supply the established sanitized reason and necessary safe lineage/window context in each append-only event. Keep system boundary attribution explicit.",
+      "files_changed": [],
+      "tests_added_or_updated": [],
+      "test_command": "Read-only trace of event producers and database recorder.",
+      "test_result": "Confirmed by source. No audit rows or business records queried.",
+      "proof_of_resolution": "Pending: verify lifecycle events retain distinct reasons, actor/system attribution, reviewed version and window after later changes.",
+      "remaining_risk": "B1 item 8 and SEC-AC-07 remain open."
+    },
+    {
+      "id": "F4",
+      "observed_problem": "Due bookkeeping can change the result for a captured prior business date by excluding the superseded predecessor.",
+      "evidence": "applyDue marks the bounded predecessor Superseded. The resolver only admits Active and versioned Scheduled. FinalizeInvoice captures CarbonImmutable::now before invoking the resolver, so an in-flight read spanning the Nairobi boundary can still ask for the preceding date after bookkeeping commits. The archived test checks the prior instant before bookkeeping and the new instant after it.",
+      "affected_files": [
+        "app/Domain/Billing/Services/PlatformFeeConfigurationHandover.php",
+        "app/Domain/Billing/Queries/ResolveEffectivePlatformFeeConfiguration.php",
+        "app/Domain/Invoicing/Actions/FinalizeInvoice.php",
+        "tests/Feature/Billing/PlatformFeeConfigurationSuccessorWorkflowTest.php"
+      ],
+      "root_cause": "Current stored status filters out the predecessor even when its approved, half-open window contains the captured date.",
+      "why_this_is_root_cause": "The window and approval remain on the row after housekeeping. The status-only branch is the changed eligibility condition.",
+      "correct_fix": "Preserve captured-date lookup across housekeeping for provable approved and bounded predecessor lineage, or prove an equivalent atomic current-date contract. Avoid globally admitting legacy superseded rows with potentially overlapping windows.",
+      "files_changed": [],
+      "tests_added_or_updated": [],
+      "test_command": "Read-only trace of the single production resolver caller and the boundary test.",
+      "test_result": "The status-dependent result follows from the query predicate. A live timing incident has not been observed.",
+      "proof_of_resolution": "Pending: deterministic same-date comparison on both sides of bookkeeping, Nairobi boundary coverage and repeated handovers.",
+      "remaining_risk": "SEC-AC-06 and SRV-REC-08 remain open."
+    }
+  ],
+  "publication": {
+    "staged": false,
+    "commit": null,
+    "push": null,
+    "final_ci": null,
+    "merge": null,
+    "main_sync": null
+  },
+  "audit_snapshot": {
+    "kind": "unstaged audit snapshot",
+    "path_count": 55,
+    "full_pr_paths": 82,
+    "covered_paths": 51,
+    "covered_digest": "2d473b6ea0babeb81517bab9d0ff51b8e3479aabf0996574085e383879010b44",
+    "excluded_carriers": [
+      "docs/proof/sec-p00-01/claude-to-codex-b1-b2-handoff.json",
+      "docs/proof/sec-p00-01/claude-to-codex-b1-b2-handoff.md",
+      "docs/proof/sec-p00-01/codex-b1-b2-addendum.md",
+      "docs/proof/sec-p00-01/codex-b1-b2-addendum.json"
+    ],
+    "documentation_only_changes": [
+      "docs/PROGRESS.md",
+      "docs/CHANGELOG.md",
+      "docs/remediation/register.yaml",
+      "docs/traceability/servana-requirements.csv",
+      "docs/proof/sec-p00-01/codex-b1-b2-addendum.md",
+      "docs/proof/sec-p00-01/codex-b1-b2-addendum.json"
+    ]
+  }
+}

@@ -3062,7 +3062,7 @@ keys:
     entitlement_key: null
     mfa_required: true
     step_up_required: true
-    audit_event: platform_fee.configuration_approved; platform_fee.configuration_cancelled; platform_fee.configuration_created; platform_fee.configuration_superseded; platform_fee.configuration_updated
+    audit_event: platform_fee.configuration_activated; platform_fee.configuration_approved; platform_fee.configuration_cancelled; platform_fee.configuration_created; platform_fee.configuration_superseded; platform_fee.configuration_updated
     audit_severity: high
     backend_policy_or_service: PlatformFeeConfigurationPolicy + Create/Update/Approve/Supersede/Cancel PlatformFeeConfiguration
     frontend_ux_usage: visibility_only

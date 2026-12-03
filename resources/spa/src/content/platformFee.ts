@@ -93,3 +93,60 @@ export function platformFeeConfigTermsLabel(config: PlatformFeeConfiguration): s
   if (config.tier_behavior !== null) parts.push(tierLabel(config.tier_behavior));
   return parts.join(' · ');
 }
+
+function validDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
+function integerInRange(value: unknown, max = Number.MAX_SAFE_INTEGER): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= max;
+}
+
+export function hasPlatformFeeReviewTerms(
+  config: PlatformFeeConfiguration | null | undefined,
+  id: string,
+): config is PlatformFeeConfiguration {
+  if (!config || config.id !== id || !/^[A-Z]{3}$/.test(config.currency)
+    || !Object.prototype.hasOwnProperty.call(PLATFORM_FEE_STATUS_LABELS, config.status)
+    || !validDate(config.effective_from)
+    || (config.effective_to !== null && (!validDate(config.effective_to) || config.effective_to <= config.effective_from))
+    || typeof config.change_reason !== 'string' || config.change_reason.trim() === ''
+    || (config.version !== null && (!integerInRange(config.version) || config.version === 0))
+    || (config.predecessor_id !== null && (typeof config.predecessor_id !== 'string' || !config.predecessor_id || config.predecessor_id === id))) return false;
+
+  if (config.billing_mode === 'fixed_amount') {
+    return config.percentage_basis_points === null && config.fixed_component_minor === null
+      && config.tier_behavior === null && config.fee_basis_type === null && config.shared_split_basis_points === null;
+  }
+
+  if (!PLATFORM_FEE_BILLING_MODE_OPTIONS.some((option) => option.value === config.billing_mode)
+    || !integerInRange(config.percentage_basis_points, 10000)
+    || !PLATFORM_FEE_TIER_OPTIONS.some((option) => option.value === config.tier_behavior)
+    || !PLATFORM_FEE_BASIS_OPTIONS.some((option) => option.value === config.fee_basis_type)) return false;
+
+  const fixedIsValid = config.billing_mode === 'fixed_amount_plus_percentage_on_merchant_client_invoice'
+    ? integerInRange(config.fixed_component_minor)
+    : config.fixed_component_minor === null;
+
+  return fixedIsValid && (config.tier_behavior === 'shared'
+    ? integerInRange(config.shared_split_basis_points, 10000)
+    : config.shared_split_basis_points === null);
+}
+
+export function platformFeeReviewFields(config: PlatformFeeConfiguration): [string, string][] {
+  const billingMode = PLATFORM_FEE_BILLING_MODE_OPTIONS.find((option) => option.value === config.billing_mode)?.label;
+  return [
+    ['Billing mode', billingMode ?? 'Fixed amount'],
+    ['Currency', config.currency],
+    ['Percentage rate', config.percentage_basis_points === null ? 'Not applicable' : `${(config.percentage_basis_points / 100).toFixed(2)}%`],
+    ['Fixed component', config.fixed_component_minor === null ? 'Not applicable' : `${config.fixed_component_minor} ${config.currency} minor units`],
+    ['Fee basis', config.fee_basis_type === null ? 'Not applicable' : PLATFORM_FEE_BASIS_LABELS[config.fee_basis_type]],
+    ['Fee bearer', PLATFORM_FEE_TIER_OPTIONS.find((option) => option.value === config.tier_behavior)?.label ?? 'Not applicable'],
+    ['Shared split', config.shared_split_basis_points === null ? 'Not applicable' : `${config.shared_split_basis_points} basis points`],
+    ['Effective window', `From ${config.effective_from}${config.effective_to ? ` until ${config.effective_to} (exclusive)` : ' with no end date'}`],
+    ['Status', PLATFORM_FEE_STATUS_LABELS[config.status]],
+    ['Recorded reason', config.change_reason],
+  ];
+}

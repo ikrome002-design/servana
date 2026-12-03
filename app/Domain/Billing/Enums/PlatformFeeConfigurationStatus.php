@@ -43,7 +43,11 @@ enum PlatformFeeConfigurationStatus: string
         return $this === self::Superseded || $this === self::Cancelled;
     }
 
-    /** Only `active` configurations participate in effective resolution. */
+    /**
+     * The stored status that is in force without any date check. Resolution also selects a `scheduled`
+     * version that carries a reviewed `version` once its effective_from is reached (SEC-P00-01 B1); see
+     * ResolveEffectivePlatformFeeConfiguration and PlatformFeeConfigurationHandover.
+     */
     public function isResolvable(): bool
     {
         return $this === self::Active;

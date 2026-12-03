@@ -19,6 +19,7 @@ use App\Domain\Merchants\Enums\MerchantUserRole;
 use App\Domain\Merchants\Models\Merchant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class)->group('compensation', 'phase20h', 'phase20h-api');
@@ -123,6 +124,7 @@ it('denies the earnings read to a non-personnel role (Finance)', function (): vo
 // ===== Earnings statements ========================================================================
 
 it('generates an own paid-item statement with a signed download link (idempotent)', function (): void {
+    Storage::fake((string) config('files.disk'));
     $scn = earningsScn();
     $item = paidItemFor($scn, $scn['personnelStaff']);
 
@@ -141,6 +143,7 @@ it('generates an own paid-item statement with a signed download link (idempotent
 });
 
 it('denies a personnel a statement for another staff member (own-scope 404)', function (): void {
+    Storage::fake((string) config('files.disk'));
     $scn = earningsScn();
     $foreignItem = paidItemFor($scn, $scn['otherStaff']);
 

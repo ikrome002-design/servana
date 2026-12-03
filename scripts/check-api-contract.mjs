@@ -9,8 +9,9 @@
 // (OpenAPI ⇄ live-route staleness is enforced separately by the PHP
 // OpenApiContractTest, which can run the route-derived generator.)
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const specPath = resolve(root, 'docs/api/openapi.json');
 const tsPath = resolve(root, 'resources/spa/src/types/generated/api.ts');
+const generator = createRequire(import.meta.url).resolve('openapi-typescript/bin/cli.js');
 
 const fail = (msg) => {
   console.error(`api:contract:check FAILED — ${msg}`);
@@ -57,7 +59,7 @@ for (const path of Object.keys(spec.paths ?? {})) {
 const dir = mkdtempSync(join(tmpdir(), 'servana-apicheck-'));
 const tmpTs = join(dir, 'api.ts');
 try {
-  execSync(`npx --no-install openapi-typescript "${specPath}" -o "${tmpTs}"`, { cwd: root, stdio: 'pipe' });
+  execFileSync(process.execPath, [generator, specPath, '-o', tmpTs], { cwd: root, stdio: 'pipe' });
   const regenerated = readFileSync(tmpTs, 'utf8');
   if (norm(regenerated) !== norm(committedTs)) {
     fail('generated TypeScript is stale — run `npm run api:types` and commit resources/spa/src/types/generated/api.ts');

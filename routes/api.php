@@ -1676,32 +1676,32 @@ Route::prefix('platform')
             ->name('platform.promotional-discounts.cancel');
 
         // Phase 20E — percentage platform-fee configurations (platform-governed; Plan §51/§52). Super-Admin
-        // only, MFA (group) + fresh BillingConfiguration step-up on mutations + idempotency on
-        // create/approve/supersede/cancel. Named actions per transition — NO generic status route.
+        // only, MFA (group), fresh BillingConfiguration step-up and atomic replay on every mutation.
+        // Named actions per transition.
         Route::get('billing/platform-fee-configurations', [PlatformFeeConfigurationController::class, 'index'])
             ->middleware(EnsurePermission::class.':platform.platform_fee.configure')
             ->name('platform.platform-fee-configurations.index');
         Route::post('billing/platform-fee-configurations', [PlatformFeeConfigurationController::class, 'store'])
-            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::class])
+            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.platform-fee-configurations.store');
         Route::get('billing/platform-fee-configurations/{platformFeeConfiguration}', [PlatformFeeConfigurationController::class, 'show'])
             ->middleware(EnsurePermission::class.':platform.platform_fee.configure')
             ->name('platform.platform-fee-configurations.show');
         Route::patch('billing/platform-fee-configurations/{platformFeeConfiguration}', [PlatformFeeConfigurationController::class, 'update'])
-            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp])
+            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.platform-fee-configurations.update');
         Route::post('billing/platform-fee-configurations/{platformFeeConfiguration}/approve', [PlatformFeeConfigurationController::class, 'approve'])
-            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::class])
+            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.platform-fee-configurations.approve');
         Route::post('billing/platform-fee-configurations/{platformFeeConfiguration}/supersede', [PlatformFeeConfigurationController::class, 'supersede'])
-            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::class])
+            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.platform-fee-configurations.supersede');
         Route::post('billing/platform-fee-configurations/{platformFeeConfiguration}/cancel', [PlatformFeeConfigurationController::class, 'cancel'])
-            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::class])
+            ->middleware([EnsurePermission::class.':platform.platform_fee.configure', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.platform-fee-configurations.cancel');
 

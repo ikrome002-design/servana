@@ -24,6 +24,12 @@ use Illuminate\Support\Str;
  * minor units. Lifecycle via PlatformFeeConfigurationStateMachine; approved monetary terms are
  * immutable (supersede, never edit).
  *
+ * SEC-P00-01 B1/B2: `version` is the reviewed-content version an approval binds to (NULL = legacy row
+ * whose term authorship cannot be established: never approved, edited or auto-activated);
+ * `predecessor_id` links a successor proposal to the active configuration it replaces;
+ * `predecessor_prior_effective_to` keeps the predecessor's window end from before this successor's
+ * approval bounded it. None of the three is mass-assignable; only the domain actions write them.
+ *
  * @property int $id
  * @property string $ulid
  * @property BillingMode $billing_mode
@@ -40,6 +46,9 @@ use Illuminate\Support\Str;
  * @property int|null $approved_by
  * @property CarbonImmutable|null $approved_at
  * @property string $change_reason
+ * @property int|null $version
+ * @property int|null $predecessor_id
+ * @property CarbonImmutable|null $predecessor_prior_effective_to
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -94,6 +103,9 @@ class PlatformFeeConfiguration extends Model
             'effective_to' => 'immutable_date',
             'status' => PlatformFeeConfigurationStatus::class,
             'approved_at' => 'immutable_datetime',
+            'version' => 'integer',
+            'predecessor_id' => 'integer',
+            'predecessor_prior_effective_to' => 'immutable_date',
         ];
     }
 
@@ -106,6 +118,12 @@ class PlatformFeeConfiguration extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return BelongsTo<PlatformFeeConfiguration, $this> */
+    public function predecessor(): BelongsTo
+    {
+        return $this->belongsTo(PlatformFeeConfiguration::class, 'predecessor_id');
     }
 
     /** @return BelongsTo<User, $this> */

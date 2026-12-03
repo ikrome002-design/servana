@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\OpenApi;
 
+use App\Http\Middleware\EnsureIdempotentRequest;
 use App\Http\Routing\RouteClass;
 use App\Http\Routing\RouteClassification;
 use Dedoc\Scramble\Generator as ScrambleGenerator;
@@ -175,7 +176,8 @@ final class OpenApiGenerator
 
         $operation['security'] = $this->requiresAuth($route) ? [['sanctumSession' => []]] : [];
 
-        if ($class === RouteClass::FinancialMutation) {
+        if ($class === RouteClass::FinancialMutation
+            || in_array(EnsureIdempotentRequest::ATOMIC_STANDARD, $this->router->gatherRouteMiddleware($route), true)) {
             $parameters = is_array($operation['parameters'] ?? null) ? $operation['parameters'] : [];
             $parameters[] = [
                 'name' => 'Idempotency-Key',

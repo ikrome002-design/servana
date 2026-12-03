@@ -63,6 +63,31 @@ and holds merge pending both controls. B4 requires the separate historical revie
 SEC-P00-01 stays `in_progress`. See the [Codex recovery addendum](proof/sec-p00-01/codex-recovery-addendum.md). Proof: [sec-p00-01.md](proof/sec-p00-01.md),
 [local-gate-recovery.md](proof/sec-p00-01/local-gate-recovery.md) and
 [dependency-remediation-cross-spawn.md](proof/sec-p00-01/dependency-remediation-cross-spawn.md).
+*B1/B2 continuation (2026-12-01, owner-approved B1–B4):* the narrow head is published as PR #72
+(`c3f8debf`, open; merge held by B3). B1/B2 are now implemented in a local unstaged handoff on the
+same branch: supersede only proposes an unapproved draft successor (the predecessor keeps governing);
+only a draft's creator may edit its terms and each edit is a new `version`; a distinct checker approves
+the exact reviewed `version` (stale, legacy or late approvals fail closed); approval bounds the
+predecessor's window at the successor's Africa/Nairobi start and resolution selects the approved version by
+window, so the handover is exact without a scheduler. One additive migration (`2026_12_01_000001`), the
+approve request (`expected_version`), regenerated OpenAPI/`api.ts` and a review-before-approve SPA
+dialog; no fee-formula, permission, role or route change. Seven reproductions fail on `c3f8debf` and pass
+here; the multi-process race passes 30/30 runs. Local gates: see [b1-b2-implementation.md](proof/sec-p00-01/b1-b2-implementation.md).
+Next at handoff: Codex independent audit, publication to PR #72 and fresh hosted CI; B4 historical review before
+production acceptance.
+
+Independent audit on 2026-12-02 found open replay, checker review, audit lineage and date-resolution requirements. PR #72 remains at the narrow head. See the [Codex B1/B2 audit](proof/sec-p00-01/codex-b1-b2-addendum.md).
+
+The 2026-12-02 continuation implements those four corrections in the canonical checkout and
+remains `PR_OPEN_GATES_PENDING`. The [continuation verification](proof/sec-p00-01/f1-f4-verification.md)
+records current local results, release holds and the predecessor gates for the next package.
+
+On 2026-12-03 the complete locked Vitest suite passed 1,483 cases in 155 files using the
+owner-approved local one-worker schedule. The authenticated backend, scanner and browser
+receipts and the test-only statement storage isolation are recorded in the
+[final local verification](proof/sec-p00-01/codex-f1-f4-final.md).
+B3 still requires default hosted CI on the continuation head and protected merge. B4
+requires a separate historical approval review before production acceptance.
 
 ### REM-DEP-004 — inherited Composer and npm advisory remediation
 

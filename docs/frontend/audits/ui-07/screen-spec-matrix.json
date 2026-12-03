@@ -7,7 +7,7 @@
   "human_map": "docs/frontend/navigation/servana-user-account-navigation-maps.md",
   "human_map_sha256": "1f69a7bb4b1d059ad0b2d51095637639d121a83a494365dbe48f2cd87e4c6d37",
   "account_host_registry_sha256": "e1ecd1cb0b34e5a47adc7b50d38e85a37d361c8ea5b69d836f8f575bab398d2c",
-  "permission_matrix_sha256": "fe652d2208fb8993eb3310c8057ac98e0ddc9ec7cd467bd26385bff36c1fa235",
+  "permission_matrix_sha256": "a13c1e234c1956008b9681c542f7881b0441bff7bbd273cc093111f26713c8e0",
   "screen_inventory_sha256": "26cb3aec9b8a12732c52c6bc5a791c470ee5a673f881ac727ca8a87e103f68a3",
   "purpose": "One screen specification per contract page: no missing spec, no orphan spec, no spec shared by two pages.",
   "spec_directory": "docs/frontend/screens/contract",

@@ -5,15 +5,17 @@ declare(strict_types=1);
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Billing\Models\PlatformFeeConfiguration;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class)->group('billing', 'phase20e', 'phase20e-config-api');
 
 /*
  | Phase 20E Increment 6 — platform-fee configuration API (Plan §51, §52). Super-Admin platform scope;
- | mandatory MFA + fresh BillingConfiguration step-up on mutations + idempotency on
- | create/approve/supersede/cancel. ResolvePlatformContext binds no merchant. Role boundaries, MFA/step-up,
+ | mandatory MFA and fresh BillingConfiguration step-up and idempotency on mutations.
+ | ResolvePlatformContext binds no merchant. Role boundaries, MFA/step-up,
  | validation, ULID-only output, server-owned-field rejection, and audit emission are proven here.
  */
 
@@ -39,9 +41,15 @@ function pfcPayload(array $overrides = []): array
         'tier_behavior' => 'customer_centric',
         'fee_basis_type' => 'merchant_client_invoice_service_subtotal',
         'currency' => 'KES',
-        'effective_from' => today()->toDateString(),
+        // Effective dates are Africa/Nairobi business dates (approval refuses a past date; SEC-P00-01 B1).
+        'effective_from' => pfcToday(),
         'change_reason' => 'Initial percentage fee configuration.',
     ], $overrides);
+}
+
+function pfcToday(int $days = 0): string
+{
+    return CarbonImmutable::now('Africa/Nairobi')->addDays($days)->toDateString();
 }
 
 it('lets a super admin list configurations', function (): void {
@@ -99,6 +107,29 @@ it('requires an Idempotency-Key and replays the stored create', function (): voi
         ->and(PlatformFeeConfiguration::query()->count())->toBe(1);
 });
 
+it('rolls back a configuration and its audit when the replay record cannot commit', function (): void {
+    $admin = pfcAdmin();
+    $key = pfcIdem();
+    $route = '/api/v1/platform/billing/platform-fee-configurations';
+    $request = test()->statefulMfa(now()->getTimestamp())->actingAs($admin, 'sanctum');
+
+    DB::statement("ALTER TABLE idempotency_keys ADD CONSTRAINT test_reject_platform_fee_replay_completion CHECK (state <> 'completed') NOT VALID");
+    try {
+        $request->postJson($route, pfcPayload(), $key)->assertStatus(500);
+    } finally {
+        DB::statement('ALTER TABLE idempotency_keys DROP CONSTRAINT test_reject_platform_fee_replay_completion');
+    }
+
+    expect(PlatformFeeConfiguration::query()->count())->toBe(0)
+        ->and(AuditLog::query()->where('action', 'platform_fee.configuration_created')->count())->toBe(0)
+        ->and(DB::table('idempotency_keys')->where('route_name', 'platform.platform-fee-configurations.store')->count())->toBe(0);
+
+    $created = $request->postJson($route, pfcPayload(), $key)->assertCreated();
+    $request->postJson($route, pfcPayload(), $key)->assertCreated()->assertExactJson($created->json());
+    expect(PlatformFeeConfiguration::query()->count())->toBe(1)
+        ->and(AuditLog::query()->where('action', 'platform_fee.configuration_created')->count())->toBe(1);
+});
+
 it('rejects a basis-points value above 100%', function (): void {
     test()->statefulMfa(now()->getTimestamp())->actingAs(pfcAdmin(), 'sanctum')
         ->postJson('/api/v1/platform/billing/platform-fee-configurations', pfcPayload(['percentage_basis_points' => 10001]), pfcIdem())
@@ -117,28 +148,47 @@ it('drives the full lifecycle: create → update → approve (active) and blocks
         ->assertCreated();
     $ulid = (string) $created->json('data.id');
 
-    // update the draft
-    test()->statefulMfa(now()->getTimestamp())->actingAs($admin, 'sanctum')
-        ->patchJson("/api/v1/platform/billing/platform-fee-configurations/{$ulid}", pfcPayload(['percentage_basis_points' => 300]))
-        ->assertOk()
-        ->assertJsonPath('data.percentage_basis_points', 300);
+    $draftPath = "/api/v1/platform/billing/platform-fee-configurations/{$ulid}";
+    $editPayload = pfcPayload(['percentage_basis_points' => 300, 'change_reason' => 'Revised terms for review@example.test']);
+    $editKey = pfcIdem();
+    $maker = test()->statefulMfa(now()->getTimestamp())->actingAs($admin, 'sanctum');
+    $maker->patchJson($draftPath, $editPayload)
+        ->assertStatus(422)
+        ->assertJsonPath('error.code', 'idempotency_key_required');
 
-    // approve → active (effective today) by the distinct checker
+    // The creator's edit produces version 2. Replaying it cannot increment the version again.
+    $edited = $maker->patchJson($draftPath, $editPayload, $editKey)
+        ->assertOk()
+        ->assertJsonPath('data.percentage_basis_points', 300)
+        ->assertJsonPath('data.version', 2);
+    $maker->patchJson($draftPath, $editPayload, $editKey)->assertOk()->assertExactJson($edited->json());
+    $maker->patchJson($draftPath, pfcPayload(['percentage_basis_points' => 301]), $editKey)
+        ->assertStatus(409)
+        ->assertJsonPath('error.code', 'idempotency_key_reused_with_different_request');
+    $editAudit = AuditLog::query()->where('action', 'platform_fee.configuration_updated')->sole();
+    expect($editAudit->context['change_reason'])->toBe('Revised terms for [redacted]');
+
+    // approve → active (effective today) by the distinct checker, bound to the version reviewed
     test()->statefulMfa(now()->getTimestamp())->actingAs($checker, 'sanctum')
-        ->postJson("/api/v1/platform/billing/platform-fee-configurations/{$ulid}/approve", ['change_reason' => 'Go live'], pfcIdem())
+        ->postJson("/api/v1/platform/billing/platform-fee-configurations/{$ulid}/approve", ['change_reason' => 'Go live', 'expected_version' => 2], pfcIdem())
         ->assertOk()
         ->assertJsonPath('data.status', 'active');
 
     // editing an approved config is rejected (immutable — supersede instead)
     test()->statefulMfa(now()->getTimestamp())->actingAs($admin, 'sanctum')
-        ->patchJson("/api/v1/platform/billing/platform-fee-configurations/{$ulid}", pfcPayload(['percentage_basis_points' => 400]))
+        ->patchJson($draftPath, pfcPayload(['percentage_basis_points' => 400]), pfcIdem())
         ->assertStatus(422)
         ->assertJsonPath('error.code', 'platform_fee_configuration_not_editable');
 
-    expect(AuditLog::query()->where('action', 'platform_fee.configuration_approved')->exists())->toBeTrue();
+    $approvalAudit = AuditLog::query()->where('action', 'platform_fee.configuration_approved')->sole();
+    expect($approvalAudit->context['change_reason'])->toBe('Go live')
+        ->and($approvalAudit->context['reviewed_version'])->toBe(2)
+        ->and($editAudit->fresh()->context['change_reason'])->toBe('Revised terms for [redacted]');
 });
 
-it('supersedes an active configuration with a new version', function (): void {
+it('proposes a successor for an active configuration as an unapproved draft (SEC-P00-01 B1)', function (): void {
+    // Superseded behaviour (owner amendment 1 December 2026 §5.1): supersede used to create an already
+    // approved successor and supersede the predecessor in the maker's own request. It now only proposes.
     $admin = pfcAdmin();
     $active = PlatformFeeConfiguration::factory()->percentage(250)->customerCentric()->active()->create([
         'currency' => 'KES', 'effective_from' => today()->subYear(), 'effective_to' => null,
@@ -146,14 +196,19 @@ it('supersedes an active configuration with a new version', function (): void {
 
     test()->statefulMfa(now()->getTimestamp())->actingAs($admin, 'sanctum')
         ->postJson("/api/v1/platform/billing/platform-fee-configurations/{$active->ulid}/supersede", pfcPayload([
-            'percentage_basis_points' => 300, 'effective_from' => today()->toDateString(),
+            'percentage_basis_points' => 300, 'effective_from' => pfcToday(),
         ]), pfcIdem())
         ->assertCreated()
-        ->assertJsonPath('data.status', 'active')
+        ->assertJsonPath('data.status', 'draft')
+        ->assertJsonPath('data.approved_at', null)
+        ->assertJsonPath('data.version', 1)
+        ->assertJsonPath('data.predecessor_id', $active->ulid)
         ->assertJsonPath('data.percentage_basis_points', 300);
 
-    expect($active->fresh()->status->value)->toBe('superseded')
-        ->and(AuditLog::query()->where('action', 'platform_fee.configuration_superseded')->exists())->toBeTrue();
+    expect($active->fresh()->status->value)->toBe('active')
+        ->and($active->fresh()->effective_to)->toBeNull()
+        ->and(AuditLog::query()->where('action', 'platform_fee.configuration_created')->exists())->toBeTrue()
+        ->and(AuditLog::query()->where('action', 'platform_fee.configuration_superseded')->exists())->toBeFalse();
 });
 
 it('rejects an overlapping approval with a 409', function (): void {
@@ -162,11 +217,11 @@ it('rejects an overlapping approval with a 409', function (): void {
         'currency' => 'KES', 'effective_from' => today()->subYear(), 'effective_to' => null,
     ]);
     $draft = PlatformFeeConfiguration::factory()->percentage(250)->customerCentric()->draft()->create([
-        'currency' => 'KES', 'effective_from' => today()->toDateString(), 'effective_to' => null,
+        'currency' => 'KES', 'effective_from' => pfcToday(), 'effective_to' => null,
     ]);
 
     test()->statefulMfa(now()->getTimestamp())->actingAs($admin, 'sanctum')
-        ->postJson("/api/v1/platform/billing/platform-fee-configurations/{$draft->ulid}/approve", ['change_reason' => 'go'], pfcIdem())
+        ->postJson("/api/v1/platform/billing/platform-fee-configurations/{$draft->ulid}/approve", ['change_reason' => 'go', 'expected_version' => 1], pfcIdem())
         ->assertStatus(409)
         ->assertJsonPath('error.code', 'platform_fee_configuration_overlap');
 });

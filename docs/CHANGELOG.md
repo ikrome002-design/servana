@@ -22,8 +22,9 @@ proof [`docs/proof/sec-p00-01.md`](proof/sec-p00-01.md).
   `PlatformFeeConfigurationApiTest.php` now approves as a distinct checker. Proof diagnostic
   `scripts/sec-p00-01-approval-race.php` races the creator against one or two checkers on real
   PostgreSQL row locks (before: 12 violations in 10 runs; after: 0).
-- **Not changed** — routes, permissions and grants, state machine, fee arithmetic, schema (no
-  migration), OpenAPI and TypeScript contracts, UI, legal copy, existing configurations.
+- **Not changed** (narrow fix as published in `c3f8debf`; superseded for the approved B1/B2 scope below)
+  — routes, permissions and grants, state machine, fee arithmetic, schema (no migration), OpenAPI and
+  TypeScript contracts, UI, legal copy, existing configurations.
 - **Owner decisions (2026-12-01)** — B1 requires distinct approval of a draft successor and B2 requires
   creator-only draft edits and version-bound review. Both controls await implementation and independent
   verification. B3 authorizes the narrow PR and holds its merge. B4 requires a separate historical review
@@ -50,6 +51,42 @@ proof [`docs/proof/sec-p00-01.md`](proof/sec-p00-01.md).
   npm 10.8.2 (155/155 files, 1,474/1,474 tests). The full CI Frontend sequence is green, and the SPA build is
   byte-identical to the Linux build. Evidence and release status are in the
   [Codex recovery addendum](proof/sec-p00-01/codex-recovery-addendum.md).
+- **B1/B2 implementation (2026-12-01; narrow head published as PR #72 `c3f8debf`, merge held by B3)** —
+  - *Successor proposal (B1):* `POST …/{configuration}/supersede` now creates only an unapproved `draft`
+    linked to its predecessor (`predecessor_id`, `version` 1); the predecessor is untouched until the
+    approved successor's start date. A proposal keeps the predecessor's billing mode and currency and
+    starts today or later inside its window.
+  - *Independent, exact approval (B1/B2):* approve requires `expected_version` (the reviewed version);
+    a changed draft → `409 conflict`, a legacy (pre-migration) draft → `409 conflict`, a past start →
+    `422 validation_failed`, a predecessor that is no longer current or already replaced → `409 conflict`.
+    The creator stays refused (`403 maker_is_checker`). Approval bounds the predecessor's window at the
+    successor's start; an immediate successor supersedes it in the same transaction.
+  - *Creator-only editing (B2):* only the persisted creator edits a draft (`403 permission_denied`); each
+    edit increments `version` and audits the changed fields before/after.
+  - *Handover:* resolution selects the approved version whose window contains the Africa/Nairobi date
+    (stored `active`, or a reviewed `scheduled` version), so the boundary is exact whether or not the new,
+    unscheduled `billing:apply-platform-fee-handovers` bookkeeping has run (new audit event
+    `platform_fee.configuration_activated`). A reviewed scheduled version already in force cannot be
+    cancelled; cancelling an approved successor before effect restores the predecessor's window.
+  - *Schema:* additive `2026_12_01_000001` (nullable `version`, `predecessor_id`,
+    `predecessor_prior_effective_to`; DB CHECK that a versioned row cannot be self-approved; one approved
+    successor per predecessor). Existing rows stay unversioned (legacy, fail closed); nothing is backfilled.
+  - *Contract and UI:* approve request schema, `version`/`predecessor_id` on the resource, regenerated
+    OpenAPI and `api.ts`; the Platform fees tab now opens a review of the exact terms before approval,
+    refreshes and requires a new review after a `409`, and sends an `Idempotency-Key` on create, propose,
+    approve and cancel. Draft edits and same-operation transport retries remain open.
+  - *Not changed:* fee formula, rates, tiers, basis, rounding, currency handling, permissions, roles and
+    routes. Proof: [`b1-b2-implementation.md`](proof/sec-p00-01/b1-b2-implementation.md).
+- **Independent B1/B2 audit (2026-12-02)** — Found open replay, checker review, audit lineage and date-resolution requirements. PR #72 remains at the narrow head. See the [Codex B1/B2 audit](proof/sec-p00-01/codex-b1-b2-addendum.md).
+- **F1–F4 continuation (2026-12-02)** — Bind replay and audit to the platform-fee mutation transaction,
+  require checker review of persisted terms, preserve lifecycle audit evidence and keep the captured
+  Nairobi business date stable across handover. The changes are local pending release verification.
+  [Continuation proof](proof/sec-p00-01/f1-f4-verification.md).
+- **Local verification (2026-12-03)** — All 1,483 Vitest cases passed with the owner-approved
+  one-worker schedule and existing deadlines. Statement tests now use isolated temporary storage
+  so synthetic generation exercises a real file write without contacting a provider. The
+  hosted workflow retains its default execution and release protections.
+  [Final local verification](proof/sec-p00-01/codex-f1-f4-final.md).
 
 ### REM-DEP-004 — inherited Composer and npm advisory remediation (`security/rem-dep-004-composer-advisories`) — verified_complete; PR #71 merged as `1fa90eb`
 

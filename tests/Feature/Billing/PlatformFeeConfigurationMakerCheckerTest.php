@@ -10,6 +10,7 @@ use App\Domain\Billing\Models\PlatformFeeConfiguration;
 use App\Domain\Billing\Models\PlatformFeeLedgerEntry;
 use App\Domain\Billing\Queries\ResolveEffectivePlatformFeeConfiguration;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -36,6 +37,12 @@ function mcAdmin(): User
     return $user;
 }
 
+/** UTC midnight of the Africa/Nairobi business date `$days` from today (effective dates are Nairobi dates). */
+function mcDay(int $days = 0): CarbonImmutable
+{
+    return CarbonImmutable::parse(CarbonImmutable::now('Africa/Nairobi')->addDays($days)->toDateString());
+}
+
 function mcIdem(): array
 {
     return ['Idempotency-Key' => 'sec-p00-01-'.Str::random(24)];
@@ -50,7 +57,7 @@ function mcPayload(array $overrides = []): array
         'tier_behavior' => 'customer_centric',
         'fee_basis_type' => 'merchant_client_invoice_service_subtotal',
         'currency' => 'KES',
-        'effective_from' => today()->toDateString(),
+        'effective_from' => mcDay()->toDateString(),
         'change_reason' => 'Synthetic SEC-P00-01 configuration.',
     ], $overrides);
 }
@@ -71,7 +78,7 @@ function mcApprove(User $actor, string $ulid, array $body = [], ?array $headers 
     return test()->statefulMfa(now()->getTimestamp())->actingAs($actor, 'sanctum')
         ->postJson(
             "/api/v1/platform/billing/platform-fee-configurations/{$ulid}/approve",
-            array_merge(['change_reason' => 'Synthetic approval.'], $body),
+            array_merge(['change_reason' => 'Synthetic approval.', 'expected_version' => 1], $body),
             $headers ?? mcIdem(),
         );
 }
@@ -121,7 +128,7 @@ it('SEC-P00-01: denies the creator approving their own configuration (403 maker_
         // The only new audit row is the pre-existing step-up middleware event that precedes the action;
         // the denial adds no platform-fee event (no success audit, no invented denial event).
         ->and(AuditLog::query()->whereNotIn('id', $auditIds)->pluck('action')->all())->toBe(['mfa.step_up_succeeded'])
-        ->and(app(ResolveEffectivePlatformFeeConfiguration::class)->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', today()))->toBeNull()
+        ->and(app(ResolveEffectivePlatformFeeConfiguration::class)->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', mcDay()))->toBeNull()
         ->and(PlatformFeeLedgerEntry::query()->count())->toBe(0);
 });
 
@@ -141,18 +148,18 @@ it('SEC-P00-01: lets a distinct authorized administrator approve exactly once wi
         ->and($state['approved_by'])->toBe($checker->id)
         ->and($state['approved_at'])->not->toBeNull()
         ->and($audit->actor_id)->toBe($checker->id)
-        ->and(app(ResolveEffectivePlatformFeeConfiguration::class)->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', today())?->ulid)->toBe($ulid);
+        ->and(app(ResolveEffectivePlatformFeeConfiguration::class)->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', mcDay())?->ulid)->toBe($ulid);
 });
 
 it('SEC-P00-01: follows existing activation semantics — a future effective_from is scheduled, not active', function (): void {
     $maker = mcAdmin();
     $checker = mcAdmin();
-    $ulid = mcDraftBy($maker, ['effective_from' => today()->addMonth()->toDateString()]);
+    $ulid = mcDraftBy($maker, ['effective_from' => mcDay()->addMonth()->toDateString()]);
 
     mcApprove($checker, $ulid)->assertOk()->assertJsonPath('data.status', 'scheduled');
 
     expect(mcState($ulid)['approved_by'])->toBe($checker->id)
-        ->and(app(ResolveEffectivePlatformFeeConfiguration::class)->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', today()))->toBeNull();
+        ->and(app(ResolveEffectivePlatformFeeConfiguration::class)->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', mcDay()))->toBeNull();
 });
 
 // ---- SEC-AC-05 bypass and replay ------------------------------------------------------------------------
@@ -207,25 +214,27 @@ it('SEC-P00-01: replays a denied attempt as the same denial (never false success
         ->and(mcState($ulid)['approved_by'])->toBe($checker->id);
 });
 
-it('SEC-P00-01: the creator cannot drive the scheduled → active activation either; the checker attribution survives', function (): void {
+it('SEC-P00-01: an approved scheduled version is never approved again; it takes effect by date with its checker attribution intact', function (): void {
+    // B1 replaced the former "approve a due scheduled row" activation path (which re-stamped approval
+    // attribution) with the date-window handover: a reviewed scheduled version governs from its
+    // effective_from without any second approval, by the maker or anybody else.
     $maker = mcAdmin();
     $checker = mcAdmin();
-    // A configuration the distinct checker approved earlier as `scheduled`, whose effective date has now
-    // arrived; approve is the existing scheduled → active boundary action.
     $scheduled = PlatformFeeConfiguration::factory()->percentage(250)->customerCentric()->scheduled()->create([
-        'currency' => 'KES', 'effective_from' => today(), 'effective_to' => null,
+        'currency' => 'KES', 'effective_from' => mcDay(), 'effective_to' => null,
         'created_by' => $maker->id, 'approved_by' => $checker->id,
     ]);
     $before = mcState($scheduled->ulid);
 
-    mcApprove($maker, $scheduled->ulid)->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
+    mcApprove($maker, $scheduled->ulid)->assertStatus(422)->assertJsonPath('error.code', 'invalid_state_transition');
+    mcApprove($checker, $scheduled->ulid)->assertStatus(422)->assertJsonPath('error.code', 'invalid_state_transition');
+
     expect(mcState($scheduled->ulid))->toBe($before)
         ->and($before['status'])->toBe('scheduled')
-        ->and($before['approved_by'])->toBe($checker->id);
-
-    mcApprove($checker, $scheduled->ulid)->assertOk()->assertJsonPath('data.status', 'active');
-    expect(mcState($scheduled->ulid)['approved_by'])->toBe($checker->id)
-        ->and(mcApprovedAudits())->toBe(1);
+        ->and($before['approved_by'])->toBe($checker->id)
+        ->and(mcApprovedAudits())->toBe(0)
+        // Already in force on its effective date — no approval needed, no gap.
+        ->and(app(ResolveEffectivePlatformFeeConfiguration::class)->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', mcDay())?->ulid)->toBe($scheduled->ulid);
 });
 
 // ---- SEC-AC-06 state precedence -------------------------------------------------------------------------
@@ -233,7 +242,7 @@ it('SEC-P00-01: the creator cannot drive the scheduled → active activation eit
 it('SEC-P00-01: keeps the existing 422 invalid_state_transition precedence for non-approvable states', function (string $state): void {
     $maker = mcAdmin();
     $config = PlatformFeeConfiguration::factory()->percentage(250)->customerCentric()->{$state}()->create([
-        'currency' => 'KES', 'effective_from' => today()->subYear(), 'effective_to' => null, 'created_by' => $maker->id,
+        'currency' => 'KES', 'effective_from' => mcDay()->subYear(), 'effective_to' => null, 'created_by' => $maker->id,
     ]);
     $before = mcState($config->ulid);
 
@@ -263,7 +272,7 @@ it('SEC-P00-01: enforces the rule at the action itself, against the persisted lo
     $maker = mcAdmin();
     $checker = mcAdmin();
     $draft = PlatformFeeConfiguration::factory()->percentage(250)->customerCentric()->draft()->create([
-        'currency' => 'KES', 'effective_from' => today(), 'effective_to' => null, 'created_by' => $maker->id,
+        'currency' => 'KES', 'effective_from' => mcDay(), 'effective_to' => null, 'created_by' => $maker->id,
     ]);
     $action = app(ApprovePlatformFeeConfiguration::class);
 
@@ -272,7 +281,7 @@ it('SEC-P00-01: enforces the rule at the action itself, against the persisted lo
     $stale->created_by = $checker->id;
 
     try {
-        $action->handle($stale, $maker, 'Direct self-approval attempt.');
+        $action->handle($stale, $maker, 'Direct self-approval attempt.', 1);
         $this->fail('Self-approval was not rejected.');
     } catch (PlatformFeeException $e) {
         expect($e->errorCode())->toBe('maker_is_checker')->and($e->status())->toBe(403);
@@ -284,7 +293,7 @@ it('SEC-P00-01: enforces the rule at the action itself, against the persisted lo
         ->and($fresh?->created_by)->toBe($maker->id)
         ->and(mcApprovedAudits())->toBe(0);
 
-    $approved = $action->handle(PlatformFeeConfiguration::query()->findOrFail($draft->id), $checker, 'Distinct checker.');
+    $approved = $action->handle(PlatformFeeConfiguration::query()->findOrFail($draft->id), $checker, 'Distinct checker.', 1);
     expect($approved->status->value)->toBe('active')
         ->and($approved->approved_by)->toBe($checker->id)
         ->and(mcApprovedAudits())->toBe(1);
@@ -295,20 +304,20 @@ it('SEC-P00-01: enforces the rule at the action itself, against the persisted lo
 it('SEC-P00-01: a denied approval leaves the existing effective configuration and fee ledger untouched', function (): void {
     $maker = mcAdmin();
     $current = PlatformFeeConfiguration::factory()->percentage(200)->customerCentric()->active()->create([
-        'currency' => 'KES', 'effective_from' => today()->subYear(), 'effective_to' => today()->addMonth(), 'created_by' => mcAdmin()->id,
+        'currency' => 'KES', 'effective_from' => mcDay()->subYear(), 'effective_to' => mcDay()->addMonth(), 'created_by' => mcAdmin()->id,
     ]);
     $currentBefore = mcState($current->ulid);
     $ledger = PlatformFeeLedgerEntry::query()->count();
     $adjustments = DB::table('platform_fee_adjustments')->count();
 
-    $ulid = mcDraftBy($maker, ['effective_from' => today()->addMonth()->toDateString(), 'percentage_basis_points' => 900]);
+    $ulid = mcDraftBy($maker, ['effective_from' => mcDay()->addMonth()->toDateString(), 'percentage_basis_points' => 900]);
 
     mcApprove($maker, $ulid)->assertForbidden()->assertJsonPath('error.code', 'maker_is_checker');
 
     $resolver = app(ResolveEffectivePlatformFeeConfiguration::class);
     expect(mcState($current->ulid))->toBe($currentBefore)
-        ->and($resolver->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', today())?->ulid)->toBe($current->ulid)
-        ->and($resolver->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', today()->addMonth()))->toBeNull()
+        ->and($resolver->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', mcDay())?->ulid)->toBe($current->ulid)
+        ->and($resolver->find(BillingMode::PercentageOnMerchantClientInvoice, 'KES', mcDay()->addMonth()))->toBeNull()
         ->and(PlatformFeeLedgerEntry::query()->count())->toBe($ledger)
         ->and(DB::table('platform_fee_adjustments')->count())->toBe($adjustments)
         ->and(mcState($ulid)['status'])->toBe('draft');
@@ -320,7 +329,7 @@ it('SEC-P00-01: keeps the existing access boundaries on approve for a would-be d
     $maker = mcAdmin();
     $ulid = mcDraftBy($maker);
     $route = "/api/v1/platform/billing/platform-fee-configurations/{$ulid}/approve";
-    $body = ['change_reason' => 'Synthetic approval.'];
+    $body = ['change_reason' => 'Synthetic approval.', 'expected_version' => 1];
 
     // Each case starts from a clean guard AND a clean session: the draft request's identity and its MFA
     // timestamp must not leak into the boundary under test.

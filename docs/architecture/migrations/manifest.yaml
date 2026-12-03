@@ -1763,3 +1763,15 @@ business_migrations:
     destructive: false
     verification: docs/proof/ui-08.md
     notes: "Phase UI-08 under COR-UI08-001. APPEND-ONLY governance history. The platform_feature_flag_history_append_only trigger raises on UPDATE and on DELETE, always, giving flag governance the same guarantee audit_logs has (guardrail 5): 'who turned this on, when, under whose approval, and what exactly changed?' must remain answerable from the record, and a history that could be edited would answer nothing. Each row carries before/after configuration, before/after SHA-256 hashes, the actor, the reason and a correlation ULID linking request -> decision -> application. There is deliberately no updated_at column and the model disables timestamps, because a history row is written once and never touched again. action is a closed CHECK-constrained vocabulary and both configuration columns are CHECK-constrained to JSON objects. Forward-only (ADR-004)."
+  - file: 2026_12_01_000001_add_successor_lineage_and_version_to_platform_fee_configurations.php
+    table: platform_fee_configurations
+    domain: Billing
+    owner_phase: "SEC-P00-01 (Phase 20E security remediation; owner amendment 1 December 2026 B1/B2)"
+    change_type: alter
+    data_dictionary: docs/architecture/data-dictionary/billing-and-wallet.md
+    depends_on:
+      - 2026_07_13_000001_create_platform_fee_configurations_table.php
+    production_compatible: true
+    destructive: false
+    verification: docs/proof/sec-p00-01.md
+    notes: "SEC-P00-01 B1/B2 forward-only EXPAND (ADR-004); the shipped 20E migration is NOT edited. Adds nullable version (reviewed-content version; the DEFAULT 1 is set AFTER the column is added, so every pre-existing row keeps NULL = legacy and nothing is backfilled), predecessor_id (self-FK RESTRICT, successor lineage) and predecessor_prior_effective_to (window restored if an approved successor is cancelled before effect). CHECKs bind NEW rows only: version >= 1; versioned approved_by <> created_by (a versioned self-approval cannot exist as a row); lineage only on versioned rows; never its own predecessor. Index on predecessor_id and partial UNIQUE (predecessor_id) WHERE status IN (scheduled, active, superseded): one approved successor per predecessor. No existing row is rewritten, rejected or re-attributed (historical same-actor approvals stay for the B4 review). down() is for isolated environments only; in shared/production repair forward."
