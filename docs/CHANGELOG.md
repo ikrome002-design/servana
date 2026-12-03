@@ -87,6 +87,9 @@ proof [`docs/proof/sec-p00-01.md`](proof/sec-p00-01.md).
   so synthetic generation exercises a real file write without contacting a provider. The
   hosted workflow retains its default execution and release protections.
   [Final local verification](proof/sec-p00-01/codex-f1-f4-final.md).
+- **Laravel security (2026-12-03)** — Update the framework lock from 12.71.0 to
+  12.74.0 for CVE-2026-142611 and CVE-2026-142612, found by the default hosted
+  Composer audit. [Dependency remediation proof](proof/sec-p00-01/laravel-12-74-advisory.md).
 
 ### REM-DEP-004 — inherited Composer and npm advisory remediation (`security/rem-dep-004-composer-advisories`) — verified_complete; PR #71 merged as `1fa90eb`
 

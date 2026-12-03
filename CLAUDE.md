@@ -15,7 +15,7 @@ sections before every task and the complete active phase before implementation.
 - **Operator:** Citrus Labs Limited.
 - **Project root:** the canonical checkout reported by `git rev-parse --show-toplevel`.
   All paths below are relative to this root.
-- **Stack (pinned, Plan §7 A-09 / ADR-001):** Laravel 12 (**12.71.0** per
+- **Stack (pinned, Plan §7 A-09 / ADR-001):** Laravel 12 (**12.74.0** per
   `composer.lock`) / PHP **8.3** (Docker dev image) · Vue 3 + TypeScript + Pinia ·
   Tailwind CSS · PostgreSQL 16 · Redis 7 · Meilisearch · S3-compatible storage · Docker ·
   GitHub Actions. **No jQuery. Ever.**

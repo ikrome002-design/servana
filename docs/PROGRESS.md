@@ -89,6 +89,12 @@ receipts and the test-only statement storage isolation are recorded in the
 B3 still requires default hosted CI on the continuation head and protected merge. B4
 requires a separate historical approval review before production acceptance.
 
+Hosted run `47132734244` passed the default Frontend tests and Backend Pest. Its required
+Composer audit found two newly reported Laravel advisories. The lock now resolves
+Laravel 12.74.0. The renewed local PostgreSQL suite passed 3,741 cases and classified
+14 skips. B3 still requires hosted CI on the revised head and protected merge.
+[Dependency remediation proof](proof/sec-p00-01/laravel-12-74-advisory.md).
+
 ### REM-DEP-004 — inherited Composer and npm advisory remediation
 
 Owner-authorized 2026-11-29 (REM-DEP-004 Prompt 1) and expanded 2026-11-30 to the inherited npm
