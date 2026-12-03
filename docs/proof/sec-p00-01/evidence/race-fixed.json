@@ -1,0 +1,345 @@
+{
+    "diagnostic": "SEC-P00-01 approval race",
+    "database": "secp0001_race",
+    "postgres": "16.14",
+    "runs": [
+        {
+            "scenario": "maker_vs_checker_1",
+            "spawn_order": [
+                "maker",
+                "checker_one"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 2,
+            "workers": 2,
+            "results": {
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 343,
+                    "outcome": "denied",
+                    "code": "maker_is_checker",
+                    "http": 403
+                },
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 133,
+                    "outcome": "approved",
+                    "status": "active"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_one",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_checker_2",
+            "spawn_order": [
+                "checker_one",
+                "maker"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 2,
+            "workers": 2,
+            "results": {
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 350,
+                    "outcome": "approved",
+                    "status": "active"
+                },
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 89,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_one",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_checker_3",
+            "spawn_order": [
+                "maker",
+                "checker_one"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 2,
+            "workers": 2,
+            "results": {
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 303,
+                    "outcome": "denied",
+                    "code": "maker_is_checker",
+                    "http": 403
+                },
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 88,
+                    "outcome": "approved",
+                    "status": "active"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_one",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_checker_4",
+            "spawn_order": [
+                "checker_one",
+                "maker"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 2,
+            "workers": 2,
+            "results": {
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 345,
+                    "outcome": "approved",
+                    "status": "active"
+                },
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 88,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_one",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_checker_5",
+            "spawn_order": [
+                "maker",
+                "checker_one"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 2,
+            "workers": 2,
+            "results": {
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 312,
+                    "outcome": "denied",
+                    "code": "maker_is_checker",
+                    "http": 403
+                },
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 90,
+                    "outcome": "approved",
+                    "status": "active"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_one",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_two_checkers_1",
+            "spawn_order": [
+                "maker",
+                "checker_one",
+                "checker_two"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 3,
+            "workers": 3,
+            "results": {
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 554,
+                    "outcome": "denied",
+                    "code": "maker_is_checker",
+                    "http": 403
+                },
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 347,
+                    "outcome": "approved",
+                    "status": "active"
+                },
+                "checker_two": {
+                    "event": "done",
+                    "label": "checker_two",
+                    "ms": 116,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_one",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_two_checkers_2",
+            "spawn_order": [
+                "checker_two",
+                "checker_one",
+                "maker"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 3,
+            "workers": 3,
+            "results": {
+                "checker_two": {
+                    "event": "done",
+                    "label": "checker_two",
+                    "ms": 582,
+                    "outcome": "approved",
+                    "status": "active"
+                },
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 339,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                },
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 107,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_two",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_two_checkers_3",
+            "spawn_order": [
+                "maker",
+                "checker_one",
+                "checker_two"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 3,
+            "workers": 3,
+            "results": {
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 570,
+                    "outcome": "denied",
+                    "code": "maker_is_checker",
+                    "http": 403
+                },
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 332,
+                    "outcome": "approved",
+                    "status": "active"
+                },
+                "checker_two": {
+                    "event": "done",
+                    "label": "checker_two",
+                    "ms": 98,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_one",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_two_checkers_4",
+            "spawn_order": [
+                "checker_two",
+                "checker_one",
+                "maker"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 3,
+            "workers": 3,
+            "results": {
+                "checker_two": {
+                    "event": "done",
+                    "label": "checker_two",
+                    "ms": 900,
+                    "outcome": "approved",
+                    "status": "active"
+                },
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 403,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                },
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 99,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_two",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        },
+        {
+            "scenario": "maker_vs_two_checkers_5",
+            "spawn_order": [
+                "maker",
+                "checker_one",
+                "checker_two"
+            ],
+            "workers_observed_blocked_on_lock_before_release": 3,
+            "workers": 3,
+            "results": {
+                "maker": {
+                    "event": "done",
+                    "label": "maker",
+                    "ms": 981,
+                    "outcome": "denied",
+                    "code": "maker_is_checker",
+                    "http": 403
+                },
+                "checker_one": {
+                    "event": "done",
+                    "label": "checker_one",
+                    "ms": 435,
+                    "outcome": "approved",
+                    "status": "active"
+                },
+                "checker_two": {
+                    "event": "done",
+                    "label": "checker_two",
+                    "ms": 163,
+                    "outcome": "denied",
+                    "code": "BillingStateException"
+                }
+            },
+            "final_status": "active",
+            "approved_by_label": "checker_one",
+            "creator_is_approver": false,
+            "success_audit_rows": 1
+        }
+    ],
+    "violations": [],
+    "verdict": "PASS"
+}

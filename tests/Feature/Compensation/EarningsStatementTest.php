@@ -15,8 +15,11 @@ use App\Domain\Files\Enums\FilePurpose;
 use App\Domain\Files\Models\UploadedFile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class)->group('compensation', 'phase20h', 'phase20h-earnings');
+
+beforeEach(fn () => Storage::fake((string) config('files.disk')));
 
 /*
  | Phase 20H earnings statements (Plan §63, §65; §H11). On-demand + idempotent + immutable; written to
@@ -47,6 +50,7 @@ it('generates a statement for a paid payout item owned by the personnel user', f
         ->and($file->owner_user_id)->toBe($staff->merchantUser->user_id)
         ->and($file->size_bytes)->toBeGreaterThan(0);
     expect($item->refresh()->earnings_statement_file_id)->toBe($file->id);
+    Storage::disk($file->storage_disk)->assertExists((string) $file->final_path);
 });
 
 it('is idempotent — a second call returns the same statement, no new file', function (): void {

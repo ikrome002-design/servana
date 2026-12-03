@@ -104,6 +104,75 @@ final class PlatformFeeException extends Exception
         );
     }
 
+    /**
+     * Maker/checker (Plan §2.1 rule 7, §9 rules 4 and 16, §19.3 `platform.platform_fee.configure` MC
+     * entry, §19.5; ADR-007; SEC-P00-01): the user who created a platform-fee configuration may never
+     * approve it. Uses the repository-wide per-artifact maker/checker denial contract
+     * `403 maker_is_checker` and names no other actor.
+     */
+    public static function makerIsChecker(): self
+    {
+        return new self(
+            'The creator of a platform-fee configuration may not approve it. A different administrator must approve it.',
+            'maker_is_checker',
+            403,
+        );
+    }
+
+    /**
+     * SEC-P00-01 B2 (owner amendment §5.2): only the persisted creator may change the terms of a draft.
+     * Uses the cross-cutting `403 permission_denied` code (Plan §11.5) and names no actor.
+     */
+    public static function notCreator(): self
+    {
+        return new self(
+            'Only the administrator who created this draft may change its terms. Decline to approve it, or cancel it and create a new proposal.',
+            'permission_denied',
+            403,
+        );
+    }
+
+    /**
+     * SEC-P00-01 B1/B2: the approval named a reviewed version that is no longer the persisted one (a
+     * creator edit intervened). Cross-cutting `409 conflict`; nothing is changed and the checker must
+     * review the current terms and approve again with a new request.
+     */
+    public static function staleVersion(): self
+    {
+        return new self(
+            'This configuration changed after it was reviewed. Refresh, review the current terms and approve again.',
+            'conflict',
+            409,
+        );
+    }
+
+    /**
+     * SEC-P00-01 B2: a draft that predates exact-version review has unverifiable term authorship, so it
+     * is never edited into approval or approved (fail closed). The record is preserved; a clean new
+     * proposal replaces it.
+     */
+    public static function unverifiedDraft(): self
+    {
+        return new self(
+            'This draft predates reviewed-version tracking and cannot be edited or approved. Cancel it and create a new proposal.',
+            'conflict',
+            409,
+        );
+    }
+
+    /**
+     * SEC-P00-01 B1: the configuration a successor proposal replaces is no longer the current active
+     * version, or another replacement for it was already approved. No automatic retargeting.
+     */
+    public static function predecessorChanged(): self
+    {
+        return new self(
+            'The configuration this proposal replaces is no longer current, or a replacement for it was already approved. Create a new proposal against the current configuration.',
+            'conflict',
+            409,
+        );
+    }
+
     public function errorCode(): string
     {
         return $this->errorCode;

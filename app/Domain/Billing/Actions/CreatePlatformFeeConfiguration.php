@@ -11,6 +11,7 @@ use App\Domain\Billing\Enums\CanonicalPlatformFeeTier;
 use App\Domain\Billing\Enums\PlatformFeeBasisType;
 use App\Domain\Billing\Enums\PlatformFeeConfigurationStatus;
 use App\Domain\Billing\Models\PlatformFeeConfiguration;
+use App\Domain\Billing\Support\PlatformFeeConfigurationAudit;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -30,7 +31,9 @@ final class CreatePlatformFeeConfiguration
     public function handle(array $data, User $actor): PlatformFeeConfiguration
     {
         return DB::transaction(function () use ($data, $actor): PlatformFeeConfiguration {
-            $config = PlatformFeeConfiguration::query()->create([
+            // `version` (the reviewed-content version, SEC-P00-01 B2) is server-owned and not
+            // mass-assignable: a new draft is version 1 with no predecessor.
+            $config = PlatformFeeConfiguration::query()->make([
                 'billing_mode' => BillingMode::from((string) $data['billing_mode']),
                 'percentage_basis_points' => isset($data['percentage_basis_points']) ? (int) $data['percentage_basis_points'] : null,
                 'fixed_component_minor' => isset($data['fixed_component_minor']) ? (int) $data['fixed_component_minor'] : null,
@@ -44,6 +47,7 @@ final class CreatePlatformFeeConfiguration
                 'created_by' => $actor->id,
                 'change_reason' => (string) $data['change_reason'],
             ]);
+            $config->forceFill(['version' => 1])->save();
 
             $this->audit->record(AuditEvent::PlatformFeeConfigurationCreated, $actor, null, null, $config, [
                 'configuration_id' => $config->ulid,
@@ -51,6 +55,13 @@ final class CreatePlatformFeeConfiguration
                 'currency' => $config->currency,
                 'percentage_basis_points' => $config->percentage_basis_points,
                 'tier_behavior' => $config->tier_behavior?->value,
+                'version' => 1,
+                'origin' => 'initial_proposal',
+                'predecessor_configuration_id' => null,
+                'change_reason' => PlatformFeeConfigurationAudit::reason($config->change_reason),
+                'terms' => PlatformFeeConfigurationAudit::terms($config),
+                'effective_from' => $config->effective_from->toDateString(),
+                'effective_to' => $config->effective_to?->toDateString(),
             ]);
 
             return $config;

@@ -13,9 +13,9 @@ every task and the complete active phase before implementation.
   African service-based SMEs (salons, barbershops, spas, massage parlours,
   grooming studios).
 - **Operator:** Citrus Labs Limited.
-- **Project root:** `C:\Users\nderu\Documents\Development\Product\Servana`
-  (all paths below are relative to this root).
-- **Stack (pinned, Plan §7 A-09 / ADR-001):** Laravel 12 (installed 12.62.0) /
+- **Project root:** the canonical checkout reported by `git rev-parse --show-toplevel`.
+  All paths below are relative to this root.
+- **Stack (pinned, Plan §7 A-09 / ADR-001):** Laravel 12 (12.74.0 in composer.lock) /
   PHP 8.3 · Vue 3 + TypeScript + Pinia · Tailwind CSS · PostgreSQL 16 · Redis 7 ·
   Meilisearch · S3-compatible storage · Docker · GitHub Actions. **No jQuery.
   Ever.** (Upgraded from Laravel 11 in PR #11; do not call any version "LTS".)

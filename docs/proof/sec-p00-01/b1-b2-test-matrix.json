@@ -1,0 +1,106 @@
+{
+  "schema": "sec-p00-01-b1b2-test-matrix/1",
+  "baseline_head": "c3f8debf3880515f934799ef372bb4924dc5f947",
+  "authority": "Owner amendment 2026-12-01 §5.1 (B1), §5.2 (B2); prompt §4 acceptance matrix",
+  "test_files": {
+    "successor": "tests/Feature/Billing/PlatformFeeConfigurationSuccessorWorkflowTest.php",
+    "maker_checker": "tests/Feature/Billing/PlatformFeeConfigurationMakerCheckerTest.php",
+    "api": "tests/Feature/Billing/PlatformFeeConfigurationApiTest.php",
+    "race": "scripts/sec-p00-01-approval-race.php",
+    "spa_component": "resources/spa/src/pages/platform/billing/PlatformFeeConfigSection.spec.ts",
+    "spa_store": "resources/spa/src/stores/platformFeeConfigStore.spec.ts"
+  },
+  "red_on_baseline": {
+    "group": "sec-p00-01-b1b2-red",
+    "result_on_c3f8debf": "7 failed / 0 passed (assertion failures)",
+    "result_on_candidate": "7 passed",
+    "cases": [
+      {"id": "F-1", "test": "B1 red: a maker supersede request creates only an unapproved draft and leaves the predecessor in force", "baseline_failure": "predecessor row changed (two arrays not identical)"},
+      {"id": "F-2", "test": "B2 red: another administrator cannot rewrite the creator's draft", "baseline_failure": "expected 403, received 200"},
+      {"id": "F-3", "test": "B2 red: an approval of the reviewed version is refused after the creator changes the terms", "baseline_failure": "expected 409, received 200"},
+      {"id": "F-4", "test": "B1 red: an approved future successor leaves the predecessor governing until its date (no gap)", "baseline_failure": "predecessor no longer active"},
+      {"id": "F-5", "test": "B1 red: a late approval of a now-past effective date fails closed (no retrospective activation)", "baseline_failure": "expected 422, received 200"},
+      {"id": "F-6", "test": "B1 red: an approved scheduled first configuration governs from its date without any second approval", "baseline_failure": "resolver returned null"},
+      {"id": "F-7", "test": "B1 red: resolution uses the Africa/Nairobi business date of a UTC instant (00:30 EAT is the new day)", "baseline_failure": "resolved the predecessor"}
+    ]
+  },
+  "requirements": [
+    {"area": "B1 proposal", "sec_ac": ["SEC-AC-02", "SEC-AC-05", "SEC-AC-07"], "tests": [
+      "successor: B1 red: a maker supersede request creates only an unapproved draft…",
+      "successor: B1: the proposal records the authenticated maker and ignores every spoofed server-owned field",
+      "successor: B1: a proposal has no effect on resolution, invoices, ledger, adjustments, disputes or rollups",
+      "successor: B1: a proposal requires the predecessor to be the active version (draft, superseded, cancelled)",
+      "successor: B1: a proposal keeps the predecessor scope and a start date inside its window and not in the past (4 cases)",
+      "successor: B1: a proposal cannot start on or before the predecessor start",
+      "api: proposes a successor for an active configuration as an unapproved draft (SEC-P00-01 B1)"]},
+    {"area": "B1 maker/checker", "sec_ac": ["SEC-AC-03", "SEC-AC-04", "SEC-AC-05"], "tests": [
+      "successor: B1: the maker cannot approve their own proposal; a distinct checker can, with true attribution",
+      "successor: B1: keeps the existing access boundaries on propose and approve (signed out, merchant, no MFA, stale step-up, suspended, no Idempotency-Key)",
+      "successor: B1: the domain actions enforce the same rules without HTTP",
+      "maker_checker: 12 original SEC-P00-01 cases (updated to send expected_version)",
+      "race: maker_vs_checker, maker_vs_two_checkers"]},
+    {"area": "B1 effective handover", "sec_ac": ["SEC-AC-06"], "tests": [
+      "successor: B1 red: an approved future successor leaves the predecessor governing until its date (no gap)",
+      "successor: B1 red: an approved scheduled first configuration governs from its date without any second approval",
+      "successor: B1: an immediate successor takes over today and the predecessor is superseded in the same transaction",
+      "successor: B1: a scheduled handover is exact at the Nairobi boundary and the recovery only records it, once",
+      "successor: B1: a bounded predecessor is bounded earlier on approval and restored when the successor is cancelled before effect",
+      "maker_checker: an approved scheduled version is never approved again; it takes effect by date with its checker attribution intact"]},
+    {"area": "B1 lifecycle", "sec_ac": ["SEC-AC-06"], "tests": [
+      "successor: B1: cancelling an unapproved proposal leaves the predecessor and financial truth untouched",
+      "successor: B1: a reviewed scheduled version that has reached its date is in force and cannot be cancelled",
+      "successor: B1: competing proposals — the first approved wins; the other cannot silently replace it",
+      "successor: B1: a proposal whose predecessor was already superseded is stale and is not retargeted",
+      "successor: B1: the version in force is never cancelled — it is only replaced through an approved successor"]},
+    {"area": "B1 concurrency/replay", "sec_ac": ["SEC-AC-05", "SEC-AC-06"], "tests": [
+      "successor: B1: an approval replay returns the original result once; the same key cannot approve a different version",
+      "successor: B1: any failure inside the approval transaction rolls back the predecessor bound, the approval and the audit",
+      "successor: B1: the database refuses a versioned self-approval and a second approved successor even past the actions",
+      "race: competing_successors, cancel_vs_approve, handover_recovery"]},
+    {"area": "B2 edit ownership", "sec_ac": ["SEC-AC-05"], "tests": [
+      "successor: B2 red: another administrator cannot rewrite the creator's draft",
+      "successor: B2: the creator edits their own draft; each edit is a new version with a field-level audit",
+      "successor: B2: a checker or another administrator cannot materially edit a proposal by HTTP or by the action",
+      "successor: B2: an edit cannot change identity, lineage, scope or approval fields"]},
+    {"area": "B2 stale review", "sec_ac": ["SEC-AC-05"], "tests": [
+      "successor: B2 red: an approval of the reviewed version is refused after the creator changes the terms",
+      "successor: B2: a stale review is refused; the current version reviewed by a distinct checker is approved",
+      "successor: B2: two edits inside one clock tick and a change-then-revert still produce distinct versions",
+      "successor: B2: an idempotent retry of a stale approval stays refused and a fresh review needs a new request",
+      "successor: B2: the same user in a second session, with spoofed actor fields, is still the maker",
+      "race: edit_vs_approve"]},
+    {"area": "B2 post-approval and legacy", "sec_ac": ["SEC-AC-05", "SEC-AC-08"], "tests": [
+      "successor: B2: approved scheduled and active versions are never edited in place (2 cases)",
+      "successor: B2: a legacy draft with unverifiable term authorship is frozen — never edited or approved — but can be withdrawn",
+      "successor: B2: legacy approved rows keep their history — a legacy active row still governs, a legacy scheduled row is never auto-activated"]},
+    {"area": "Exact-version proof", "sec_ac": ["SEC-AC-05"], "tests": [
+      "successor: B2: a missing or malformed reviewed version is a validation error and changes nothing (missing, null, string, float, boolean, zero, negative, array)",
+      "successor: B2: two edits inside one clock tick and a change-then-revert…",
+      "successor: B1: an approval replay returns the original result once; the same key cannot approve a different version",
+      "race: edit_vs_approve, cancel_vs_approve"]},
+    {"area": "Boundary proof", "sec_ac": ["SEC-AC-06"], "tests": [
+      "successor: B1 red: resolution uses the Africa/Nairobi business date of a UTC instant (00:30 EAT is the new day)",
+      "successor: B1: a scheduled handover is exact at the Nairobi boundary… (23:59 EAT, 00:00 EAT = previous UTC day, two days late)",
+      "successor: B1 red: a late approval of a now-past effective date fails closed"]},
+    {"area": "Finance invariants", "sec_ac": ["SEC-AC-07"], "tests": [
+      "successor: B1: a proposal has no effect on resolution, invoices, ledger, adjustments, disputes or rollups (row digests of 7 tables)",
+      "successor: B1: cancelling an unapproved proposal leaves the predecessor and financial truth untouched",
+      "existing Phase 20E calculation, finalization, aggregation, reversal/adjustment, dispute and resolution suites (full parallel run)"]},
+    {"area": "Contract and UX", "sec_ac": ["SEC-AC-08"], "tests": [
+      "successor: contract: capabilities reflect the viewer — the maker may edit, a distinct checker may approve, nobody sees actor ids",
+      "spa_component: review dialog shows exact terms/version/replaced configuration and approves THAT version",
+      "spa_component: on a stale review, refreshes and requires a new review — never retries with the newer version",
+      "spa_component: creator/checker/legacy controls and notes; replacement scope locked",
+      "spa_store: fresh Idempotency-Key per mutation; approves only the reviewed version",
+      "api:contract:check, AuditMutationCoverageTest, PermissionMatrixPlanMetadataParityTest"]},
+    {"area": "Migration/data safety", "sec_ac": ["SEC-AC-08"], "tests": [
+      "successor: migration: the additive columns, CHECKs and partial unique index exist and leave pre-existing rows unversioned (down → old-schema rows → up)",
+      "populated upgrade of secp0001_race (41 rows, original-column digest unchanged)",
+      "Phase20ESchemaTest, Phase20EEnumParityTest, MigrationManifestTest"]}
+  ],
+  "negative_controls": [
+    {"mutation": "UpdatePlatformFeeConfigurationDraft creator check removed", "result": "2 B2 tests fail"},
+    {"mutation": "ApprovePlatformFeeConfiguration version check removed", "result": "4 tests fail; race edit_vs_approve violations in every edit-first round"},
+    {"mutation": "resolver restricted to stored active rows", "result": "5 B1 tests fail"}
+  ]
+}

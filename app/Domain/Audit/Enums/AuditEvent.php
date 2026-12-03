@@ -395,6 +395,9 @@ enum AuditEvent: string
     case PlatformFeeConfigurationApproved = 'platform_fee.configuration_approved';
     case PlatformFeeConfigurationSuperseded = 'platform_fee.configuration_superseded';
     case PlatformFeeConfigurationCancelled = 'platform_fee.configuration_cancelled';
+    // SEC-P00-01 B1 — an already-approved scheduled version reached its effective date and took effect
+    // (no human actor; the trigger is the boundary). Never emitted for a proposal or an approval.
+    case PlatformFeeConfigurationActivated = 'platform_fee.configuration_activated';
     // Phase 20F — HR compensation-plan CONFIGURATION governance (branch-scoped; AuditDomain::
     // Compensation, read via audit.compensation.view). Approval is high; a BACKDATED approval is
     // CRITICAL (Plan §59). Context carries public ULIDs + configured terms only — never personnel
@@ -917,6 +920,7 @@ enum AuditEvent: string
             self::PlatformFeeConfigurationApproved,
             self::PlatformFeeConfigurationSuperseded,
             self::PlatformFeeConfigurationCancelled,
+            self::PlatformFeeConfigurationActivated,
             // Phase 20F — approving effective compensation terms, and ending/superseding terms that
             // were already effective. These decide how personnel will earn (Plan §59).
             self::CompensationPlanApproved,

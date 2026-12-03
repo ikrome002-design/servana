@@ -1,0 +1,28 @@
+
+   PASS  Tests\Feature\Billing\PlatformFeeConfigurationMakerCheckerTest
+  ✓ it SEC-P00-01: denies the creator approving their own configurati… 147.87s
+  ✓ it SEC-P00-01: lets a distinct authorized administrator approve exa… 0.15s
+  ✓ it SEC-P00-01: follows existing activation semantics — a future eff… 0.13s
+  ✓ it SEC-P00-01: ignores caller-supplied actor fields — spoofed appro… 0.12s
+  ✓ it SEC-P00-01: a second session of the same user is still the same…  0.15s
+  ✓ it SEC-P00-01: replays a denied attempt as the same denial (never f… 0.19s
+  ✓ it SEC-P00-01: the creator cannot drive the scheduled → active acti… 0.14s
+  ✓ it SEC-P00-01: keeps the existing 422 invalid_state_transition prec… 0.10s
+  ✓ it SEC-P00-01: rejects approving a cancelled configuration with 422… 0.18s
+  ✓ it SEC-P00-01: enforces the rule at the action itself, against the…  0.09s
+  ✓ it SEC-P00-01: a denied approval leaves the existing effective conf… 0.15s
+  ✓ it SEC-P00-01: keeps the existing access boundaries on approve for…  0.16s
+
+   PASS  Tests\Feature\Billing\PlatformFeeConfigurationApiTest
+  ✓ it lets a super admin list configurations                            0.08s
+  ✓ it denies a non-platform user the configuration route                0.07s
+  ✓ it creates a draft configuration (ULID-only, status ignored) and em… 0.09s
+  ✓ it denies a create without a fresh step-up (stale step-up)           0.07s
+  ✓ it requires an Idempotency-Key and replays the stored create         0.10s
+  ✓ it rejects a basis-points value above 100%                           0.08s
+  ✓ it drives the full lifecycle: create → update → approve (active) an… 0.16s
+  ✓ it supersedes an active configuration with a new version             0.11s
+  ✓ it rejects an overlapping approval with a 409                        0.11s
+
+  Tests:    21 passed (139 assertions)
+  Duration: 150.39s

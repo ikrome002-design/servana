@@ -23,6 +23,7 @@ interface MeOpts {
   isPlatformStaff?: boolean;
   role?: string | null;
   permissions?: string[];
+  theme?: 'light' | 'dark';
 }
 
 async function stubMe(page: Page, opts: MeOpts = {}): Promise<void> {
@@ -38,7 +39,11 @@ async function stubMe(page: Page, opts: MeOpts = {}): Promise<void> {
   await page.route('**/api/v1/me', (r) =>
     r.fulfill(ok({
       data: {
-        user: { id: '01JUSER0000000000000000000', email: 'u@citrus.co.ke', name: 'Ada', status: 'active', email_verified_at: '2026-06-14T00:00:00+00:00', is_platform_staff: isPlatformStaff },
+        user: {
+          id: '01JUSER0000000000000000000', email: 'u@citrus.co.ke', name: 'Ada', status: 'active',
+          email_verified_at: '2026-06-14T00:00:00+00:00', is_platform_staff: isPlatformStaff,
+          theme_preference: opts.theme ?? null, resolved_theme: opts.theme ?? 'light',
+        },
         merchant: isPlatformStaff ? null : { id: 'm1', name: 'Glow Studio', slug: 'glow', status: 'active', service_fee_tier: null, setup_completed_at: '2026-01-01T00:00:00Z' },
         membership: opts.role ? { id: 'mm1', role: opts.role, status: 'active' } : null,
         memberships: opts.role ? [{ id: 'mm1', role: opts.role, status: 'active' }] : [],
@@ -65,6 +70,8 @@ function config(overrides: Record<string, unknown> = {}) {
     effective_from: '2026-08-01',
     effective_to: null,
     status: 'active',
+    version: 1,
+    predecessor_id: null,
     approved_at: '2026-08-01T00:00:00+00:00',
     change_reason: 'Launch',
     capabilities: { editable: false, approvable: false, supersedable: true, cancellable: false },
@@ -120,7 +127,7 @@ async function stubFees(page: Page, entries = [entry()], disputes = [dispute()])
 /* ---------------------------------------------------------------- Super Administrator config */
 
 test.describe('Super Administrator platform-fee configuration', () => {
-  test('shows the Platform fees tab and an active config as read-only with supersede', async ({ page }) => {
+  test('shows the Platform fees tab and an active config as read-only with a replacement proposal', async ({ page }) => {
     await stubMe(page, { isPlatformStaff: true, permissions: ['platform.platform_fee.configure'] });
     await stubConfig(page);
     // Increment 7B: `/billing/settings` is the canonical page and composes the platform-fee
@@ -128,8 +135,8 @@ test.describe('Super Administrator platform-fee configuration', () => {
     // here through the compatibility redirect.
     await page.goto('/billing/settings');
     await expect(page.getByRole('heading', { name: 'Percentage platform-fee configuration' })).toBeVisible();
-    // Active config: supersede offered, no in-place edit; the canonical "Shared" label, never split_tier.
-    await expect(page.getByRole('button', { name: 'Supersede' })).toBeVisible();
+    // Active config: a replacement proposal is offered, no in-place edit; the canonical "Shared" label, never split_tier.
+    await expect(page.getByRole('button', { name: 'Propose replacement' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit draft' })).toHaveCount(0);
     await expect(page.getByText('split_tier')).toHaveCount(0);
     await expect(page.getByText('Shared', { exact: false })).toBeVisible();
@@ -150,6 +157,56 @@ test.describe('Super Administrator platform-fee configuration', () => {
     await expect(page.getByRole('dialog', { name: 'New draft configuration' })).toBeVisible();
     await expect(page.locator('#pf-split')).toBeVisible();
   });
+
+  // SEC-P00-01 B1/B2: a checker reviews the exact terms of another administrator's proposal and approves
+  // THAT version; the dialog is keyboard-operable and passes axe in both schemes.
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`reviews a replacement proposal and approves the reviewed version (${scheme})`, async ({ page }) => {
+      await stubMe(page, { isPlatformStaff: true, permissions: ['platform.platform_fee.configure'], theme: scheme });
+      const proposal = config({
+        id: '01CFG0000000000000000000002', status: 'draft', version: 3, predecessor_id: '01CFG0000000000000000000001',
+        percentage_basis_points: 300, effective_from: '2026-09-01', approved_at: null, change_reason: 'Rate review',
+        capabilities: { editable: false, approvable: true, supersedable: false, cancellable: true },
+      });
+      await page.route(/\/api\/v1\/platform\/billing\/platform-fee-configurations(\?|$)/, (r) => r.fulfill(ok({ data: [proposal] })));
+      await page.route(/\/api\/v1\/platform\/billing\/platform-fee-configurations\/[^/]+$/, (r) => {
+        const id = new URL(r.request().url()).pathname.split('/').at(-1);
+        return r.fulfill(ok({ data: id === proposal.id ? proposal : config() }));
+      });
+      let approveBody: unknown = null;
+      let idempotencyKey: string | undefined;
+      await page.route(/\/api\/v1\/platform\/billing\/platform-fee-configurations\/[^/]+\/approve$/, (r) => {
+        approveBody = r.request().postDataJSON();
+        idempotencyKey = r.request().headers()['idempotency-key'];
+        return r.fulfill(ok({ data: { ...proposal, status: 'scheduled' } }));
+      });
+      await page.route(/\/api\/v1\/platform\/(platform-billing-settings|subscription-plans|plan-prices|preferred-personnel-fee-rules)(\?|$|\/)/, (r) => r.fulfill(ok({ data: [] })));
+      await page.goto('/billing/settings');
+      if (scheme === 'dark') {
+        await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+      } else {
+        await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+      }
+
+      const trigger = page.getByRole('button', { name: 'Review and approve' });
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      const dialog = page.getByRole('dialog', { name: 'Review configuration' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByTestId('platform-fee-review-version')).toHaveText('3');
+      await expect(dialog.getByTestId('platform-fee-review-replaces')).toContainText('2.50%');
+      await expect(dialog.getByTestId('platform-fee-review-replaces')).toContainText('5000 basis points');
+
+      const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+      expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+
+      await dialog.getByLabel('Approval reason').fill('Reviewed the persisted terms');
+      await dialog.getByRole('button', { name: 'Approve version 3' }).click();
+      await expect(dialog).toHaveCount(0);
+      expect(approveBody).toMatchObject({ expected_version: 3 });
+      expect(idempotencyKey).toBeTruthy();
+    });
+  }
 
   test('hides configuration entirely without the configure permission', async ({ page }) => {
     await stubMe(page, { isPlatformStaff: true, permissions: ['platform.settings.view'] });

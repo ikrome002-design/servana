@@ -28,13 +28,84 @@ is the Phase V verification outcome (see `docs/verification/as-built-discrepanci
 
 ## Active v4 roadmap
 
+### SEC-P00-01 — platform-fee configuration maker/checker remediation
+
+Owner-authorized 2026-11-30 (SEC-P00-01 Prompt 1). Status: `in_progress` — local implementation
+prepared for independent closeout in the dedicated SEC worktree on
+`security/sec-p00-01-platform-fee-maker-checker` (base `1fa90eb`). Reproduced on unchanged main: a platform Super Administrator could approve
+the platform-fee configuration they created (200, active, `created_by = approved_by`), although Plan
+§2.1 rule 7, §9 rules 4 and 16, §19.3 (MC: "configuration approver should differ from its creator")
+and §19.5 require denial. `ApprovePlatformFeeConfiguration` now compares the trusted actor with the persisted,
+row-locked creator after the transition check and before any mutation or audit, and refuses with
+`403 maker_is_checker` (the ADR-007 contract). No route, permission, state machine, money, schema,
+OpenAPI or UI change. The successor approval and draft-edit workflow controls remain pending. Operational limitation: approval needs a
+second, distinct authorized platform administrator. Local gates: Pint, Larastan L8, focused red/green
+(7 of 12 new tests fail on the old source), real-PostgreSQL race (12 → 0 violations), ClamAV EICAR,
+traceability, performance, UI-15, both audits, every frontend contract/build step and gitleaks pass; the
+exact parallel Pest (best run 3,683 passed / 7 lock-table exhaustion failures in unrelated tests) and
+parallel Vitest (timeout-only; serial 1,474/1,474) runs were not green on this contended host.
+*Recovery 2026-12-01 (SEC-P00-01 recovery prompt; hosted CI is not a substitute for these local gates):*
+the Pest failures were test-environment faults (stale populated per-worker databases made four
+concurrent `migrate:fresh` drops exceed PostgreSQL's shared lock table; Laravel recreated worker 2's
+database mid-run) — with fresh worker databases on unchanged defaults the exact
+`php artisan test --parallel` passed 3,690 / 11 skipped / 0 failed (exit 0), and Pint and Larastan L8
+passed on the citation-corrected bytes. The exact `npm run test` still fails on this 2-core host
+(8 timeouts, 3 worker-start timeouts) and a new critical `cross-spawn` advisory (eslint dev chain,
+unchanged lockfile) fails `npm audit --audit-level=high`; both need owner action, so the item stays
+`in_progress`. *Continuation (same day, owner-authorized):* `package-lock.json` moved `cross-spawn`
+7.0.6 → 7.1.2 lockfile-only (one entry; 7.1.0 rejected as still exposed to GHSA-w3gc-668g-rf8f), and
+`npm audit --audit-level=high` now exits 0. On native Windows, with verified Node 20.20.2 / npm 10.8.2 and a
+repository-faithful clean `npm ci`, the whole CI Frontend sequence passed, including the exact `npm run test`
+(155/155 files, 1,474/1,474 tests). The build is byte-identical to the Linux build, so the backend evidence stands.
+The 2026-12-01 owner amendment approved B1–B4. Successor proposals and creator-only, version-bound draft
+review (B1/B2) remain pending implementation and independent verification. B3 permits narrow publication
+and holds merge pending both controls. B4 requires the separate historical review before production acceptance.
+SEC-P00-01 stays `in_progress`. See the [Codex recovery addendum](proof/sec-p00-01/codex-recovery-addendum.md). Proof: [sec-p00-01.md](proof/sec-p00-01.md),
+[local-gate-recovery.md](proof/sec-p00-01/local-gate-recovery.md) and
+[dependency-remediation-cross-spawn.md](proof/sec-p00-01/dependency-remediation-cross-spawn.md).
+*B1/B2 continuation (2026-12-01, owner-approved B1–B4):* the narrow head is published as PR #72
+(`c3f8debf`, open; merge held by B3). B1/B2 are now implemented in a local unstaged handoff on the
+same branch: supersede only proposes an unapproved draft successor (the predecessor keeps governing);
+only a draft's creator may edit its terms and each edit is a new `version`; a distinct checker approves
+the exact reviewed `version` (stale, legacy or late approvals fail closed); approval bounds the
+predecessor's window at the successor's Africa/Nairobi start and resolution selects the approved version by
+window, so the handover is exact without a scheduler. One additive migration (`2026_12_01_000001`), the
+approve request (`expected_version`), regenerated OpenAPI/`api.ts` and a review-before-approve SPA
+dialog; no fee-formula, permission, role or route change. Seven reproductions fail on `c3f8debf` and pass
+here; the multi-process race passes 30/30 runs. Local gates: see [b1-b2-implementation.md](proof/sec-p00-01/b1-b2-implementation.md).
+Next at handoff: Codex independent audit, publication to PR #72 and fresh hosted CI; B4 historical review before
+production acceptance.
+
+Independent audit on 2026-12-02 found open replay, checker review, audit lineage and date-resolution requirements. PR #72 remains at the narrow head. See the [Codex B1/B2 audit](proof/sec-p00-01/codex-b1-b2-addendum.md).
+
+The 2026-12-02 continuation implements those four corrections in the canonical checkout and
+remains `PR_OPEN_GATES_PENDING`. The [continuation verification](proof/sec-p00-01/f1-f4-verification.md)
+records current local results, release holds and the predecessor gates for the next package.
+
+On 2026-12-03 the complete locked Vitest suite passed 1,483 cases in 155 files using the
+owner-approved local one-worker schedule. The authenticated backend, scanner and browser
+receipts and the test-only statement storage isolation are recorded in the
+[final local verification](proof/sec-p00-01/codex-f1-f4-final.md).
+B3 still requires default hosted CI on the continuation head and protected merge. B4
+requires a separate historical approval review before production acceptance.
+
+Hosted run `47132734244` passed the default Frontend tests and Backend Pest. Its required
+Composer audit found two newly reported Laravel advisories. The lock now resolves
+Laravel 12.74.0. The renewed local PostgreSQL suite passed 3,741 cases and classified
+14 skips. B3 still requires hosted CI on the revised head and protected merge.
+[Dependency remediation proof](proof/sec-p00-01/laravel-12-74-advisory.md).
+
 ### REM-DEP-004 — inherited Composer and npm advisory remediation
 
 Owner-authorized 2026-11-29 (REM-DEP-004 Prompt 1) and expanded 2026-11-30 to the inherited npm
 advisories (same ID, branch and package); prerequisite for any PR to `main`, including the
-pending P00 adoption. Status: `in_progress` — local implementation present and unstaged in the
-dedicated worktree `Servana worktrees\rem-dep-004` on `security/rem-dep-004-composer-advisories`
-(base `b3e7537`); no commit, push, PR or hosted CI yet (Codex owns publication). Sixteen Composer
+pending P00 adoption. Status: `verified_complete` — PR #71 merged through the ordinary protected
+path as `1fa90ebd975eee5f32d80eeff99d099ce5862ca6` (2026-11-30T10:38:24Z; tested head `b66181b`, tree
+`49ea32ef`); PR CI `46393633226` and post-merge main CI `46401902833` five jobs success each; Codex
+closeout `MERGED_VERIFIED_CLEAN_MAIN` ([addendum](proof/rem-dep-004/codex-release-addendum.md)).
+*(Receipt recorded by SEC-P00-01, 2026-11-30; the implementation was prepared unstaged in
+`Servana worktrees\rem-dep-004` on `security/rem-dep-004-composer-advisories`, base `b3e7537`, and
+published by Codex.)* Sixteen Composer
 advisories in eight packages, published after PR #70's CI, made the required Backend check's
 `composer audit --no-interaction` exit 1. A lock-only update moves exactly those eight packages
 (laravel/framework v12.69.3 → v12.71.0; Symfony filesystem, http-foundation, http-kernel, mailer,

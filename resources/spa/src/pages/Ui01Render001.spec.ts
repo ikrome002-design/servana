@@ -2,6 +2,16 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import BranchCashUp from '@/pages/branch/CashUp.vue';
+import CashUpDetail from '@/pages/finance/CashUpDetail.vue';
+import ReceiptDetail from '@/pages/finance/ReceiptDetail.vue';
+import RefundDetail from '@/pages/finance/RefundDetail.vue';
+import InvoiceDetail from '@/pages/invoicing/InvoiceDetail.vue';
+import CompensationSummary from '@/pages/merchant/CompensationSummary.vue';
+import SubscriptionDashboard from '@/pages/merchant/SubscriptionDashboard.vue';
+import PaymentGroupDetail from '@/pages/payments/PaymentGroupDetail.vue';
+import RecordPayment from '@/pages/payments/RecordPayment.vue';
+import EarningsOverview from '@/pages/personnel/EarningsOverview.vue';
 
 /**
  * Phase UI-04 Increment 8 — UI01-RENDER-001 closure.
@@ -70,28 +80,29 @@ function captureErrors(): { errors: unknown[]; global: Record<string, unknown> }
  *
  * Two components serve two routes each (the invoice and receipt details are shared between
  * Finance and Front Office), so twelve routes map to ten components.
+ * Vitest collects the component imports before timing each mount and its assertions.
  */
 const AUDITED = [
-  { routes: ['/branch/cash-up'], component: () => import('@/pages/branch/CashUp.vue'), field: 'lines (whenLoaded relation)' },
-  { routes: ['/finance/cash-up/{id}'], component: () => import('@/pages/finance/CashUpDetail.vue'), field: 'expected/counted/variance money' },
+  { routes: ['/branch/cash-up'], component: BranchCashUp, field: 'lines (whenLoaded relation)' },
+  { routes: ['/finance/cash-up/{id}'], component: CashUpDetail, field: 'expected/counted/variance money' },
   {
     routes: ['/finance/invoices/{id}', '/front-office/invoices/{id}'],
-    component: () => import('@/pages/invoicing/InvoiceDetail.vue'),
+    component: InvoiceDetail,
     field: 'preferred_personnel_fee (nullable), line_total, subtotal',
   },
-  { routes: ['/finance/payment-records/{id}'], component: () => import('@/pages/payments/PaymentGroupDetail.vue'), field: 'total / component amount' },
+  { routes: ['/finance/payment-records/{id}'], component: PaymentGroupDetail, field: 'total / component amount' },
   {
     routes: ['/finance/receipts/{id}', '/front-office/receipts/{id}'],
-    component: () => import('@/pages/finance/ReceiptDetail.vue'),
+    component: ReceiptDetail,
     field: 'amount / component amount',
   },
-  { routes: ['/finance/refunds/{id}'], component: () => import('@/pages/finance/RefundDetail.vue'), field: 'amount' },
-  { routes: ['/front-office/payments/record/{id}'], component: () => import('@/pages/payments/RecordPayment.vue'), field: 'balance.amount' },
-  { routes: ['/merchant/compensation-summary'], component: () => import('@/pages/merchant/CompensationSummary.vue'), field: 'summary collections' },
+  { routes: ['/finance/refunds/{id}'], component: RefundDetail, field: 'amount' },
+  { routes: ['/front-office/payments/record/{id}'], component: RecordPayment, field: 'balance.amount' },
+  { routes: ['/merchant/compensation-summary'], component: CompensationSummary, field: 'summary collections' },
   // Retargeted in UI-17 (UI14-RES-001): `/personnel/earnings` has rendered the canonical UI-14
   // EarningsOverview since the legacy consolidated Earnings.vue was unrouted; the legacy file is gone.
-  { routes: ['/personnel/earnings'], component: () => import('@/pages/personnel/EarningsOverview.vue'), field: 'overview.currencies' },
-  { routes: ['/merchant/subscription'], component: () => import('@/pages/merchant/SubscriptionDashboard.vue'), field: 'plan.name' },
+  { routes: ['/personnel/earnings'], component: EarningsOverview, field: 'overview.currencies' },
+  { routes: ['/merchant/subscription'], component: SubscriptionDashboard, field: 'plan.name' },
 ];
 
 describe('UI01-RENDER-001 — the twelve audited routes survive an incomplete payload', () => {
@@ -114,11 +125,9 @@ describe('UI01-RENDER-001 — the twelve audited routes survive an incomplete pa
   for (const entry of AUDITED) {
     it(`renders without an uncaught exception: ${entry.routes.join(' and ')} (${entry.field})`, async () => {
       const { errors, global } = captureErrors();
-      const component = (await entry.component()).default;
-
       // The audited condition: every API call resolves with a payload that carries none of the
       // nested fields the screen used to dereference.
-      const wrapper = mount(component, { global });
+      const wrapper = mount(entry.component, { global });
       await flushPromises();
 
       expect(errors).toEqual([]);
@@ -132,9 +141,7 @@ describe('UI01-RENDER-001 — the twelve audited routes survive an incomplete pa
   it('never reports an absent amount as zero', async () => {
     // The correction must not trade a crash for a false financial figure.
     const { global } = captureErrors();
-    const component = (await import('@/pages/finance/CashUpDetail.vue')).default;
-
-    const wrapper = mount(component, { global });
+    const wrapper = mount(CashUpDetail, { global });
     await flushPromises();
 
     const amounts = wrapper.findAll('[data-testid="sv-money"]');
@@ -152,9 +159,7 @@ describe('UI01-RENDER-001 — the twelve audited routes survive an incomplete pa
     // Fail-safe. Defaulting the balance to 0 would have read as "fully paid" and silently
     // forbidden a legitimate payment; leaving it unguarded threw. Neither is acceptable.
     const { errors, global } = captureErrors();
-    const component = (await import('@/pages/payments/RecordPayment.vue')).default;
-
-    const wrapper = mount(component, { global });
+    const wrapper = mount(RecordPayment, { global });
     await flushPromises();
 
     expect(errors).toEqual([]);

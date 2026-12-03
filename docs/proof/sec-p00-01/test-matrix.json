@@ -1,0 +1,65 @@
+{
+  "proof_id": "SEC-P00-01",
+  "record": "Local verification of the SEC-P00-01 candidate (2026-11-30). Every attempt is kept, failed ones included. Raw logs: agent scratchpad evidence/gates/ (backend) and evidence/fe/ (frontend), SHA-256 lists evidence/gates.sha256 and evidence/fe.sha256; compact red/green and race evidence is committed under docs/proof/sec-p00-01/evidence/.",
+  "candidate_inputs": {
+    "head": "1fa90ebd975eee5f32d80eeff99d099ce5862ca6",
+    "head_tree": "49ea32efe1ae69271ad0090e8f29c43a40451c66",
+    "ApprovePlatformFeeConfiguration.php_sha256": "ccff632b6a023538a7727c644a6b47f5e24181ef54105787a47d1329c424a9b1 (baseline aa761203…, blob e10274c8)",
+    "PlatformFeeException.php_sha256": "6438bce866e75d583145738ca6b4542a3b93599b478e82a2dff6953a172ffada (baseline ff5f2594…, blob 4de3cb17)",
+    "PlatformFeeConfigurationMakerCheckerTest.php_sha256": "277c85e85eb1c0d908db369ed0cd5a89ceb294b3bc12694e840a19dd09ed5486 (final, after the Pint import)",
+    "race_script_sha256": "e87187fb6e249bfafb08cfc3d4fd3f0ea18d24dcabd93d82512a5ea2632e1781",
+    "composer.lock_sha256": "76e0641d1ebe3e90168e0fd898350aa3d55f0a95008c85f476ee791bae193310 (PR #71 bytes, unchanged)",
+    "package-lock.json_sha256": "7e4038b3c325336866d012b9ea903bf80b3d7e0d7f2e4c843a775bbd423a72a4 (PR #71 bytes, unchanged)",
+    "package.json_sha256": "075c949bf07523482662a8b66711f6d2e8b7d778d806121f683eece1fd931edb (unchanged)",
+    "spa_build": "npm run build output public/spa: 707 files, .vite/manifest.json sha256 7b5bb79fe8e940a88e14310d2dcd886e0e26a96e19d1398c4701c0b1ab039f1e, index.html 4ec79113d3a38107986697b510a27ed6809b28261150ff005b6461d57a2998d3, identical in the Node and PHP candidates",
+    "source_identity": "Local git clone of the new branch at 1fa90eb (.git and .github retained) with the changed files copied in, streamed to container-local /srv/cand. Candidate `git status --porcelain=v1 -uall` lists the same 16 paths as the worktree at the time of the gate runs; per-path SHA-256 equal (CANDIDATE_MATCHES_WORKTREE). The later proof-only files (test-matrix, phase-entry, trace, handoff) are not test inputs."
+  },
+  "environment": {
+    "php": "servana-app:dev (sha256:84c9b82f…), PHP 8.3.35; composer install exit 0 (144 s)",
+    "node": "node:20-alpine (sha256:11cedc39…), Node v20.20.2, npm 10.8.2; npm ci added 321 packages; @rolldown/binding-linux-x64-musl present and loads (the lock has no esbuild entries)",
+    "services": "postgres:16-alpine (PostgreSQL 16.14, scram-sha-256; max_connections 100, max_locks_per_transaction 64 — image defaults, as CI's postgres:16), redis:7-alpine, getmeili/meilisearch:v1.10 (MEILI_MASTER_KEY=ciMasterKey as in CI), clamav/clamav-debian:1.4",
+    "databases": "servana_test (+ Laravel per-process servana_test_test_1..4), disposable secp0001_race, LUAT-D03 canary database `servana` (table luat_d03_canary row 1|canary, md5(note) 1a93b59c9a4c9da9b85259447e678c76) verified unchanged before and after the backend runs",
+    "host_constraint": "Docker Desktop VM: 4 CPUs, 3.8 GiB, 1 GiB swap (full). Shared with another Servana session (p00f-*) and Wallet containers that were not touched. During the first Larastan attempts IO pressure reached ~50% and load ~69."
+  },
+  "gates": [
+    {"gate": "composer validate --strict", "result": "exit 0"},
+    {"gate": "composer pint -- --test", "result": "PASS 1,954 files (after importing TestResponse in the new test, identical to Pint's own fix)"},
+    {"gate": "composer stan (attempt 1)", "result": "INCOMPLETE — 'Child process timed out after 600.0 seconds' under VM contention (own ClamAV warm-up looping at ~2 CPUs). Environmental; no finding."},
+    {"gate": "composer stan (attempt 2, own ClamAV stopped)", "result": "INCOMPLETE — same worker timeout while other sessions saturated the VM (IO pressure ~50%)."},
+    {"gate": "phpstan analyse --memory-limit=512M --debug (serial diagnostic, same config)", "result": "DISCARDED — 826 files analysed in 144 s, then the single process hit the 512M limit (serial mode accumulates; CI workers each get 512M). Not used as evidence; it showed the VM had recovered."},
+    {"gate": "composer stan (attempt 3, exact CI command)", "result": "PASS — [OK] No errors, 1,494 files, exit 0, 560 s"},
+    {"gate": "red: PlatformFeeConfigurationMakerCheckerTest on the UNCHANGED app source", "result": "7 failed / 5 passed (55 assertions) — failures are exactly the self-approval cases (evidence/red-finaltest.txt, .junit.xml)"},
+    {"gate": "green: maker-checker + PlatformFeeConfigurationApiTest on the fixed source (test bytes 801c4f72, pre-Pint import)", "result": "21 passed (139 assertions) (evidence/green-focused.txt, .junit.xml)"},
+    {"gate": "race diagnostic before / after", "result": "before FAIL 12 violations in 10 runs; after PASS 0 violations; every worker observed lock-blocked before release (evidence/race-baseline.json, race-fixed.json)"},
+    {"gate": "CI: ClamAV readiness + ClamAvEicarIntegrationTest --fail-on-skipped", "result": "PONG; 3 passed (7 assertions)"},
+    {"gate": "CI: Meilisearch readiness", "result": "reachable"},
+    {"gate": "CI: php artisan test tests/Feature/Traceability --fail-on-skipped", "result": "15 passed (20 assertions), on the edited servana-requirements.csv"},
+    {"gate": "CI: php artisan test tests/Feature/Performance", "result": "25 passed, 1 skipped (95 assertions); skip = ApiLatencyBenchmarkTest, skipped unless SERVANA_RUN_BENCHMARK=1 (CI deliberately runs without --fail-on-skipped)"},
+    {"gate": "CI: UI-15 security set (Audit, file download/expiry, export hardening, session revocation/lifecycle, permission matrix + catalogue, Ui07 contract)", "result": "233 passed (6,562 assertions)"},
+    {"gate": "focused rerun on FINAL bytes: maker-checker (277c85e8) + PlatformFeeConfigurationApiTest", "result": "21 passed (139 assertions)"},
+    {"gate": "CI: php artisan test --parallel (run 1, with --log-junit)", "result": "FAILED — 818 failed / 11 skipped / 2,872 passed. Every failure ran on per-process database servana_test_test_2, which had no schema from that worker's first test (relation \"permissions\"/\"merchants\"/\"users\" does not exist); databases 1, 3, 4 were migrated and their tests passed. Cause not determined (no wipe trait, parallel hook or schema-dropping test found; the only migration-command test was itself a victim). Not reproduced in runs 2–3, where all four databases held the full 108-table schema."},
+    {"gate": "CI: php artisan test --parallel (run 2)", "result": "FAILED — 35 failed / 11 skipped / 3,655 passed. All 35 = SQLSTATE[53200] 'out of shared memory' (HINT: increase max_locks_per_transaction) in one instant (17:46:08Z) across workers 1, 3, 4: OpenApiContract, ResourceCapabilityMap, Pagination/FilterSort contracts, CorrelationIdStorageBound and Unit TenantAwareJob/ClientContactProtection/TestDatabaseIsolation. --log-junit produced only a partial merge (256 cases) and was dropped afterwards."},
+    {"gate": "isolated rerun of the 8 files that failed in run 2", "result": "42 passed (107 assertions), exit 0"},
+    {"gate": "lock probe: OpenApiContract + ResourceCapabilityMap + FilterSortContract alone, sampling pg_locks", "result": "one backend held up to 3,183 lock slots (sampled); the shared lock table is ~64 x 100 = 6,400 slots, so two or three such tests overlapping across workers exhaust it"},
+    {"gate": "CI: php artisan test --parallel (run 3, exact CI command, quiet VM)", "result": "FAILED — 7 failed / 11 skipped / 3,683 passed (53,274 assertions), 1,051 s, Parallel: 4 processes. All 7 = the same 'out of shared memory' lock exhaustion (CorrelationIdStorageBound, FilterSortContract x2, TenantAwareJob x3, TestDatabaseIsolation); each passes in isolation. No SEC-P00-01 or platform-fee test failed in any full run."},
+    {"gate": "skip accounting", "result": "local 11 skips = CI's 5 (FutureResourceIsolation x4, ApiLatencyBenchmark) + 6 that need Node inside the PHP image (Ui05GeneratedArtifactStaleness x4, DesignTokenGeneration, Ui06GeneratedArtifactStaleness); their underlying checks passed in the Frontend job (content:check, assets:check, design-tokens --check, ui06 --check). Hosted main CI 46401902833 Backend: 3,684 passed / 5 skipped = 3,689; local total 3,701 = 3,689 + the 12 new SEC-P00-01 tests."},
+    {"gate": "CI: composer audit --no-interaction", "result": "exit 0, 'No security vulnerability advisories found'"},
+    {"gate": "Frontend: npm ci / lint / typecheck / api:contract:check / screen inventory / account hosts / design tokens / content:check / assets:check / ui05 negative controls / ui06 check / nav:check / nav negative controls / ui17 edge security", "result": "all exit 0 (lint 81 s, vue-tsc 363 s)"},
+    {"gate": "Frontend: npm run test (Vitest, exact CI command) — runs 1, 2, 3", "result": "FAILED each time on timeouts only: 17 / 25 / 9 tests 'Test timed out in 5000ms' (1,457 / 1,449 / 1,465 of 1,474 passed), in different files each run; no assertion, type or import error. Transform/import time 157–428 s versus REM-DEP-004's 214 s total."},
+    {"gate": "Vitest diagnostics", "result": "run-1 and run-2 failing files alone: 179/180 then the remaining cold-cache test warm 27/27 (563 ms vs its 5 s limit); run-3 failing files alone: 124/131 (timeouts again, transform 80 s for 4 files)"},
+    {"gate": "Vitest serial diagnostic: npx vitest run --no-file-parallelism (same tests, same 5 s timeout)", "result": "PASS — 155/155 files, 1,474/1,474 tests, 371 s. Not a substitute for the CI command; shows the suite passes on this candidate when not CPU-starved."},
+    {"gate": "Frontend: npm run build / ui17 bundle budget / ui17 negative controls", "result": "all exit 0 (build 510 s)"},
+    {"gate": "npm audit --audit-level=high and npm audit", "result": "0 vulnerabilities at every severity"},
+    {"gate": "gitleaks 8.30.1 (repository .gitleaks.toml / .gitleaksignore): dir scan of the changed paths + stdin scan of git diff and untracked content", "result": "no leaks found (both exit 0); rerun on the final path set before handoff"}
+  ],
+  "applicability_of_unchanged_evidence": "No Vitest, lint, typecheck, build or generator input changed: every changed path is under app/, tests/Feature (PHP), scripts/*.php, docs/{CHANGELOG,PROGRESS}.md, docs/remediation, docs/traceability or docs/proof/sec-p00-01*. Spec files only mention register.yaml/PROGRESS.md in comments and messages. The frontend input tree therefore equals main 1fa90eb, whose hosted Frontend job (run 46401902833) passed the exact Vitest command. This is recorded as applicability, not as a local pass.",
+  "not_green_locally": [
+    "php artisan test --parallel (exact CI command): best run 3,683 passed / 7 failed, all PostgreSQL lock-table exhaustion in tests unrelated to the change (pre-existing concurrency fragility, see proof §5); run 1's empty worker database is unexplained.",
+    "npm run test (exact CI command, default file parallelism): timeout-only failures in three runs; serial run green."
+  ],
+  "not_executed_locally": [
+    "Playwright E2E (Linux CI job; no frontend change)",
+    "Docker image builds and production-origin smokes (CI Docker job)",
+    "Full-history gitleaks-action (CI Security job)"
+  ]
+}

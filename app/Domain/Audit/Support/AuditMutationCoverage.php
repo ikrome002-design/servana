@@ -296,9 +296,13 @@ final class AuditMutationCoverage
         // Phase 20E — percentage platform-fee configuration governance (Super-Admin platform mutations).
         'platform.platform-fee-configurations.store' => ['platform_fee.configuration_created'],
         'platform.platform-fee-configurations.update' => ['platform_fee.configuration_updated'],
-        'platform.platform-fee-configurations.approve' => ['platform_fee.configuration_approved'],
-        'platform.platform-fee-configurations.supersede' => ['platform_fee.configuration_superseded'],
-        'platform.platform-fee-configurations.cancel' => ['platform_fee.configuration_cancelled'],
+        // SEC-P00-01 B1: supersede now records an unapproved successor PROPOSAL (configuration_created);
+        // approve records the distinct checker's approval and, for a successor starting today, the
+        // immediate handover (configuration_superseded). Approve/supersede/cancel first apply any due,
+        // previously approved handover in the same scope (configuration_activated/superseded, no actor).
+        'platform.platform-fee-configurations.approve' => ['platform_fee.configuration_approved', 'platform_fee.configuration_superseded', 'platform_fee.configuration_activated'],
+        'platform.platform-fee-configurations.supersede' => ['platform_fee.configuration_created', 'platform_fee.configuration_activated', 'platform_fee.configuration_superseded'],
+        'platform.platform-fee-configurations.cancel' => ['platform_fee.configuration_cancelled', 'platform_fee.configuration_activated', 'platform_fee.configuration_superseded'],
 
         // Phase UI-08 (COR-UI08-001) — the four corrective platform-governance domains. Every one
         // of these mutations emits a typed event on the platform chain; none of them is exempt.

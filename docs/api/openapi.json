@@ -2379,6 +2379,7 @@
                                 "platform_fee.configuration_approved",
                                 "platform_fee.configuration_superseded",
                                 "platform_fee.configuration_cancelled",
+                                "platform_fee.configuration_activated",
                                 "compensation.plan.created",
                                 "compensation.plan.updated_draft",
                                 "compensation.plan.submitted",
@@ -2978,6 +2979,7 @@
                                 "platform_fee.configuration_approved",
                                 "platform_fee.configuration_superseded",
                                 "platform_fee.configuration_cancelled",
+                                "platform_fee.configuration_activated",
                                 "compensation.plan.created",
                                 "compensation.plan.updated_draft",
                                 "compensation.plan.submitted",
@@ -3577,6 +3579,7 @@
                                 "platform_fee.configuration_approved",
                                 "platform_fee.configuration_superseded",
                                 "platform_fee.configuration_cancelled",
+                                "platform_fee.configuration_activated",
                                 "compensation.plan.created",
                                 "compensation.plan.updated_draft",
                                 "compensation.plan.submitted",
@@ -28663,6 +28666,7 @@
                                 "platform_fee.configuration_approved",
                                 "platform_fee.configuration_superseded",
                                 "platform_fee.configuration_cancelled",
+                                "platform_fee.configuration_activated",
                                 "compensation.plan.created",
                                 "compensation.plan.updated_draft",
                                 "compensation.plan.submitted",
@@ -29556,6 +29560,18 @@
                     {
                         "sanctumSession": []
                     }
+                ],
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
+                        }
+                    }
                 ]
             }
         },
@@ -29635,6 +29651,16 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
+                        }
                     }
                 ],
                 "requestBody": {
@@ -29699,6 +29725,7 @@
         "/api/v1/platform/billing/platform-fee-configurations/{platformFeeConfiguration}/approve": {
             "post": {
                 "operationId": "platform.platform-fee-configurations.approve",
+                "summary": "Approve the exact reviewed version (`expected_version`) of a draft. The creator can never approve\nit (403 `maker_is_checker`); a changed or legacy draft is refused (409 `conflict`)",
                 "tags": [
                     "PlatformFeeConfiguration"
                 ],
@@ -29711,6 +29738,16 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
+                        }
                     }
                 ],
                 "requestBody": {
@@ -29718,7 +29755,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ChangeReasonRequest"
+                                "$ref": "#/components/schemas/ApprovePlatformFeeConfigurationRequest"
                             }
                         }
                     }
@@ -29787,6 +29824,16 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
+                        }
                     }
                 ],
                 "requestBody": {
@@ -29851,6 +29898,7 @@
         "/api/v1/platform/billing/platform-fee-configurations/{platformFeeConfiguration}/supersede": {
             "post": {
                 "operationId": "platform.platform-fee-configurations.supersede",
+                "summary": "Propose a successor for an active configuration. Creates an unapproved draft linked to it; the\nactive configuration keeps governing until a distinct checker approves the proposal and its\neffective date arrives",
                 "tags": [
                     "PlatformFeeConfiguration"
                 ],
@@ -29862,6 +29910,16 @@
                         "description": "The platform fee configuration ulid",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
                         }
                     }
                 ],
@@ -44323,6 +44381,27 @@
                 },
                 "title": "ApprovePayoutRunRequest"
             },
+            "ApprovePlatformFeeConfigurationRequest": {
+                "type": "object",
+                "description": "Approval payload for a percentage platform-fee configuration (Plan §51, §52; Phase 20E; SEC-P00-01\nB1/B2, owner amendment 1 December 2026). The checker names the exact `expected_version` they\nreviewed; the action compares it with the row-locked persisted version, so an approval can never\napply to terms the checker did not see. A missing or malformed version is a 422 — there is no\nfallback to \"whatever is current\". Authorization + MFA + fresh step-up + idempotency are enforced by\nthe route middleware; the request never accepts `status`, `approved_by`, `created_by` or any\nserver-owned field.",
+                "properties": {
+                    "change_reason": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 1000
+                    },
+                    "expected_version": {
+                        "type": "integer",
+                        "description": "JSON integer only: a string, float, boolean or null is malformed, never coerced.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "change_reason",
+                    "expected_version"
+                ],
+                "title": "ApprovePlatformFeeConfigurationRequest"
+            },
             "AssignAppointmentRequest": {
                 "type": "object",
                 "description": "Assign-personnel validation (Plan §36). The target personnel is a public staff\nULID resolved inside the appointment's branch; eligibility + availability are\nrevalidated by the shared PersonnelSchedulingValidator in the action.",
@@ -51063,6 +51142,18 @@
                     "status": {
                         "type": "string"
                     },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "predecessor_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "approved_at": {
                         "type": [
                             "string",
@@ -51108,6 +51199,8 @@
                     "effective_from",
                     "effective_to",
                     "status",
+                    "version",
+                    "predecessor_id",
                     "approved_at",
                     "change_reason",
                     "capabilities"

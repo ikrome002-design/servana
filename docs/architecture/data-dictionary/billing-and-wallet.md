@@ -804,7 +804,7 @@ constraint. Failed verification → security audit + metrics; no ad-hoc rejectio
 > - `validated_paid_amount` = the newly validated amount on each `PaymentValidationEvent` (liability
 >   recognition per event); see the tier-compatibility rule below.
 
-### `platform_fee_configurations` (Plan §13.10; migration `2026_07_13_000001`)
+### `platform_fee_configurations` (Plan §13.10; migrations `2026_07_13_000001`, `2026_12_01_000001`)
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -825,17 +825,25 @@ constraint. Failed verification → security audit + metrics; no ad-hoc rejectio
 | `approved_at` | timestamptz | yes | |
 | `change_reason` | text | no | non-empty |
 | `created_at`/`updated_at` | timestamptz | no | |
+| `version` | int | yes | SEC-P00-01 B2 (`2026_12_01_000001`). Reviewed-content version an approval binds to; `DEFAULT 1` for new rows; +1 on every creator edit. `NULL` on every row that existed before the expand (legacy: never edited, approved or auto-activated). `CHECK (version IS NULL OR version >= 1)` |
+| `predecessor_id` | bigint | yes | SEC-P00-01 B1. Self-FK RESTRICT: the active configuration a successor proposal replaces. `CHECK (predecessor_id IS NULL OR version IS NOT NULL)`, `CHECK (predecessor_id <> id)`; index; partial `UNIQUE (predecessor_id) WHERE status IN ('scheduled','active','superseded')` — one approved successor per predecessor |
+| `predecessor_prior_effective_to` | date | yes | SEC-P00-01 B1. The predecessor's `effective_to` before this successor's approval bounded it; restored if the approved successor is cancelled before effect |
 
+- **Maker/checker (database):** `CHECK (version IS NULL OR approved_by IS NULL OR approved_by <> created_by)` —
+  a versioned row can never persist a self-approval; legacy rows are exempt so no historical row is rejected
+  (historical same-actor approvals are B4 review findings).
 - **Scope:** platform (no `merchant_id`/`branch_id`) — `withoutTenancy()` service context only. Reuses the
   Phase 20A effective-dated platform-configuration conventions; the **active billing mode** remains
   `platform_billing_settings.billing_mode` (no duplicate source of truth).
 - **Immutability:** approved monetary terms (`percentage_basis_points`, `fixed_component_minor`,
   `tier_behavior`, `shared_split_basis_points`, `fee_basis_type`, `currency`) immutable once `active`;
-  changes **supersede** (new version). Draft terms editable in place.
+  a change is an unapproved successor **proposal** approved by a distinct checker, handed over at its
+  effective date (the predecessor's `effective_to` is bounded at the successor's start). Draft terms are
+  editable in place by their creator only.
 - **Overlap:** `EXCLUDE USING gist` over `(billing_mode, currency, daterange(effective_from, effective_to))`
   for `active`+`scheduled` — the authoritative overlap guard.
 - **Lifecycle spec:** `docs/architecture/state-machines/platform-fee-configuration.md`.
-- **Audit:** `platform_fee.configuration_created/_updated/_approved/_superseded/_cancelled`.
+- **Audit:** `platform_fee.configuration_created/_updated/_approved/_superseded/_cancelled/_activated`.
   **Retention:** permanent. **Factory:** `PlatformFeeConfigurationFactory` (draft/scheduled/active/
   superseded states). **Backfill:** none (engine inert until configured).
 - **Positive:** percentage valid; fixed-plus-percentage valid; supersede-not-edit; effective resolution by
