@@ -215,17 +215,19 @@ generated TS ↔ seed/fixtures ↔ screen options ↔ audit context; parity-guar
   `(scope WITH =, coalesce(service_id,0) WITH =, daterange(effective_from, effective_to, '[)') WITH &&) WHERE (status IN ('active','scheduled'))`.
   `CHECK (effective_to IS NULL OR effective_to > effective_from)`.
 - **Immutability + supersede:** an `active` rule's monetary terms are immutable; a change **supersedes**
-  with a new version (`active → superseded`) — never an in-place edit. `approved_at`/`approved_by` set
-  at approval/activation. Cancellation of a not-yet-effective `draft`/`scheduled` rule → `cancelled`.
+  through a versioned replacement proposal. Only the original maker edits a draft. A distinct
+  checker approves the current version with a reason. Approval creates an adjacent effective window
+  and cancellation of a future replacement restores the previous bound.
 - **Percentage arithmetic:** round-half-up to integer minor units (ADR-005) on the resolved item basis.
-- **Resolution precedence:** at finalization the effective rule is the `active` rule whose daterange
-  contains the finalization date, preferring `scope=service` (matching `service_id`) over
-  `platform_default`. Snapshotted onto the invoice; **existing finalized invoices are never
-  recalculated** when a rule changes.
+- **Resolution precedence:** the rule must cover the captured Africa/Nairobi date. A matching
+  service rule takes precedence over the platform default. An independently approved scheduled rule
+  takes effect at its boundary regardless of bookkeeping timing. A historical superseded rule is
+  selected only through proven same-scope adjacency. The fixed rule currency must match the service
+  currency at invoice finalization. Existing finalized snapshots remain immutable.
 - **Lifecycle spec:** `docs/architecture/state-machines/preferred-personnel-fee-rule.md`.
 - **Indexes:** `UNIQUE(ulid)`; GiST exclusion (above); index `(scope, service_id, status, effective_from)`.
-- **Audit:** `preferred_personnel_fee_rule.created` (info), `.approved` (high), `.superseded` (high),
-  `.cancelled` (high). **Retention:** permanent. **Factory:** `PreferredPersonnelFeeRuleFactory`
+- **Audit:** `preferred_personnel_fee_rule.created`, `.proposed`, `.edited`, `.approved`, `.activated`,
+  `.superseded`, `.expired`, `.cancelled`. **Retention:** permanent. **Factory:** `PreferredPersonnelFeeRuleFactory`
   (fixed + percentage states).
 - **Positive:** fixed/percentage validation; platform-default + service-override resolution; effective-
   date selection; round-half-up; supersede-not-edit; cancel future; backfill equality; future
@@ -233,6 +235,20 @@ generated TS ↔ seed/fixtures ↔ screen options ↔ audit context; parity-guar
   points rejected; percentage with fixed/currency rejected; `platform_default` with service_id rejected;
   `service` without service_id rejected; overlapping active/scheduled rejected by PG; editing active
   monetary terms is not an available action; over-range basis points rejected.
+
+#### Reviewed proposals and handover (migration `2026_12_03_000001`)
+
+| Column | Type | Nullable | Meaning |
+|---|---|---|---|
+| `version` | integer | yes | Starts at 1 and increases with edits. Null identifies pre-version rows. |
+| `predecessor_id` | bigint | yes | Original rule referenced by a replacement proposal, with a restrictive self-referential foreign key. |
+| `predecessor_revision` | integer | yes | Predecessor window revision at proposal time. Zero represents a pristine window. |
+| `window_revision` | integer | yes | Increases when approval bounds a window or cancellation restores it. |
+| `predecessor_original_end` | date | yes | Prior exclusive bound, captured when the successor is approved. |
+
+The migration leaves historical rows intact. Versioned approvals require a creator, a distinct
+checker and an approval timestamp. A partial unique index reserves one approved uncancelled
+successor per predecessor. The existing scope–window exclusion remains authoritative.
 
 ### Legacy preferred-fee expand-and-contract (Plan §13.10; migration `2026_07_10_000006`)
 

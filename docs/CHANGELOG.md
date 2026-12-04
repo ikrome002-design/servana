@@ -6,7 +6,17 @@ roadmap (Plan §§79–80), which supersedes the old §27 roadmap.
 
 ## [Unreleased]
 
+### SEC-P00-02 — preferred-personnel fee rule approval
+
+- Local checks passed on 4 December 2026. A separate maker and checker review the exact persisted draft version. Scheduled
+  replacements preserve the current fee until the approved Nairobi date. See [the remediation
+  proof](proof/sec-p00-02.md) for the release evidence and retained Phase 20A items.
+
 ### SEC-P00-01 — platform-fee configuration maker/checker remediation (`security/sec-p00-01-platform-fee-maker-checker`) — in_progress; B1/B2 merge hold
+
+- **Protected merge receipt (2026-12-03)** — PR #72 merged as `439185af54c6299d2630b48019bc36da224d4222`.
+  Final PR run `47152437448` and post-merge main run `47165696073` each passed all five checks.
+  Production historical review remains a separate requirement.
 
 Base `1fa90eb…` (PR #71 merge). Owner-authorized security correction of existing Phase 20E work;
 proof [`docs/proof/sec-p00-01.md`](proof/sec-p00-01.md).

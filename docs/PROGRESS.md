@@ -28,7 +28,20 @@ is the Phase V verification outcome (see `docs/verification/as-built-discrepanci
 
 ## Active v4 roadmap
 
+### SEC-P00-02 — preferred-personnel fee rule approval
+
+Local checks completed on 4 December 2026. The separate preferred-personnel remediation awaits
+protected release. Plan §§13.10, 19.3 and 47 govern the affected lifecycle. The baseline failures
+and local results are recorded in
+[SEC-P00-02 proof](proof/sec-p00-02.md). The old Phase 20A rows below retain the historical PR #35
+receipt. Overall historical feature acceptance remains incomplete.
+
 ### SEC-P00-01 — platform-fee configuration maker/checker remediation
+
+Closeout receipt, 3 December 2026. PR #72 merged through ordinary protection as
+`439185af54c6299d2630b48019bc36da224d4222`. Final PR run `47152437448` and actual main run
+`47165696073` each passed all five checks. Canonical main was synchronized. B4 remains a separate
+production historical review requirement. The earlier recovery entries below preserve prior states.
 
 Owner-authorized 2026-11-30 (SEC-P00-01 Prompt 1). Status: `in_progress` — local implementation
 prepared for independent closeout in the dedicated SEC worktree on

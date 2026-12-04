@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import { useIdempotentBillingMutation } from '@/composables/useIdempotentBillingMutation';
 import { apiClient } from '@/services/apiClient';
 import type { components } from '@/types/generated/api';
-import { randomUuid } from '@/utils/uuid';
+import { useAuthStore } from '@/stores/authStore';
 
 /**
  * Preferred-personnel fee rules — platform administration (Plan §13.10, §47; ADR-011;
@@ -10,8 +11,7 @@ import { randomUuid } from '@/utils/uuid';
  * is Super-Admin only, platform-scoped, MFA-gated; create/supersede/approve/cancel require
  * a fresh step-up (server-enforced).
  *
- * Active monetary terms are immutable: a change SUPERSEDES with a new version rather than
- * editing. Fixed and percentage terms are mutually exclusive; basis points are 0..10000;
+ * A replacement starts as a draft and requires independent approval of its exact version. Fixed and percentage terms are mutually exclusive; basis points are 0..10000;
  * platform_default forbids a service while service scope requires one. Overlaps are
  * rejected by PostgreSQL (409). Only draft/scheduled rules may be cancelled.
  */
@@ -70,79 +70,120 @@ export interface SupersedeFeeRulePayload {
   change_reason: string;
 }
 
+const BASE = '/platform/preferred-personnel-fee-rules';
+
 export const usePreferredPersonnelFeeStore = defineStore('preferredPersonnelFee', () => {
+  const auth = useAuthStore();
   const rules = ref<FeeRule[]>([]);
   const current = ref<FeeRule | null>(null);
   const loading = ref(false);
   const error = ref<string | null>(null);
-  const filterScope = ref<string>('');
-  const filterStatus = ref<string>('');
+  const filterScope = ref('');
+  const filterStatus = ref('');
+  const page = ref(1);
+  const lastPage = ref(1);
+  const reconciliationReviewLoaded = ref(false);
+  let sessionGeneration = 0;
+  let listGeneration = 0;
+  const intent = useIdempotentBillingMutation<FeeRule>(
+    'servana:preferred-personnel-fee-pending', 'fee rule', 'fee rules', (value) => { current.value = value; },
+  );
+  const { reconciliationRequired, retryPending, mutate } = intent;
 
   function $reset(): void {
+    sessionGeneration++;
+    listGeneration++;
+    intent.reset();
     rules.value = [];
     current.value = null;
     loading.value = false;
     error.value = null;
     filterScope.value = '';
     filterStatus.value = '';
+    page.value = 1;
+    lastPage.value = 1;
+    reconciliationReviewLoaded.value = false;
   }
 
-  async function fetchRules(): Promise<void> {
+  watch(() => [
+    auth.user?.id,
+    auth.membership?.id,
+    auth.permissions.includes('platform.preferred_personnel_fee.manage'),
+  ], $reset, { flush: 'sync' });
+
+  async function fetchRules(requestedPage = 1): Promise<boolean> {
+    const request = ++listGeneration;
     loading.value = true;
     error.value = null;
     try {
-      const params: Record<string, string> = {};
+      const params: Record<string, string | number> = {};
       if (filterScope.value !== '') params.scope = filterScope.value;
       if (filterStatus.value !== '') params.status = filterStatus.value;
-      const { data } = await apiClient.get<{ data: FeeRule[] }>('/platform/preferred-personnel-fee-rules', { params });
+      if (requestedPage > 1) params.page = requestedPage;
+      const { data } = await apiClient.get<{ data: FeeRule[]; meta?: { last_page: number } }>(BASE, { params });
+      if (request !== listGeneration) return false;
+      if (!Array.isArray(data.data)) throw new Error('Invalid fee rule list.');
       rules.value = data.data;
+      lastPage.value = data.meta?.last_page ?? 1;
+      page.value = requestedPage;
+      return true;
     } catch {
-      error.value = 'Unable to load preferred-personnel fee rules.';
+      if (request === listGeneration) error.value = 'Unable to load preferred-personnel fee rules.';
+      return false;
     } finally {
-      loading.value = false;
+      if (request === listGeneration) loading.value = false;
+    }
+  }
+
+  async function loadForReconciliation(): Promise<void> {
+    filterScope.value = '';
+    filterStatus.value = '';
+    reconciliationReviewLoaded.value = await fetchRules();
+  }
+
+  function reconcile(): void {
+    if (reconciliationReviewLoaded.value && !loading.value && intent.reconcile()) {
+      reconciliationReviewLoaded.value = false;
     }
   }
 
   async function fetchRule(id: string): Promise<FeeRule> {
-    const { data } = await apiClient.get<{ data: FeeRule }>(`/platform/preferred-personnel-fee-rules/${id}`);
+    const generation = sessionGeneration;
+    const { data } = await apiClient.get<{ data: FeeRule }>(BASE + '/' + id);
+    if (generation !== sessionGeneration || data.data?.id !== id) {
+      throw new Error('Unable to verify the requested fee rule.');
+    }
     current.value = data.data;
     return data.data;
   }
 
-  async function createRule(payload: CreateFeeRulePayload): Promise<FeeRule> {
-    const { data } = await apiClient.post<{ data: FeeRule }>('/platform/preferred-personnel-fee-rules', payload, {
-      headers: { 'Idempotency-Key': randomUuid() },
+  function createRule(payload: CreateFeeRulePayload): Promise<FeeRule> {
+    return mutate('post', BASE, { ...payload });
+  }
+
+  function approveRule(reviewed: FeeRule, reason: string): Promise<FeeRule> {
+    if (reviewed.version === null || !reviewed.capabilities.approvable) {
+      throw new Error('This fee rule cannot be approved.');
+    }
+    return mutate('post', BASE + '/' + reviewed.id + '/approve', {
+      expected_version: reviewed.version,
+      change_reason: reason,
     });
-    current.value = data.data;
-    return data.data;
   }
 
-  async function approveRule(id: string): Promise<FeeRule> {
-    const { data } = await apiClient.post<{ data: FeeRule }>(
-      `/platform/preferred-personnel-fee-rules/${id}/approve`,
-      {},
-    );
-    current.value = data.data;
-    return data.data;
+  function updateDraft(reviewed: FeeRule, payload: SupersedeFeeRulePayload): Promise<FeeRule> {
+    if (reviewed.version === null || !reviewed.capabilities.editable) {
+      throw new Error('This fee rule cannot be edited.');
+    }
+    return mutate('patch', BASE + '/' + reviewed.id, { ...payload, expected_version: reviewed.version });
   }
 
-  async function supersedeRule(id: string, payload: SupersedeFeeRulePayload): Promise<FeeRule> {
-    const { data } = await apiClient.post<{ data: FeeRule }>(
-      `/platform/preferred-personnel-fee-rules/${id}/supersede`,
-      payload,
-      { headers: { 'Idempotency-Key': randomUuid() } },
-    );
-    current.value = data.data;
-    return data.data;
+  function supersedeRule(id: string, payload: SupersedeFeeRulePayload): Promise<FeeRule> {
+    return mutate('post', BASE + '/' + id + '/supersede', { ...payload });
   }
 
-  async function cancelRule(id: string): Promise<FeeRule> {
-    const { data } = await apiClient.post<{ data: FeeRule }>(
-      `/platform/preferred-personnel-fee-rules/${id}/cancel`,
-      {},
-    );
-    current.value = data.data;
-    return data.data;
+  function cancelRule(id: string, reason: string): Promise<FeeRule> {
+    return mutate('post', BASE + '/' + id + '/cancel', { change_reason: reason });
   }
 
   return {
@@ -152,11 +193,19 @@ export const usePreferredPersonnelFeeStore = defineStore('preferredPersonnelFee'
     error,
     filterScope,
     filterStatus,
+    page,
+    lastPage,
+    reconciliationReviewLoaded,
+    reconciliationRequired,
+    retryPending,
     $reset,
+    reconcile,
+    loadForReconciliation,
     fetchRules,
     fetchRule,
     createRule,
     approveRule,
+    updateDraft,
     supersedeRule,
     cancelRule,
   };

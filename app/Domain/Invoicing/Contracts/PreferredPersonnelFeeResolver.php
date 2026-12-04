@@ -8,6 +8,7 @@ use App\Domain\Catalogue\Models\Service;
 use App\Domain\Invoicing\Services\LegacyPreferredPersonnelFeeResolver;
 use App\Domain\Invoicing\ValueObjects\PreferredPersonnelFeeResolution;
 use App\Domain\Scheduling\Models\ServiceSession;
+use Carbon\CarbonImmutable;
 
 /**
  * Resolves the preferred-personnel fee to snapshot at invoice finalization
@@ -22,5 +23,5 @@ use App\Domain\Scheduling\Models\ServiceSession;
  */
 interface PreferredPersonnelFeeResolver
 {
-    public function resolve(ServiceSession $session, Service $service): PreferredPersonnelFeeResolution;
+    public function resolve(ServiceSession $session, Service $service, ?CarbonImmutable $effectiveAt = null): PreferredPersonnelFeeResolution;
 }

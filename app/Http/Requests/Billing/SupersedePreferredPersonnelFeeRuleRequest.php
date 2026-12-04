@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
  * value-shape rules as creation; `change_reason` required. Authorization + MFA + fresh step-up are
  * enforced by the route middleware.
  */
-final class SupersedePreferredPersonnelFeeRuleRequest extends FormRequest
+class SupersedePreferredPersonnelFeeRuleRequest extends FormRequest
 {
     public function authorize(): bool
     {

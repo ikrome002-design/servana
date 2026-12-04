@@ -1622,22 +1622,26 @@ Route::prefix('platform')
             ->middleware(EnsurePermission::class.':platform.preferred_personnel_fee.manage')
             ->name('platform.preferred-personnel-fee-rules.index');
         Route::post('preferred-personnel-fee-rules', [PreferredPersonnelFeeRuleController::class, 'store'])
-            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp, EnsureIdempotentRequest::class])
+            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.preferred-personnel-fee-rules.store');
         Route::get('preferred-personnel-fee-rules/{preferredPersonnelFeeRule}', [PreferredPersonnelFeeRuleController::class, 'show'])
             ->middleware(EnsurePermission::class.':platform.preferred_personnel_fee.manage')
             ->name('platform.preferred-personnel-fee-rules.show');
+        Route::patch('preferred-personnel-fee-rules/{preferredPersonnelFeeRule}', [PreferredPersonnelFeeRuleController::class, 'edit'])
+            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
+            ->defaults(RouteClassification::KEY, $platform)
+            ->name('platform.preferred-personnel-fee-rules.edit');
         Route::post('preferred-personnel-fee-rules/{preferredPersonnelFeeRule}/approve', [PreferredPersonnelFeeRuleController::class, 'approve'])
-            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp])
+            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.preferred-personnel-fee-rules.approve');
         Route::post('preferred-personnel-fee-rules/{preferredPersonnelFeeRule}/supersede', [PreferredPersonnelFeeRuleController::class, 'supersede'])
-            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp, EnsureIdempotentRequest::class])
+            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.preferred-personnel-fee-rules.supersede');
         Route::post('preferred-personnel-fee-rules/{preferredPersonnelFeeRule}/cancel', [PreferredPersonnelFeeRuleController::class, 'cancel'])
-            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp])
+            ->middleware([EnsurePermission::class.':platform.preferred_personnel_fee.manage', $stepUp, EnsureIdempotentRequest::ATOMIC_STANDARD])
             ->defaults(RouteClassification::KEY, $platform)
             ->name('platform.preferred-personnel-fee-rules.cancel');
 

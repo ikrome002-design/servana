@@ -1063,11 +1063,30 @@ items:
     test_plan: "Red/green regression (12 tests) on the unchanged and fixed source; distinct-checker positive control (active and scheduled targets); spoofed actor fields; same user second session; idempotency replay of denial and success; factory-scheduled boundary approval; invalid-state precedence; stale in-memory model on direct action call; resolver/ledger/adjustment non-mutation; signed-out, merchant, no-MFA, stale step-up and suspended-admin boundaries; multi-process PostgreSQL race; existing Phase 20E suites; Pint; Larastan level 8; full CI Backend and Frontend sequences. B1/B2: PlatformFeeConfigurationSuccessorWorkflowTest (52 cases incl. 7 reproductions red on c3f8debf), updated maker-checker and API suites, extended race diagnostic (maker/checker, competing successors, edit vs approve, cancel vs approve, concurrent handover recovery), guard-removal negative controls, migration upgrade/rollback and populated-database upgrade, SPA review/stale-review specs, regenerated OpenAPI/api.ts with contract check, full local gates."
     proof_artifact: "docs/proof/sec-p00-01.md; docs/proof/sec-p00-01/"
     owner: "security remediation (worktree branch security/sec-p00-01-platform-fee-maker-checker, base 1fa90eb); Codex owns audit and publication"
-    completion_commit: null
-    blocks: "The F1–F4 continuation adds atomic draft replay, persisted predecessor review, append-only lifecycle evidence and stable captured-date resolution across handovers. The 2026-12-03 local verification includes the owner-approved full Vitest schedule. See docs/proof/sec-p00-01/codex-f1-f4-final.md. B3 requires continuation-head hosted CI and protected merge. B4 requires separate controlled historical review before production acceptance."
+    completion_commit: "439185af54c6299d2630b48019bc36da224d4222 (protected PR #72 merge)"
+    blocks: "B4 requires separate controlled historical review before production acceptance. B3 closed through successful run 47152437448, protected PR #72 merge, canonical main synchronization and successful main run 47165696073. The F1–F4 verification evidence is in docs/proof/sec-p00-01/codex-f1-f4-final.md."
     rollback_forward_repair: "Reviewed revert PR before production; reverting reintroduces creator self-approval. No data repair, migration or flag involved. Operational limitation: a sole administrator cannot approve their own configuration — a second, distinct authorized platform administrator must exist; no bypass is provided. B1/B2: reverting the code before production restores maker-approved supersede and multi-editor drafts; the additive columns can stay (nullable, ignored by the old code). In shared/production repair forward; the migration's down() is for isolated environments only because it would discard lineage and reviewed-version evidence."
     reviewer: "Codex independent technical audit documented in docs/proof/sec-p00-01/codex-recovery-addendum.md and docs/proof/sec-p00-01/codex-b1-b2-addendum.md"
-    status: in_progress   # Continuation-head hosted verification and protected merge pending under B3.
+    status: verified_complete   # PR #72 merged as 439185af54c6299d2630b48019bc36da224d4222. Final PR run 47152437448 and main run 47165696073 each passed five checks. B4 remains production-only.
+
+  - id: SEC-P00-02
+    classification: C1
+    gating_category: FEATURE_DELIVERY_OBLIGATION
+    scope_requirement: "Plan §§2.1, 9, 13.10, 19.3, 41, 47 and 80 Phase 20A; ADR-005; ADR-007; owner-approved §7 of the closeout instruction; SRV-BILLING-CAT-001."
+    repository_evidence: "On accepted predecessor 439185a, isolated HTTP returned 200 for maker approval and scheduled a replacement before review. The existing rule workflow is reachable through platform routes."
+    root_cause: "Approval stamped the acting user without comparing the persisted creator or an exact version. The replacement action created and approved a successor in one request and immediately superseded the original rule."
+    affected_files_tables_routes: "PreferredPersonnelFeeRule actions, resolver, controller, resource, and store; preferred_personnel_fee_rules; PATCH draft and named create, approve, supersede, and cancel routes under /api/v1/platform/preferred-personnel-fee-rules."
+    security_data_business_impact: "One authorized administrator could independently activate new preferred-personnel fee terms. A future replacement could displace a valid current rule. Testing used synthetic isolated data and determined no production impact."
+    smallest_correct_fix: "Independently approve the exact persisted draft version. Keep maker-owned editing, stable scope locking, effective-date handover, append-only audit, and atomic write replay. Preserve the existing branch read and invoice snapshots."
+    migration_impact: "One additive migration, 2026_12_03_000001, supplies nullable review and lineage metadata and PostgreSQL checks without re-attributing legacy rows."
+    test_plan: "PP-01 through PP-11 in docs/proof/sec-p00-02.md. Existing API and invoice suites plus changed-surface review, lifecycle, race, migration and browser checks."
+    proof_artifact: "docs/proof/sec-p00-02.md"
+    owner: "Servana security remediation"
+    completion_commit: null
+    blocks: "Separate protected merge and canonical synchronization before P00. Production historical attribution and snapshot review require separate controlled authorization."
+    rollback_forward_repair: "Keep review and window lineage. Use an authorized forward repair in shared environments. Run schema rollback only for isolated migration verification."
+    reviewer: "Codex technical self-review and authenticated predecessor evidence"
+    status: in_progress
 
   - id: REM-PERM-002
     classification: C1

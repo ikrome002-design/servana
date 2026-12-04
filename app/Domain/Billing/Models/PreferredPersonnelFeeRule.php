@@ -42,6 +42,12 @@ use Illuminate\Support\Str;
  * @property int|null $approved_by
  * @property Carbon|null $approved_at
  * @property string $change_reason
+ * @property int|null $version
+ * @property int|null $predecessor_id
+ * @property int|null $predecessor_revision
+ * @property int|null $window_revision
+ * @property Carbon|null $predecessor_original_end
+ * @property-read self|null $predecessor
  */
 class PreferredPersonnelFeeRule extends Model
 {
@@ -93,12 +99,37 @@ class PreferredPersonnelFeeRule extends Model
             'effective_to' => 'date',
             'status' => PreferredPersonnelFeeRuleStatus::class,
             'approved_at' => 'datetime',
+            'version' => 'integer',
+            'predecessor_revision' => 'integer',
+            'window_revision' => 'integer',
+            'predecessor_original_end' => 'date',
         ];
     }
 
     public function getRouteKeyName(): string
     {
         return 'ulid';
+    }
+
+    /** @param  array{calculation_type:string,fixed_amount_minor?:int|null,percentage_basis_points?:int|null,currency?:string|null,calculation_basis:string,effective_from:string,effective_to?:string|null,change_reason:string}  $data */
+    public function fillProposalTerms(array $data): void
+    {
+        $this->fill([
+            'calculation_type' => PreferredFeeCalculationType::from($data['calculation_type']),
+            'fixed_amount_minor' => $data['fixed_amount_minor'] ?? null,
+            'percentage_basis_points' => $data['percentage_basis_points'] ?? null,
+            'currency' => $data['currency'] ?? null,
+            'calculation_basis' => PreferredFeeCalculationBasis::from($data['calculation_basis']),
+            'effective_from' => $data['effective_from'],
+            'effective_to' => $data['effective_to'] ?? null,
+            'change_reason' => $data['change_reason'],
+        ]);
+    }
+
+    /** @return BelongsTo<self, $this> */
+    public function predecessor(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'predecessor_id');
     }
 
     /** @return BelongsTo<Service, $this> */
