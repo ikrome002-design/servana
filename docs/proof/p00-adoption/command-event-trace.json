@@ -1,0 +1,36 @@
+{
+  "requirement": "T-BE-315",
+  "authority": "Backend B OD.8 and N.3; owner closeout \u00a7\u00a72.3, 8.3 and 9",
+  "review": "Codex technical self-review within the owner-authorized recovery session",
+  "local_execution": [
+    {
+      "operation": "Git checkout, source comparison and archive byte verification",
+      "traced": "Git plumbing, safe path inventory and repository hooks; local reads and worktree delta only"
+    },
+    {
+      "operation": "Pest, Pint, generators, official binary verification and Gitleaks",
+      "traced": "Composer/package commands, direct scripts, approved test inputs and launchers; isolated demo PostgreSQL evidence and scanner fixtures"
+    },
+    {
+      "operation": "Git stage and commit",
+      "traced": "Repo pre-commit runs Gitleaks; scanned expected files, staged objects and outgoing range. Ordinary commit hooks enabled."
+    }
+  ],
+  "publication": [
+    {
+      "event": "branch push",
+      "consumer": "GitHub Actions CI triggers on pull_request or push to main. The first ordinary PR opening supplies the feature-head run."
+    },
+    {
+      "event": "pull_request opened or synchronized",
+      "consumer": "CI runs Backend, Frontend, Docker, Security and E2E. Existing workflow also exposes Sentry in its reviewed build integration."
+    },
+    {
+      "event": "protected merge to main",
+      "consumer": "Authenticated active repository rules and the same CI workflow; actual jobs and accepted tree are required in the release receipt."
+    }
+  ],
+  "bounded_inventory": "Visible active Actions workflow, repository hook, Git attributes and repository hook endpoint reviewed. No Daybreak consumer found in that bounded surface. Optional app/organization inventory is not comprehensive.",
+  "daybreak_invoked": false,
+  "authority_boundary": "Existing protections, no bypass, partner activation and deployment outside this change. Each observed action and conclusion is captured in the release receipt."
+}

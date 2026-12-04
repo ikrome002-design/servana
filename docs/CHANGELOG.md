@@ -6,7 +6,21 @@ roadmap (Plan §§79–80), which supersedes the old §27 roadmap.
 
 ## [Unreleased]
 
+### P00 — November roadmap adoption
+
+- Adopt the scoped November roadmap (P00–P10i), the paired plans, the written replacement source
+  decision, and the 34 planning rulings in [ADR-026](architecture/adr/0026-november-2026-change-set-adoption.md).
+  [P00 proof](proof/p00-adoption.md) records the work map and release gates.
+
 ### SEC-P00-02 — preferred-personnel fee rule approval
+
+PR #73 merged through ordinary protection at 07:36:45 UTC on 4 December 2026 as
+`50dcd72064d6a389a5ad113193d465d32ae7485b`. The reviewed and accepted tree is
+`9109dca3e37e989d17c1b0d70d37c93c1d287c16`. All five jobs passed on
+[the final PR head](https://github.com/ikrome002-design/servana/actions/runs/47284271771). Canonical
+main was synchronized. [Main CI](https://github.com/ikrome002-design/servana/actions/runs/47290620358)
+is recorded separately from the merge. The historical production attribution and invoice snapshot
+review remains a separate controlled requirement. See [SEC-P00-02 proof](proof/sec-p00-02.md).
 
 - Local checks passed on 4 December 2026. A separate maker and checker review the exact persisted draft version. Scheduled
   replacements preserve the current fee until the approved Nairobi date. See [the remediation

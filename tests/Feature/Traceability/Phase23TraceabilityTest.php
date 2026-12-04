@@ -156,7 +156,7 @@ const P23_UI_PHASES_UNVERIFIED = [
 const P23_UI_PHASES = [...P23_UI_PHASES_VERIFIED, ...P23_UI_PHASES_UNVERIFIED];
 
 /** Phases that exist but are NOT verified complete — the only phases a non-verified row may name. */
-const P23_UNVERIFIED_PHASES = ['20D-W', '21R-B', '21N', '25', ...P23_UI_PHASES_UNVERIFIED];
+const P23_UNVERIFIED_PHASES = ['20D-W', '21R-B', '21N', '25', 'P00', ...P23_UI_PHASES_UNVERIFIED];
 
 /**
  * The phase currently IN FLIGHT — its rows may never claim `verified_complete`, because a phase is

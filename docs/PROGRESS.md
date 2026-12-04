@@ -1,6 +1,7 @@
 # Servana — Build Progress
 
-Tracks the **active v4 roadmap (Plan §§79–80)**: Phase V (as-built verification)
+Tracks the **retained v4 roadmap (Plan §§79–80)** and the November roadmap below.
+The v4 sequence is Phase V (as-built verification)
 → R1–R7 (pre-feature remediation) → feature phases (10…25). The old §27
 "Phases 1–25" roadmap is superseded (see Plan §4 / `docs/verification/`). One
 phase = one reviewed PR. A phase is not "Done" until its acceptance criteria are
@@ -26,15 +27,26 @@ is the Phase V verification outcome (see `docs/verification/as-built-discrepanci
 | — | Laravel 11→12.62 security upgrade | **#11 (merged)** | `cbcf50c` | — | partial R1 (REM-DEP-001) — ADR/proof missing |
 | — | v3 Plan/Scope documentation | **#10 (merged)** | `e8681f6` | — | confirmed |
 
+## November roadmap
+
+P00 records the owner-approved November adoption in [ADR-026](architecture/adr/0026-november-2026-change-set-adoption.md)
+and [the acceptance proof](proof/p00-adoption.md). Source and governance history are preserved.
+Protected publication and synchronized-main verification complete the lifecycle. P01 public shell
+(BE-01) is the next backend phase after that verification. The v4 and corrective UI programme
+records below continue to track their existing work and production obligations.
+
 ## Active v4 roadmap
 
 ### SEC-P00-02 — preferred-personnel fee rule approval
 
-Local checks completed on 4 December 2026. The separate preferred-personnel remediation awaits
-protected release. Plan §§13.10, 19.3 and 47 govern the affected lifecycle. The baseline failures
-and local results are recorded in
-[SEC-P00-02 proof](proof/sec-p00-02.md). The old Phase 20A rows below retain the historical PR #35
-receipt. Overall historical feature acceptance remains incomplete.
+PR #73 merged through ordinary protection at 07:36:45 UTC on 4 December 2026 as
+`50dcd72064d6a389a5ad113193d465d32ae7485b`. The reviewed and accepted tree is
+`9109dca3e37e989d17c1b0d70d37c93c1d287c16`. All five jobs passed on
+[the final PR head](https://github.com/ikrome002-design/servana/actions/runs/47284271771). Canonical
+main was synchronized. [Main CI](https://github.com/ikrome002-design/servana/actions/runs/47290620358)
+is recorded separately from the merge. The historical production attribution and invoice snapshot
+review remains a separate controlled requirement. See [SEC-P00-02 proof](proof/sec-p00-02.md).
+The old Phase 20A rows retain the historical PR #35 receipt. Overall feature acceptance remains incomplete.
 
 ### SEC-P00-01 — platform-fee configuration maker/checker remediation
 

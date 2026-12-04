@@ -71,6 +71,9 @@ Since Phase UI-00 the matrix also models the **corrective UI programme** (`UI-00
 independently of the backend roadmap, and a UI requirement deferred to a later UI phase names that
 phase exactly, so it can never become an unowned promise.
 
+P00 records ADR-026 using `architecture_adopted`. Later implementation and activation belong
+to the owning work packages in the [November dependency matrix](../proof/p00-adoption/requirement-dependency-matrix.csv).
+
 ## 4. Screen inventory
 
 The companion guard is

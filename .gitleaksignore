@@ -85,3 +85,7 @@ e6afe832fa9b45c4f452bcd43e19338ac87bfd9a:resources/spa/src/design-system/tokens.
 # Exact immutable introducing-commit fingerprint; no rule/path/entropy suppression.
 # Normal merge preserves this commit; product-owner aesthetic approval remains separate.
 135b05db4a3cf8a4dd6b87d60719f84930a9472f:resources/spa/src/design-system/tokens.generated.ts:generic-api-key:13
+
+# ADR-026: exact introducing-commit fingerprint for the pinned Backend plan.
+# Line 162 lists application modules PlatformAccess and Integrations/Wallet.
+ea041b8035657f31c7907956d6dd174390afd764:Servana_Backend_Software_Development_Plan.md:generic-api-key:162

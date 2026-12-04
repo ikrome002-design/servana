@@ -19,7 +19,7 @@ every task and the complete active phase before implementation.
   PHP 8.3 · Vue 3 + TypeScript + Pinia · Tailwind CSS · PostgreSQL 16 · Redis 7 ·
   Meilisearch · S3-compatible storage · Docker · GitHub Actions. **No jQuery.
   Ever.** (Upgraded from Laravel 11 in PR #11; do not call any version "LTS".)
-- **Auth model:** Magic Link only, for all users (Plan §9). No passwords exist.
+- **Current auth model:** Magic Link only, for all users (Plan §9). No passwords exist.
 - **Currency/time:** KES as integer minor units; timestamps UTC; business-day
   logic in `Africa/Nairobi`.
 
@@ -59,6 +59,21 @@ material.
 > ADR-025), navigation placement, light-mode default, fixed footer, and
 > UI-00 … UI-17 phase ownership — is in `CLAUDE.md` §3A. Read it before any
 > frontend, role-host, landing-page, navigation, or design-system task.
+
+## 2A. November change set (ADR-026)
+
+For the November changes, follow the owner's approved replacement source and OD16, then the paired
+`Servana_Backend_Software_Development_Plan.md` and `Servana_Frontend_Software_Development_Plan.md`.
+[ADR-026](docs/architecture/adr/0026-november-2026-change-set-adoption.md) records this scoped
+authority and the canonical P00–P10i ordering. The retained v4 Plan, Scope, approved ADRs, and
+role-specific UI authority govern existing behavior outside an approved change. Sections 5 and 9
+govern implementation and approval in the owning phase.
+
+P00 adopts the documents and their dependencies. P01 is the next November backend phase after
+protected P00 acceptance and requires its own authority. Legacy reports 00–07 and `SRV-P00-T01` are
+historical. The IDE uses the one registered canonical checkout, which is discoverable from Git.
+The old Windows checkout is historical. See the [ADR index](docs/architecture/adr/README.md)
+and [P00 proof](docs/proof/p00-adoption.md).
 
 ## 3. Project Document Map
 
