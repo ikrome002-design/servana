@@ -27,7 +27,7 @@ sections before every task and the complete active phase before implementation.
   billing collections are Wallet-orchestrated (Plan §9 rule 20; `NoDirectProviderIntegrationTest`).
   Merchant-client **`mpesa_offline`** payment-method terminology (Phase 18A) is legitimate
   and unrelated to platform billing provider integration.
-- **Auth model:** Magic Link only, for all users (Plan §9). No passwords exist.
+- **Current auth model:** Magic Link only, for all users (Plan §9). No passwords exist.
 - **Currency/time:** KES as integer minor units; timestamps UTC; business-day
   logic in `Africa/Nairobi`.
 
@@ -66,6 +66,21 @@ material.
    replaces, or competes with the Development Plan
 9. `docs/brand/Servana Brand Identity.md` — colors, typography, tone, logo
    usage
+
+## 2A. November change set (ADR-026)
+
+For the November changes, follow the owner's approved replacement source and OD16, then the paired
+`Servana_Backend_Software_Development_Plan.md` and `Servana_Frontend_Software_Development_Plan.md`.
+[ADR-026](docs/architecture/adr/0026-november-2026-change-set-adoption.md) records this scoped
+authority and the canonical P00–P10i ordering. The retained v4 Plan, Scope, approved ADRs, and
+role-specific UI authority govern existing behavior outside an approved change. Sections 5 and 9
+govern implementation and approval in the owning phase.
+
+P00 adopts the documents and their dependencies. P01 is the next November backend phase after
+protected P00 acceptance and requires its own authority. Legacy reports 00–07 and `SRV-P00-T01` are
+historical. The IDE uses the one registered canonical checkout, which is discoverable from Git.
+The old Windows checkout is historical. See the [ADR index](docs/architecture/adr/README.md)
+and [P00 proof](docs/proof/p00-adoption.md).
 
 ## 3. Project Document Map
 
@@ -228,10 +243,9 @@ Test result · Proof of resolution · Remaining risk.
   15A…25, §80). The pre-feature gate (§5.4) is **closed and satisfied** (all
   PRE_FEATURE_REMEDIATION items `verified_complete`). One phase = one reviewed
   branch/PR. Do not start Phase 20D-W until External Gate W (§80.2) is open.
-- Backend roadmap position: Phase **24 is verified_complete** (PR #49 merged as
-  `db3827b`). Phase **25** (deployment) is the only remaining backend phase and
-  needs its own authorization. Phases **20D-W**, **21R-B**, **21N** stay blocked
-  behind Gate W.
+- Retained v4 roadmap: Phase **24 is verified_complete** (PR #49, `db3827b`).
+  Phase **25** (deployment) needs its own authorization. Phases **20D-W**, **21R-B**,
+  and **21N** stay behind Gate W. The November work follows §2A and Backend chapter L.
 - The **corrective UI programme (UI-00 … UI-17, §3A)** runs against the UI/UX
   plan and is sequenced independently of the backend roadmap. Execute UI phases
   strictly in order; one UI phase = one branch = one reviewed PR = one proof

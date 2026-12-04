@@ -1,0 +1,176 @@
+{
+  "phase": "P00",
+  "admission": "local scope complete; normal exact-head hosted verification and protected merge required",
+  "local": {
+    "environment": "PHP 8.3.35, Laravel 12.74.0, Node 20.20.2, isolated PostgreSQL 16.14, real Git witness and .github inputs",
+    "style": {
+      "files": 2,
+      "exit": 0
+    },
+    "command": "php artisan test on affected documentary, parity, dependency failure, shell and existing session suites; complete class names below",
+    "documentary": {
+      "tests": 154,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "assertions": 7011,
+      "classes": [
+        "Tests\\Feature\\Api\\OpenApiContractTest",
+        "Tests\\Feature\\Api\\OpenApiTypeParityTest",
+        "Tests\\Feature\\Api\\ReadinessDependencyFailureTest",
+        "Tests\\Feature\\Auth\\PermissionMatrixCatalogueCompletenessTest",
+        "Tests\\Feature\\Auth\\PermissionMatrixParityTest",
+        "Tests\\Feature\\Auth\\PermissionMatrixPlanMetadataParityTest",
+        "Tests\\Feature\\Auth\\PermissionTypeScriptParityTest",
+        "Tests\\Feature\\Auth\\SessionLifecycleTest",
+        "Tests\\Feature\\Content\\LegalContentVerbatimTest",
+        "Tests\\Feature\\Content\\Ui05GeneratedArtifactStalenessTest",
+        "Tests\\Feature\\Docs\\NovemberAdoptionContractTest",
+        "Tests\\Feature\\Docs\\Ui07NavigationContractTest",
+        "Tests\\Feature\\Docs\\UiSourceContractTest",
+        "Tests\\Feature\\Hosts\\AccountHostShellContractTest",
+        "Tests\\Feature\\Hosts\\Ui17ShellCriticalPathTest",
+        "Tests\\Feature\\Infrastructure\\RuntimeParityTest",
+        "Tests\\Feature\\Security\\NoDirectProviderIntegrationTest",
+        "Tests\\Feature\\SmokeTest",
+        "Tests\\Feature\\Traceability\\Phase23TraceabilityTest"
+      ]
+    },
+    "git_checks": [
+      "LegalContentVerbatimTest real git status guard",
+      "Ui05GeneratedArtifactStalenessTest real git status guard"
+    ],
+    "canary": "unchanged before and after; wrong and absent database credentials rejected",
+    "native_node_generators": [
+      {
+        "check": "content",
+        "exit": 0
+      },
+      {
+        "check": "assets",
+        "exit": 0
+      },
+      {
+        "check": "source-inventory",
+        "exit": 0
+      },
+      {
+        "check": "navigation",
+        "exit": 0
+      },
+      {
+        "check": "ui05-controls",
+        "exit": 0
+      },
+      {
+        "check": "ui07-controls",
+        "exit": 0
+      },
+      {
+        "check": "openapi",
+        "exit": 0
+      },
+      {
+        "check": "design-tokens",
+        "exit": 0
+      }
+    ],
+    "native_invalid_input_controls": {
+      "UI-05": 17,
+      "UI-07": 24
+    },
+    "p00_controls": {
+      "expected_failures": [
+        "pinned plan drift",
+        "proposed key grant",
+        "missing FE-22 row",
+        "missing DEC-34"
+      ],
+      "restored_baseline": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "assertions": 170,
+        "classes": [
+          "Tests\\Feature\\Docs\\NovemberAdoptionContractTest"
+        ]
+      }
+    },
+    "route_inventory": {
+      "laravel_routes": 376,
+      "api_v1": 367,
+      "me": [
+        {
+          "method": "GET|HEAD",
+          "uri": "api/v1/me",
+          "name": "me"
+        }
+      ]
+    }
+  },
+  "reuse": {
+    "condition": "Verified equal tracked runtime, migration, package-lock and contract inputs against protected SEC-P00-02 base",
+    "reused": [
+      "Laravel/PHPStan and Pint on unchanged application source",
+      "complete existing backend behavior suite except re-executed local surface",
+      "resource-bounded full frontend suite and native Vite build",
+      "same locked dependency audit inputs",
+      "separate scanner/storage/Playwright evidence on unchanged behavior"
+    ],
+    "actual_prior_local": {
+      "pest": 3747,
+      "classified_skips": 14,
+      "assertions": 53861,
+      "vitest_files": 155,
+      "vitest_cases": 1486,
+      "vitest_max_workers": 1,
+      "browser_cases": 35
+    },
+    "hosted_p00": "normal default workflow on the exact P00 PR and accepted main is required independently"
+  },
+  "failure_history": {
+    "original": "3,086 passed, 15 skipped, 15 failed on a historical export; partial 8/8 and 17/18 follow-ups. Two Git-dependent assertions were manually checked",
+    "current_recovered": [
+      "A slow private source-volume clone was stopped; exact source uses a read-only private C: bind with the real Git witness",
+      "A first read-only mount lacked the PHPUnit cache mountpoint and a first shell comparison used CRLF; both private fixture issues corrected",
+      "ADR heading format and an extra blank line in the recovered guard failed actual targeted checks, then corrected",
+      "Fixture-only warning from missing environment marker resolved with an empty private file; test settings and evidence preserved"
+    ]
+  },
+  "classified_unexecuted": "Future BE-01 and FE specifications, partner/production behavior and controlled historical data reviews",
+  "receipts": [
+    {
+      "file": "documentary.log",
+      "sha256": "5637f51ae94f1cb2b267a0fd9861963d654e0ac6dc7053ee16df72bda1bfc7b0"
+    },
+    {
+      "file": "documentary.junit.xml",
+      "sha256": "55e712fb9c3f102b04758e1b3d14038cd4556f6b9f57b8d2bf952e48ae5b386f"
+    },
+    {
+      "file": "native-gate-results.json",
+      "sha256": "603dfc3fa0e0e4977a2d2b7b1d58b47b120f757dc4d7e9b1060072650712205a"
+    },
+    {
+      "file": "native-ui05-controls.log",
+      "sha256": "4a8f5174c76061fc1317c907270d10c3aa97a9b223ba622229f98c4d1b51b577"
+    },
+    {
+      "file": "native-ui07-controls.log",
+      "sha256": "f56310cec261237d43cc862b3ca64d07e60a966ebbfdaa03dc169d71b67e07bc"
+    },
+    {
+      "file": "control-suite.log",
+      "sha256": "8510c1c2c4c2a08a18dce612f840abbb83564d49726b046c82f98a7d050771b5"
+    },
+    {
+      "file": "control-restored.junit.xml",
+      "sha256": "bdd79cb47769a8f13cf4a7874e96275ed21ec6614b6a8b8699746eb7bdac076d"
+    },
+    {
+      "file": "route-count.json",
+      "sha256": "b38f42f9264b372d0e358009f8051ddc81e5cd74853f35a479593ceafb39b6a0"
+    }
+  ]
+}

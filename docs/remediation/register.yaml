@@ -1082,11 +1082,11 @@ items:
     test_plan: "PP-01 through PP-11 in docs/proof/sec-p00-02.md. Existing API and invoice suites plus changed-surface review, lifecycle, race, migration and browser checks."
     proof_artifact: "docs/proof/sec-p00-02.md"
     owner: "Servana security remediation"
-    completion_commit: null
-    blocks: "Separate protected merge and canonical synchronization before P00. Production historical attribution and snapshot review require separate controlled authorization."
+    completion_commit: "50dcd72064d6a389a5ad113193d465d32ae7485b (protected PR #73 merge)"
+    blocks: "Protected merge and canonical synchronization verified. Exact PR run 47284271771 passed all five jobs. Main run 47290620358 is tracked in the release receipt. Production historical attribution and snapshot review require separate controlled authorization."
     rollback_forward_repair: "Keep review and window lineage. Use an authorized forward repair in shared environments. Run schema rollback only for isolated migration verification."
     reviewer: "Codex technical self-review and authenticated predecessor evidence"
-    status: in_progress
+    status: verified_complete
 
   - id: REM-PERM-002
     classification: C1

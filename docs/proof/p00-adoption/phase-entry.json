@@ -1,0 +1,92 @@
+{
+  "phase": "P00",
+  "source_status": "owner_planning_adoption_protected_release_required",
+  "original_capture": {
+    "historical_pin": "1cf4ea979878a23c101f204c587762ff2bde2a154d7cd497403d1d94d079f766",
+    "original_manifest_order": "1cf4ea979878a23c101f204c587762ff2bde2a154d7cd497403d1d94d079f766",
+    "original_byte_sort": "418265310087c2afeb0e3ad0bc191c8e5922cd3a2dabc547438d010eaff7b570",
+    "current_manifest_order": "071b98d824bee363b485b3ce8e9021c58459830c49a96a62b0335baff02f2c91",
+    "current_byte_sort": "a9ee16bae29dd09961e53d2e08294f6dda397b11dd3fb6f8d2af4e933e5ef8be",
+    "current_carrier": "de31a4cddff209a8c226d784954091caad116020e0027e5f0fe6dacfcb0f77a8"
+  },
+  "base": {
+    "commit": "50dcd72064d6a389a5ad113193d465d32ae7485b",
+    "tree": "9109dca3e37e989d17c1b0d70d37c93c1d287c16",
+    "predecessor_prs": [
+      70,
+      71,
+      72,
+      73
+    ],
+    "pr_73_final_head": "cc4ebf1a755db3b2d62781a89dccaef76441be6f",
+    "pr_73_final_run": 47284271771,
+    "pr_73_push_run": 47290620358
+  },
+  "scope": {
+    "change_rows": 80,
+    "backend_work": 26,
+    "frontend_work": 22,
+    "future_tests_executed": false
+  },
+  "row_00_3": {
+    "owner_authority": "closeout \u00a78.1",
+    "work": [
+      "SRV-BE-06",
+      "SRV-BE-18"
+    ],
+    "phase": [
+      "P04",
+      "P10c"
+    ],
+    "tests": [
+      "T-BE-061",
+      "T-BE-180"
+    ],
+    "decisions": [
+      "DEC-07",
+      "DEC-10"
+    ]
+  },
+  "invariant_inputs": [
+    {
+      "path": "Servana Software Development Plan.md",
+      "sha256": "a43bc8cafdeaee317fcb37c2326a927413e61de826e3f724c462abdf3f837a13"
+    },
+    {
+      "path": "Servana Project Scope.md",
+      "sha256": "c2ebeb30ca04a146597ab3ad8de8b4b880b877c80f9da972f39f9ce0b08b0ba0"
+    },
+    {
+      "path": "Servana_Role_Specific_UI_UX_Subdomain_Software_Development_Plan.md",
+      "sha256": "2cea4ddded905b634a2f5a9d7739ba421b227304ba681dbee5b710e5782e7903"
+    },
+    {
+      "path": "docs/auth/permission-matrix.yaml",
+      "sha256": "36495dfc8f7d25aff3cb7fe4b7ab5b213188c7d3801e667177ca642a7749e432"
+    },
+    {
+      "path": "docs/api/openapi.json",
+      "sha256": "fec0ebb1d42d7fb4dc907bf215d66c5479fdc1d852f16e1f46e33b4b44f3a70d"
+    },
+    {
+      "path": "docs/frontend/navigation/servana-user-account-navigation-map.yaml",
+      "sha256": "0c41d07895d820e90f68fff3c6523ef954605945438828659006ff8bfddece60"
+    },
+    {
+      "path": "routes/api.php",
+      "sha256": "ca68110ad7417f58b7ac22fa41f2a2b3d8bf15a89af5bfb52c5598ec3c34bc3a"
+    },
+    {
+      "path": "routes/web.php",
+      "sha256": "2c7b2edbef8d3c5a7af43907dba3c370f1e5444d04cc1eb710179710d70c8af3"
+    },
+    {
+      "path": "composer.lock",
+      "sha256": "dcf6adb2fade31b8e7ba3d9b2e0bf2eb25d9f192418b36d02618b56699aa47a5"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "a75a9c99270227fbf63d39cedd2386d9acbcd39cfb05b25b172e8406d709df69"
+    }
+  ]
+}
