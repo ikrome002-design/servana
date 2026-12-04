@@ -17,6 +17,7 @@ final readonly class ResolvedPreferredFee
     public function __construct(
         public ?int $amountMinor,
         public ?PreferredFeeCalculationType $type,
+        public ?string $currency = null,
     ) {}
 
     public static function none(): self
@@ -24,9 +25,9 @@ final readonly class ResolvedPreferredFee
         return new self(null, null);
     }
 
-    public static function fixed(int $amountMinor): self
+    public static function fixed(int $amountMinor, string $currency): self
     {
-        return new self($amountMinor, PreferredFeeCalculationType::FixedAmount);
+        return new self($amountMinor, PreferredFeeCalculationType::FixedAmount, $currency);
     }
 
     public static function percentage(int $amountMinor): self

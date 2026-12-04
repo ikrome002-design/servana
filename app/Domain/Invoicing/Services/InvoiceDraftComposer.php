@@ -15,6 +15,7 @@ use App\Domain\Invoicing\Models\InvoiceItem;
 use App\Domain\Scheduling\Enums\ServiceSessionStatus;
 use App\Domain\Scheduling\Models\ServiceSession;
 use App\Enums\Currency;
+use Carbon\CarbonImmutable;
 
 /**
  * Shared draft-composition logic for {@see CreateInvoiceDraft}
@@ -48,6 +49,7 @@ final class InvoiceDraftComposer
         $currency = Currency::KES;
         $currencyResolved = false;
         $lineTotals = [];
+        $preferredFeeEffectiveAt = CarbonImmutable::now();
 
         foreach ($sessions as $session) {
             /** @var ServiceSession $locked */
@@ -79,7 +81,7 @@ final class InvoiceDraftComposer
                 throw InvoiceSourceException::inconsistentSources();
             }
 
-            $fee = $this->preferredFee->resolve($locked, $service);
+            $fee = $this->preferredFee->resolve($locked, $service, $preferredFeeEffectiveAt);
             $unitPrice = (int) $service->price_minor;
 
             $item = new InvoiceItem([

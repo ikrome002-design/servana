@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Invoicing\Services;
 
 use App\Domain\Billing\Enums\PreferredFeeCalculationType;
+use App\Domain\Billing\Exceptions\BillingStateException;
 use App\Domain\Billing\Queries\ResolveEffectivePreferredPersonnelFee;
 use App\Domain\Catalogue\Models\Service;
 use App\Domain\Invoicing\Contracts\PreferredPersonnelFeeResolver;
@@ -34,7 +35,7 @@ final class RuleBasedPreferredPersonnelFeeResolver implements PreferredPersonnel
         private readonly ResolveEffectivePreferredPersonnelFee $resolveEffective,
     ) {}
 
-    public function resolve(ServiceSession $session, Service $service): PreferredPersonnelFeeResolution
+    public function resolve(ServiceSession $session, Service $service, ?CarbonImmutable $effectiveAt = null): PreferredPersonnelFeeResolution
     {
         if ($session->preferred_personnel_honored === null) {
             return PreferredPersonnelFeeResolution::notRequested();
@@ -50,9 +51,13 @@ final class RuleBasedPreferredPersonnelFeeResolver implements PreferredPersonnel
 
         $resolved = $this->resolveEffective->resolve(
             (int) $service->id,
-            CarbonImmutable::now('Africa/Nairobi'),
+            $effectiveAt ?? CarbonImmutable::now(),
             $basisMinor,
         );
+
+        if ($resolved->type === PreferredFeeCalculationType::FixedAmount && $resolved->currency !== $service->currency) {
+            throw BillingStateException::preferredFeeCurrencyMismatch();
+        }
 
         return match ($resolved->type) {
             PreferredFeeCalculationType::FixedAmount => PreferredPersonnelFeeResolution::ruleFixed((int) $resolved->amountMinor),

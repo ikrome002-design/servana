@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * Authorization + MFA + fresh step-up are enforced by the route middleware; the controller authorizes
  * via the policy. The request never accepts `status`, `approved_by`, or any authoritative field.
  */
-final class ChangeReasonRequest extends FormRequest
+class ChangeReasonRequest extends FormRequest
 {
     public function authorize(): bool
     {

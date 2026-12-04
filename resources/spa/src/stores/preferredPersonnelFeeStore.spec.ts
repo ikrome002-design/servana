@@ -24,6 +24,9 @@ const rule = {
   effective_from: '2026-07-10',
   effective_to: null,
   status: 'draft',
+  version: 1,
+  predecessor_id: null, comparison_rule_id: null,
+  capabilities: { approvable: true, editable: false, supersedable: false, cancellable: true },
   approved_at: null,
   change_reason: 'launch default',
 };
@@ -33,6 +36,7 @@ describe('preferredPersonnelFeeStore', () => {
     setActivePinia(createPinia());
     get.mockReset();
     post.mockReset();
+    sessionStorage.removeItem('servana:preferred-personnel-fee-pending');
   });
 
   it('classifies terminal statuses (no further controls)', () => {
@@ -76,7 +80,7 @@ describe('preferredPersonnelFeeStore', () => {
   });
 
   it('supersedes via a named action with an idempotency key (never edits in place)', async () => {
-    post.mockResolvedValueOnce({ data: { data: { ...rule, id: '01NEW', status: 'scheduled' } } });
+    post.mockResolvedValueOnce({ data: { data: { ...rule, id: '01NEW', predecessor_id: rule.id } } });
     const store = usePreferredPersonnelFeeStore();
     await store.supersedeRule('01FEE', {
       calculation_type: 'percentage',
@@ -95,9 +99,29 @@ describe('preferredPersonnelFeeStore', () => {
   it('approves and cancels via named actions', async () => {
     post.mockResolvedValue({ data: { data: rule } });
     const store = usePreferredPersonnelFeeStore();
-    await store.approveRule('01FEE');
-    await store.cancelRule('01FEE');
-    expect(post).toHaveBeenCalledWith('/platform/preferred-personnel-fee-rules/01FEE/approve', {});
-    expect(post).toHaveBeenCalledWith('/platform/preferred-personnel-fee-rules/01FEE/cancel', {});
+    await store.approveRule(rule, 'Checked the exact version.');
+    await store.cancelRule('01FEE', 'Withdraw this proposal.');
+    expect(post).toHaveBeenCalledWith(
+      '/platform/preferred-personnel-fee-rules/01FEE/approve',
+      { expected_version: 1, change_reason: 'Checked the exact version.' },
+      { headers: { 'Idempotency-Key': expect.any(String) } },
+    );
+    expect(post).toHaveBeenCalledWith(
+      '/platform/preferred-personnel-fee-rules/01FEE/cancel',
+      { change_reason: 'Withdraw this proposal.' },
+      { headers: { 'Idempotency-Key': expect.any(String) } },
+    );
+  });
+
+  it('keeps the same key and reviewed version after an uncertain response', async () => {
+    post.mockRejectedValueOnce({ isAxiosError: true, response: { status: 503 } })
+      .mockResolvedValueOnce({ data: { data: { ...rule, status: 'active' } } });
+    const store = usePreferredPersonnelFeeStore();
+
+    await expect(store.approveRule(rule, 'Review complete.')).rejects.toThrow('The result is unknown');
+    await expect(store.approveRule({ ...rule, version: 2 }, 'Review complete.')).rejects.toThrow('unresolved');
+    expect(post).toHaveBeenCalledTimes(1);
+    await store.approveRule(rule, 'Review complete.');
+    expect(post.mock.calls[1]).toEqual(post.mock.calls[0]);
   });
 });

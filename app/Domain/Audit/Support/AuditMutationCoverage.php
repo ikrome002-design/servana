@@ -276,8 +276,9 @@ final class AuditMutationCoverage
         'platform.plan-prices.cancel' => ['subscription_plan_price.cancelled'],
         'platform.plans.entitlements.update' => ['plan_entitlement.updated'],
         'platform.preferred-personnel-fee-rules.store' => ['preferred_personnel_fee_rule.created'],
-        'platform.preferred-personnel-fee-rules.approve' => ['preferred_personnel_fee_rule.approved'],
-        'platform.preferred-personnel-fee-rules.supersede' => ['preferred_personnel_fee_rule.superseded'],
+        'platform.preferred-personnel-fee-rules.edit' => ['preferred_personnel_fee_rule.edited'],
+        'platform.preferred-personnel-fee-rules.approve' => ['preferred_personnel_fee_rule.approved', 'preferred_personnel_fee_rule.superseded'],
+        'platform.preferred-personnel-fee-rules.supersede' => ['preferred_personnel_fee_rule.proposed'],
         'platform.preferred-personnel-fee-rules.cancel' => ['preferred_personnel_fee_rule.cancelled'],
         // Phase 20C — promotional discounts (approve of a current window also activates).
         'platform.promotional-discounts.store' => ['promotion.created'],

@@ -4,40 +4,40 @@ declare(strict_types=1);
 
 namespace App\Domain\Billing\Actions;
 
-use App\Domain\Audit\Contracts\AuditRecorder;
 use App\Domain\Audit\Enums\AuditEvent;
-use App\Domain\Billing\Enums\PreferredPersonnelFeeRuleStatus;
-use App\Domain\Billing\Models\PreferredPersonnelFeeRule;
-use App\Domain\Billing\Services\PreferredPersonnelFeeRuleStateMachine;
+use App\Domain\Billing\Enums\PreferredPersonnelFeeRuleStatus as Status;
+use App\Domain\Billing\Exceptions\BillingStateException;
+use App\Domain\Billing\Models\PreferredPersonnelFeeRule as FeeRule;
+use App\Domain\Billing\Services\PreferredPersonnelFeeRuleHandover as Handover;
+use App\Domain\Billing\Support\PreferredPersonnelFeeRuleAudit as RuleAudit;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Cancel a not-yet-effective preferred-personnel fee rule (Plan §13.10, §47; Phase 20A). Only a
- * `draft` or `scheduled` rule may be cancelled (an `active` rule is superseded, never cancelled) —
- * the state machine rejects any other transition with 422. Platform-governed (MFA + fresh step-up).
- * Audits `preferred_personnel_fee_rule.cancelled`.
- */
 final class CancelPreferredPersonnelFeeRule
 {
-    public function __construct(
-        private readonly AuditRecorder $audit,
-        private readonly PreferredPersonnelFeeRuleStateMachine $stateMachine,
-    ) {}
+    public function __construct(private readonly Handover $handover) {}
 
-    public function handle(PreferredPersonnelFeeRule $rule, User $actor): PreferredPersonnelFeeRule
+    public function handle(FeeRule $rule, User $actor, string $reason): FeeRule
     {
-        return DB::transaction(function () use ($rule, $actor): PreferredPersonnelFeeRule {
-            $locked = PreferredPersonnelFeeRule::query()->whereKey($rule->id)->lockForUpdate()->firstOrFail();
+        $this->handover->authorize($actor);
 
-            $this->stateMachine->ensure($locked->status, PreferredPersonnelFeeRuleStatus::Cancelled);
+        return DB::transaction(function () use ($rule, $actor, $reason): FeeRule {
+            $locked = $this->handover->lock($rule);
+            $approvedSchedule = $locked->status === Status::Scheduled && $locked->version !== null;
+            if ($approvedSchedule && $locked->effective_from->toDateString() <= Handover::today()) {
+                throw BillingStateException::invalidTransition('preferred-personnel fee rule', Status::Active->value, Status::Cancelled->value);
+            }
 
-            $locked->status = PreferredPersonnelFeeRuleStatus::Cancelled;
-            $locked->save();
+            $before = RuleAudit::terms($locked);
+            $predecessor = $this->handover->predecessor($locked);
+            $predecessorBefore = $predecessor === null ? null : RuleAudit::terms($predecessor);
+            $this->handover->transition($locked, Status::Cancelled);
 
-            $this->audit->record(AuditEvent::PreferredPersonnelFeeRuleCancelled, $actor, null, null, $locked, [
-                'rule_id' => $locked->ulid,
-            ]);
+            if ($approvedSchedule && $predecessor !== null) {
+                $this->handover->restorePredecessor($predecessor, $locked);
+            }
+
+            $this->handover->record(AuditEvent::PreferredPersonnelFeeRuleCancelled, $locked, $actor, $reason, $before, $predecessor, $predecessorBefore);
 
             return $locked;
         });

@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import axios from 'axios';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import SvButton from '@/components/ui/SvButton.vue';
 import SvTextInput from '@/components/ui/SvTextInput.vue';
 import SvDialog from '@/components/ui/SvDialog.vue';
 import SvSelect from '@/components/ui/SvSelect.vue';
 import SvStateBoundary from '@/components/ui/SvStateBoundary.vue';
 import SvTextArea from '@/components/ui/SvTextArea.vue';
+import { BillingMutationIntentError } from '@/composables/useIdempotentBillingMutation';
+import { useAuthStore } from '@/stores/authStore';
 import { useCan } from '@/composables/useCan';
 import { useNotificationStore } from '@/stores/notificationStore';
-import { formatDateTime } from '@/utils/dates';
 import {
   FEE_CALCULATION_BASES,
   FEE_CALCULATION_TYPES,
@@ -20,23 +21,46 @@ import {
   type FeeRule,
 } from '@/stores/preferredPersonnelFeeStore';
 
-// Phase 20A — preferred-personnel fee rules (platform administration). Read/manage require
-// `platform.preferred_personnel_fee.manage`; create/approve/supersede/cancel need a fresh
-// step-up (server-enforced). Active monetary terms are immutable — a change SUPERSEDES with a
-// new version. Fixed and percentage are mutually exclusive; platform_default forbids a
-// service, service scope requires one. Only draft/scheduled rules may be cancelled.
 const store = usePreferredPersonnelFeeStore();
 const notifications = useNotificationStore();
 const { can } = useCan();
+const auth = useAuthStore();
 
 const canManage = computed(() => can('platform.preferred_personnel_fee.manage'));
 
-type Mode = 'create' | 'supersede';
+type Mode = 'create' | 'supersede' | 'edit';
 const modalOpen = ref(false);
 const mode = ref<Mode>('create');
-const supersedeTarget = ref<FeeRule | null>(null);
+const formTarget = ref<FeeRule | null>(null);
 const cancelTarget = ref<FeeRule | null>(null);
 const actionError = ref<string | null>(null);
+const reason = ref('');
+const reviewTarget = ref<string | null>(null);
+const reviewed = ref<FeeRule | null>(null);
+const predecessor = ref<FeeRule | null>(null);
+const reviewLoading = ref(false);
+let reviewRequest = 0;
+const submitting = ref(false);
+const actionsLocked = computed(() => store.retryPending || store.reconciliationRequired || submitting.value);
+const canClose = computed(() => !store.retryPending && !submitting.value);
+const canApprove = computed(() => canManage.value && !reviewLoading.value && reviewed.value?.capabilities.approvable === true
+  && (reviewed.value.comparison_rule_id === null || predecessor.value?.id === reviewed.value.comparison_rule_id));
+const reviewRows = [
+  { key: 'Scope', read: (rule: FeeRule) => rule.scope === 'service' ? 'Service' : 'Platform default' },
+  { key: 'Service ID', read: (rule: FeeRule) => rule.service_id ?? 'All services without an applicable service rule' },
+  { key: 'Calculation type', read: (rule: FeeRule) => rule.calculation_type === 'fixed_amount' ? 'Fixed amount' : 'Percentage' },
+  { key: 'Amount or rate', read: (rule: FeeRule) => terms(rule) },
+  { key: 'Basis', read: (rule: FeeRule) => rule.calculation_basis === 'service_item_net_amount' ? 'Service item net amount' : 'Service item gross amount' },
+  { key: 'Effective from', read: (rule: FeeRule) => rule.effective_from },
+  { key: 'Effective until (exclusive)', read: (rule: FeeRule) => rule.effective_to ?? 'Open-ended' },
+  { key: 'Version', read: (rule: FeeRule) => rule.version ?? 'Legacy' },
+];
+
+watch(() => [auth.user?.id, auth.membership?.id, canManage.value], () => {
+  clearReview();
+  cancelTarget.value = null;
+  modalOpen.value = false;
+}, { flush: 'sync' });
 
 const form = reactive({
   calculation_type: 'fixed_amount',
@@ -99,16 +123,33 @@ function resetForm(): void {
 
 function openCreate(): void {
   mode.value = 'create';
-  supersedeTarget.value = null;
+  formTarget.value = null;
   resetForm();
   modalOpen.value = true;
 }
 
-function openSupersede(rule: FeeRule): void {
-  mode.value = 'supersede';
-  supersedeTarget.value = rule;
+async function openTerms(rule: FeeRule, nextMode: 'supersede' | 'edit'): Promise<void> {
+  if (actionsLocked.value) return;
+  actionError.value = null;
+  try {
+    const persisted = await store.fetchRule(rule.id);
+    if (!(nextMode === 'edit' ? persisted.capabilities.editable : persisted.capabilities.supersedable)) {
+      throw new BillingMutationIntentError('This fee rule has changed. Refresh the list to continue.');
+    }
+    openTermsForm(persisted, nextMode);
+  } catch (error) {
+    notifications.addToast({ type: 'error', message: message(error, 'Unable to load fee rule terms.') });
+  }
+}
+
+function openTermsForm(rule: FeeRule, nextMode: 'supersede' | 'edit'): void {
+  mode.value = nextMode;
+  formTarget.value = rule;
   resetForm();
-  // Prefill from the active rule; scope/service are fixed by the superseded rule.
+  if (nextMode === 'edit') {
+    form.effective_from = rule.effective_from;
+    form.effective_to = rule.effective_to ?? '';
+  }
   form.calculation_type = rule.calculation_type;
   form.calculation_basis = rule.calculation_basis;
   form.scope = rule.scope;
@@ -122,10 +163,14 @@ function openSupersede(rule: FeeRule): void {
   modalOpen.value = true;
 }
 
-const submitting = ref(false);
+function message(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error) && error.apiError) return error.apiError.message;
+  if (error instanceof BillingMutationIntentError) return error.message;
+  return fallback;
+}
 
 async function submit(): Promise<void> {
-  if (submitting.value || !canManage.value) return;
+  if (submitting.value || !canManage.value || store.reconciliationRequired) return;
   submitting.value = true;
   actionError.value = null;
   Object.keys(errors).forEach((k) => delete errors[k]);
@@ -145,9 +190,12 @@ async function submit(): Promise<void> {
   };
 
   try {
-    if (mode.value === 'supersede' && supersedeTarget.value !== null) {
-      await store.supersedeRule(supersedeTarget.value.id, base);
-      notifications.addToast({ type: 'success', message: 'Rule superseded with a new version.' });
+    if (mode.value === 'supersede' && formTarget.value !== null) {
+      await store.supersedeRule(formTarget.value.id, base);
+      notifications.addToast({ type: 'success', message: 'Replacement draft submitted for review.' });
+    } else if (mode.value === 'edit' && formTarget.value !== null) {
+      await store.updateDraft(formTarget.value, base);
+      notifications.addToast({ type: 'success', message: 'Draft saved for a new review.' });
     } else {
       await store.createRule({
         ...base,
@@ -162,45 +210,92 @@ async function submit(): Promise<void> {
     if (axios.isAxiosError(err) && err.apiError) {
       Object.assign(errors, err.apiError.fields);
       actionError.value =
-        err.apiError.code === 'invalid_state_transition' || err.apiError.code === 'duplicate_reference'
+        err.apiError.code === 'preferred_personnel_fee_rule_overlap'
           ? 'This rule overlaps an existing active or scheduled rule for the same scope.'
           : err.apiError.message ?? 'The rule could not be saved (a fresh step-up may be required).';
     } else {
-      actionError.value = 'Something went wrong.';
+      actionError.value = message(err, 'The fee rule could not be saved.');
     }
   } finally {
     submitting.value = false;
   }
 }
 
-async function approve(rule: FeeRule): Promise<void> {
+function clearReview(): void {
+  reviewRequest++;
+  reviewTarget.value = null;
+  reviewed.value = null;
+  predecessor.value = null;
+  reviewLoading.value = false;
+  reason.value = '';
   actionError.value = null;
+}
+
+async function openReview(id: string): Promise<void> {
+  if (actionsLocked.value || !canManage.value) return;
+  clearReview();
+  const sequence = reviewRequest;
+  reviewTarget.value = id;
+  reviewLoading.value = true;
   try {
-    await store.approveRule(rule.id);
-    notifications.addToast({ type: 'success', message: 'Rule approved.' });
-    await store.fetchRules();
+    const proposal = await store.fetchRule(id);
+    if (reviewRequest !== sequence) return;
+    const currentRule = proposal.comparison_rule_id === null ? null : await store.fetchRule(proposal.comparison_rule_id);
+    if (reviewRequest !== sequence) return;
+    reviewed.value = proposal;
+    predecessor.value = currentRule;
+    if (!proposal.capabilities.approvable || proposal.version === null) {
+      actionError.value = 'This proposal can no longer be approved. Refresh to see its current state.';
+    }
   } catch (err) {
-    notifications.addToast({
-      type: 'error',
-      message:
-        axios.isAxiosError(err) && err.apiError
-          ? err.apiError.message
-          : 'The rule could not be approved (a fresh step-up may be required).',
-    });
+    if (reviewRequest === sequence) actionError.value = message(err, 'Unable to load all terms required for approval.');
+  } finally {
+    if (reviewRequest === sequence) reviewLoading.value = false;
   }
 }
 
-async function confirmCancel(): Promise<void> {
-  if (cancelTarget.value === null) return;
+async function approve(): Promise<void> {
+  const proposal = reviewed.value;
+  if (submitting.value || !canApprove.value || proposal === null || reason.value.trim().length < 2 || store.reconciliationRequired) return;
+  submitting.value = true;
   actionError.value = null;
   try {
-    await store.cancelRule(cancelTarget.value.id);
+    await store.approveRule(proposal, reason.value.trim());
+    notifications.addToast({ type: 'success', message: 'Rule approved.' });
+    clearReview();
+    await store.fetchRules();
+  } catch (err) {
+    actionError.value = message(err, 'The rule could not be approved.');
+    if (axios.isAxiosError(err) && err.response?.status === 409 && !store.retryPending) {
+      reviewed.value = null;
+      predecessor.value = null;
+      reason.value = '';
+    }
+  } finally {
+    submitting.value = false;
+  }
+}
+
+function startCancel(rule: FeeRule): void {
+  cancelTarget.value = rule;
+  actionError.value = null;
+  reason.value = '';
+}
+
+async function confirmCancel(): Promise<void> {
+  if (submitting.value || cancelTarget.value === null || reason.value.trim().length < 2
+    || !canManage.value || store.reconciliationRequired) return;
+  submitting.value = true;
+  actionError.value = null;
+  try {
+    await store.cancelRule(cancelTarget.value.id, reason.value.trim());
     notifications.addToast({ type: 'success', message: 'Rule cancelled.' });
     cancelTarget.value = null;
     await store.fetchRules();
   } catch (err) {
-    actionError.value =
-      axios.isAxiosError(err) && err.apiError ? err.apiError.message : 'The rule could not be cancelled.';
+    actionError.value = message(err, 'The rule could not be cancelled.');
+  } finally {
+    submitting.value = false;
   }
 }
 </script>
@@ -210,7 +305,7 @@ async function confirmCancel(): Promise<void> {
     COR-UI08-UI12-VIS-001: a fee-rules workspace — the filters and the draft action share the panel
     header; each rule is a fee-tier card whose TERMS are its figure, with scope, basis and the
     effective window as facts and a spine in the rule's lifecycle tone. Active terms still say they
-    are read-only; only draft/scheduled rules offer approve/cancel.
+    take effect on their approved Nairobi date.
   -->
   <section
     aria-labelledby="fee-rules-heading"
@@ -234,6 +329,7 @@ async function confirmCancel(): Promise<void> {
       </div>
       <SvButton
         v-if="canManage"
+        :disabled="actionsLocked"
         @click="openCreate"
       >
         New draft rule
@@ -255,6 +351,28 @@ async function confirmCancel(): Promise<void> {
         :options="statusFilterOptions"
         @update:model-value="(store.filterStatus = $event), reload()"
       />
+    </div>
+
+    <div
+      v-if="store.reconciliationRequired"
+      class="space-y-3"
+      role="status"
+    >
+      <p>The result of an earlier request is unknown. Review the current fee rules before submitting another change.</p>
+      <SvButton
+        variant="secondary"
+        :loading="store.loading"
+        @click="store.loadForReconciliation"
+      >
+        Load current fee rules
+      </SvButton>
+      <SvButton
+        v-if="store.reconciliationReviewLoaded"
+        variant="secondary"
+        @click="store.reconcile"
+      >
+        Confirm review
+      </SvButton>
     </div>
 
     <SvStateBoundary
@@ -297,30 +415,41 @@ async function confirmCancel(): Promise<void> {
                 </p>
                 <p class="sv-r-muted mt-1">
                   {{ rule.calculation_basis === 'service_item_net_amount' ? 'Net basis' : 'Gross basis' }} ·
-                  from {{ formatDateTime(rule.effective_from) }}<span v-if="rule.effective_to"> to {{ formatDateTime(rule.effective_to) }}</span>
+                  from {{ rule.effective_from }}<span v-if="rule.effective_to"> to {{ rule.effective_to }}</span>
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <SvButton
-                  v-if="canManage && (rule.status === 'draft' || rule.status === 'scheduled')"
+                  v-if="canManage && rule.capabilities.approvable"
                   variant="secondary"
-                  @click="approve(rule)"
+                  :disabled="actionsLocked"
+                  @click="openReview(rule.id)"
                 >
-                  Approve
+                  Review proposal
                 </SvButton>
                 <SvButton
-                  v-if="canManage && rule.status === 'active'"
+                  v-if="canManage && rule.capabilities.supersedable"
                   variant="ghost"
-                  @click="openSupersede(rule)"
+                  :disabled="actionsLocked"
+                  @click="openTerms(rule, 'supersede')"
                 >
-                  Supersede
+                  Propose replacement
                 </SvButton>
                 <SvButton
-                  v-if="canManage && (rule.status === 'draft' || rule.status === 'scheduled')"
+                  v-if="canManage && rule.capabilities.cancellable"
                   variant="destructive"
-                  @click="cancelTarget = rule"
+                  :disabled="actionsLocked"
+                  @click="startCancel(rule)"
                 >
                   Cancel
+                </SvButton>
+                <SvButton
+                  v-if="canManage && rule.capabilities.editable"
+                  variant="secondary"
+                  :disabled="actionsLocked"
+                  @click="openTerms(rule, 'edit')"
+                >
+                  Edit draft
                 </SvButton>
                 <span
                   v-if="rule.status === 'active'"
@@ -335,11 +464,8 @@ async function confirmCancel(): Promise<void> {
 
     <SvDialog
       :open="modalOpen"
-      :title="mode === 'supersede' ? 'Supersede fee rule' : 'New draft fee rule'"
-      :description="mode === 'supersede'
-        ? 'Creates a new version that supersedes the active rule. Scope and service are inherited.'
-        : 'Fixed and percentage terms are mutually exclusive. A service-scoped rule requires a service.'"
-      @close="modalOpen = false"
+      :title="mode === 'supersede' ? 'Propose replacement' : (mode === 'edit' ? 'Edit draft fee rule' : 'New draft fee rule')"
+      @close="canClose && (modalOpen = false)"
     >
       <form
         class="flex flex-col gap-4"
@@ -462,6 +588,7 @@ async function confirmCancel(): Promise<void> {
         <div class="flex justify-end gap-2">
           <SvButton
             variant="secondary"
+            :disabled="!canClose"
             @click="modalOpen = false"
           >
             Cancel
@@ -470,17 +597,118 @@ async function confirmCancel(): Promise<void> {
             type="submit"
             :loading="submitting"
           >
-            {{ mode === 'supersede' ? 'Supersede rule' : 'Create draft' }}
+            {{ store.retryPending ? 'Retry request' : mode === 'edit' ? 'Save draft' : 'Create draft' }}
           </SvButton>
         </div>
       </form>
     </SvDialog>
 
+    <nav
+      v-if="store.lastPage > 1"
+      class="flex items-center gap-2"
+      aria-label="Fee rule pages"
+    >
+      <SvButton
+        variant="secondary"
+        :disabled="store.page <= 1 || store.loading"
+        @click="store.fetchRules(store.page - 1)"
+      >
+        Previous
+      </SvButton>
+      <span>Page {{ store.page }} of {{ store.lastPage }}</span>
+      <SvButton
+        variant="secondary"
+        :disabled="store.page >= store.lastPage || store.loading"
+        @click="store.fetchRules(store.page + 1)"
+      >
+        Next
+      </SvButton>
+    </nav>
+
+    <SvDialog
+      :open="reviewTarget !== null"
+      title="Review fee rule proposal"
+      @close="canClose && clearReview()"
+    >
+      <div class="flex flex-col gap-4">
+        <p
+          v-if="reviewLoading"
+          role="status"
+        >
+          Loading persisted terms…
+        </p>
+        <p
+          v-if="actionError"
+          class="text-sm text-error"
+          role="alert"
+        >
+          {{ actionError }}
+        </p>
+        <SvButton
+          v-if="!reviewLoading && !reviewed && reviewTarget && !actionsLocked"
+          variant="secondary"
+          @click="openReview(reviewTarget)"
+        >
+          Reload terms
+        </SvButton>
+        <template v-if="reviewed">
+          <div class="grid gap-4 md:grid-cols-2">
+            <div
+              v-for="{ label, rule } in [{ label: 'Current rule', rule: predecessor }, { label: 'Proposed rule', rule: reviewed }]"
+              :key="label"
+            >
+              <h3 class="font-semibold">
+                {{ label }}
+              </h3>
+              <p v-if="!rule">
+                No existing rule applies at the proposed start.
+              </p>
+              <dl
+                v-else
+                class="mt-2 space-y-2"
+              >
+                <div
+                  v-for="row in reviewRows"
+                  :key="row.key"
+                >
+                  <dt class="sv-r-muted">
+                    {{ row.key }}
+                  </dt>
+                  <dd class="break-all">
+                    {{ row.read(rule) }}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+          <p>Proposed change reason: {{ reviewed.change_reason }}</p>
+          <p>Effective dates use Africa/Nairobi. An approved service rule takes precedence over the platform default during its effective window.</p>
+          <SvTextArea
+            id="fee-approve-reason"
+            v-model="reason"
+            label="Approval reason"
+            :disabled="!canApprove || actionsLocked"
+            :maxlength="1000"
+            required
+          />
+          <div class="flex justify-end">
+            <SvButton
+              :disabled="!canApprove || reason.trim().length < 2 || store.reconciliationRequired"
+              :loading="submitting"
+              @click="approve"
+            >
+              {{ store.retryPending ? 'Retry approval' : 'Approve reviewed version' }}
+            </SvButton>
+          </div>
+        </template>
+      </div>
+    </SvDialog>
+
     <SvDialog
       :open="cancelTarget !== null"
       title="Cancel fee rule?"
-      description="Only a draft or scheduled rule can be cancelled. Active and terminal rules are never affected."
-      @close="cancelTarget = null"
+      description="Cancelling a scheduled replacement before it takes effect restores the previous rule’s effective window."
+      @close="canClose && (cancelTarget = null)"
     >
       <p
         v-if="actionError"
@@ -489,18 +717,29 @@ async function confirmCancel(): Promise<void> {
       >
         {{ actionError }}
       </p>
-      <div class="flex justify-end gap-2">
+      <SvTextArea
+        id="fee-cancel-reason"
+        v-model="reason"
+        label="Cancellation reason"
+        :disabled="actionsLocked"
+        :maxlength="1000"
+        required
+      />
+      <div class="mt-4 flex justify-end gap-2">
         <SvButton
           variant="secondary"
+          :disabled="!canClose"
           @click="cancelTarget = null"
         >
           Keep rule
         </SvButton>
         <SvButton
           variant="destructive"
+          :disabled="reason.trim().length < 2 || store.reconciliationRequired"
+          :loading="submitting"
           @click="confirmCancel"
         >
-          Cancel rule
+          {{ store.retryPending ? 'Retry cancellation' : 'Cancel rule' }}
         </SvButton>
       </div>
     </SvDialog>

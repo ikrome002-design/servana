@@ -7,7 +7,7 @@
   "human_map": "docs/frontend/navigation/servana-user-account-navigation-maps.md",
   "human_map_sha256": "1f69a7bb4b1d059ad0b2d51095637639d121a83a494365dbe48f2cd87e4c6d37",
   "account_host_registry_sha256": "e1ecd1cb0b34e5a47adc7b50d38e85a37d361c8ea5b69d836f8f575bab398d2c",
-  "permission_matrix_sha256": "a13c1e234c1956008b9681c542f7881b0441bff7bbd273cc093111f26713c8e0",
+  "permission_matrix_sha256": "36495dfc8f7d25aff3cb7fe4b7ab5b213188c7d3801e667177ca642a7749e432",
   "screen_inventory_sha256": "26cb3aec9b8a12732c52c6bc5a791c470ee5a673f881ac727ca8a87e103f68a3",
   "purpose": "Every authenticated account route tree declares the account it requires, and the guard is attached. Read from the router records, not from source text.",
   "boundary": "The route guard is defence in depth and UX only. It does not replace auth:sanctum, tenant/branch middleware, policies, permission middleware or own-scope query constraints. Changing the Host header alone still grants nothing (AccountHostDoesNotAuthorizeTest).",

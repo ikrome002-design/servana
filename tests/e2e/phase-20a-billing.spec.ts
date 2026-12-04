@@ -78,6 +78,8 @@ function feeRule(overrides: Record<string, unknown> = {}) {
     id: '01FEE', calculation_type: 'fixed_amount', fixed_amount_minor: 5000, percentage_basis_points: null,
     currency: 'KES', calculation_basis: 'service_item_net_amount', scope: 'platform_default', service_id: null,
     effective_from: '2026-07-10', effective_to: null, status: 'active', approved_at: '2026-07-10T00:00:00+00:00',
+    version: null, predecessor_id: null, comparison_rule_id: null,
+    capabilities: { approvable: false, editable: false, supersedable: true, cancellable: false },
     change_reason: 'launch', ...overrides,
   };
 }
@@ -279,7 +281,9 @@ test.describe('Preferred-personnel fee rules', () => {
     await stubSettings(page);
     await page.route('**/api/v1/platform/preferred-personnel-fee-rules**', (r) => {
       const url = r.request().url();
-      if (r.request().method() === 'POST' && url.endsWith('/supersede')) return r.fulfill(ok({ data: feeRule({ id: '01NEW', status: 'scheduled' }) }));
+      if (r.request().method() === 'POST' && url.endsWith('/supersede')) {
+        return r.fulfill(ok({ data: feeRule({ id: '01NEW', status: 'draft', version: 1, approved_at: null }) }));
+      }
       return r.fulfill(ok({ data: rules }));
     });
   }
@@ -290,8 +294,46 @@ test.describe('Preferred-personnel fee rules', () => {
     await page.goto('/billing/preferred-personnel-fees');
     await expect(page.getByTestId('fee-rule-row')).toHaveCount(1);
     await expect(page.getByText('Active terms are read-only')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Supersede' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Propose replacement' })).toBeVisible();
   });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test('checker reviews the persisted replacement before approval in ' + theme, async ({ page }) => {
+      await page.setViewportSize({ width: theme === 'dark' ? 360 : 1280, height: 800 });
+      await page.addInitScript((preference) => localStorage.setItem('servana.theme', preference), theme);
+      await stubMe(page, { permissions: PLATFORM_PERMS });
+      const proposal = feeRule({
+        id: '01DRAFT', predecessor_id: '01FEE', comparison_rule_id: '01FEE', version: 2, status: 'draft', approved_at: null,
+        calculation_type: 'percentage', fixed_amount_minor: null, currency: null, percentage_basis_points: 150,
+        effective_from: '2026-12-09', calculation_basis: 'service_item_gross_amount',
+        capabilities: { approvable: true, editable: false, supersedable: false, cancellable: true },
+      });
+      await stubFees(page, [{ ...proposal, version: 1 }]);
+      await page.route('**/api/v1/platform/preferred-personnel-fee-rules/01DRAFT', (route) => route.fulfill(ok({ data: proposal })));
+      await page.route('**/api/v1/platform/preferred-personnel-fee-rules/01FEE', (route) => route.fulfill(ok({ data: feeRule() })));
+      await page.route('**/api/v1/platform/preferred-personnel-fee-rules/01DRAFT/approve', (route) => {
+        expect(route.request().headers()['idempotency-key']).toBeTruthy();
+        expect(route.request().postDataJSON()).toEqual({ expected_version: 2, change_reason: 'Reviewed saved terms.' });
+        return route.fulfill(ok({ data: { ...proposal, status: 'scheduled' } }));
+      });
+      await page.goto('/billing/preferred-personnel-fees');
+      expect(await page.locator('html').evaluate((html) => html.classList.contains('dark'))).toBe(theme === 'dark');
+      await page.getByRole('button', { name: 'Review proposal' }).focus();
+      await page.keyboard.press('Enter');
+      const review = page.getByRole('dialog', { name: 'Review fee rule proposal' });
+      await expect(review.getByRole('heading', { name: 'Current rule' })).toBeVisible();
+      await expect(review.getByText('KES 50.00')).toBeVisible();
+      await expect(review.getByText('1.50%')).toBeVisible();
+      await expect(review.getByText('Service item gross amount')).toBeVisible();
+      await expect(review.getByRole('button', { name: 'Approve reviewed version' })).toBeDisabled();
+      const axe = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+      expect(axe.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([]);
+      expect(await review.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth + 1)).toBe(true);
+      await review.getByLabel('Approval reason').fill('Reviewed saved terms.');
+      await review.getByRole('button', { name: 'Approve reviewed version' }).click();
+      await expect(review).toBeHidden();
+    });
+  }
 
   test('fixed and percentage inputs are mutually exclusive; service scope requires a service', async ({ page }) => {
     await stubMe(page, { permissions: PLATFORM_PERMS });

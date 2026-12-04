@@ -2320,7 +2320,11 @@
                                 "subscription_plan_price.cancelled",
                                 "plan_entitlement.updated",
                                 "preferred_personnel_fee_rule.created",
+                                "preferred_personnel_fee_rule.proposed",
+                                "preferred_personnel_fee_rule.edited",
                                 "preferred_personnel_fee_rule.approved",
+                                "preferred_personnel_fee_rule.activated",
+                                "preferred_personnel_fee_rule.expired",
                                 "preferred_personnel_fee_rule.superseded",
                                 "preferred_personnel_fee_rule.cancelled",
                                 "subscription.created",
@@ -2920,7 +2924,11 @@
                                 "subscription_plan_price.cancelled",
                                 "plan_entitlement.updated",
                                 "preferred_personnel_fee_rule.created",
+                                "preferred_personnel_fee_rule.proposed",
+                                "preferred_personnel_fee_rule.edited",
                                 "preferred_personnel_fee_rule.approved",
+                                "preferred_personnel_fee_rule.activated",
+                                "preferred_personnel_fee_rule.expired",
                                 "preferred_personnel_fee_rule.superseded",
                                 "preferred_personnel_fee_rule.cancelled",
                                 "subscription.created",
@@ -3520,7 +3528,11 @@
                                 "subscription_plan_price.cancelled",
                                 "plan_entitlement.updated",
                                 "preferred_personnel_fee_rule.created",
+                                "preferred_personnel_fee_rule.proposed",
+                                "preferred_personnel_fee_rule.edited",
                                 "preferred_personnel_fee_rule.approved",
+                                "preferred_personnel_fee_rule.activated",
+                                "preferred_personnel_fee_rule.expired",
                                 "preferred_personnel_fee_rule.superseded",
                                 "preferred_personnel_fee_rule.cancelled",
                                 "subscription.created",
@@ -28607,7 +28619,11 @@
                                 "subscription_plan_price.cancelled",
                                 "plan_entitlement.updated",
                                 "preferred_personnel_fee_rule.created",
+                                "preferred_personnel_fee_rule.proposed",
+                                "preferred_personnel_fee_rule.edited",
                                 "preferred_personnel_fee_rule.approved",
+                                "preferred_personnel_fee_rule.activated",
+                                "preferred_personnel_fee_rule.expired",
                                 "preferred_personnel_fee_rule.superseded",
                                 "preferred_personnel_fee_rule.cancelled",
                                 "subscription.created",
@@ -34472,6 +34488,18 @@
                     {
                         "sanctumSession": []
                     }
+                ],
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
+                        }
+                    }
                 ]
             }
         },
@@ -34536,11 +34564,9 @@
                         "sanctumSession": []
                     }
                 ]
-            }
-        },
-        "/api/v1/platform/preferred-personnel-fee-rules/{preferredPersonnelFeeRule}/approve": {
-            "post": {
-                "operationId": "platform.preferred-personnel-fee-rules.approve",
+            },
+            "patch": {
+                "operationId": "platform.preferred-personnel-fee-rules.edit",
                 "tags": [
                     "PreferredPersonnelFeeRule"
                 ],
@@ -34553,8 +34579,28 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
+                        }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EditPreferredPersonnelFeeRuleRequest"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "`PreferredPersonnelFeeRuleResource`",
@@ -34584,7 +34630,10 @@
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "422": {
-                        "description": "Validation failed",
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "429": {
+                        "description": "Rate limited",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -34592,6 +34641,82 @@
                                 }
                             }
                         }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctumSession": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/platform/preferred-personnel-fee-rules/{preferredPersonnelFeeRule}/approve": {
+            "post": {
+                "operationId": "platform.preferred-personnel-fee-rules.approve",
+                "tags": [
+                    "PreferredPersonnelFeeRule"
+                ],
+                "parameters": [
+                    {
+                        "name": "preferredPersonnelFeeRule",
+                        "in": "path",
+                        "required": true,
+                        "description": "The preferred personnel fee rule ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReviewPreferredPersonnelFeeRuleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PreferredPersonnelFeeRuleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PreferredPersonnelFeeRuleResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "429": {
                         "description": "Rate limited",
@@ -34626,8 +34751,28 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
+                        }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeReasonRequest"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "`PreferredPersonnelFeeRuleResource`",
@@ -34657,14 +34802,7 @@
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "422": {
-                        "description": "Validation failed",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorEnvelope"
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "429": {
                         "description": "Rate limited",
@@ -34698,6 +34836,16 @@
                         "description": "The preferred personnel fee rule ulid",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 255
                         }
                     }
                 ],
@@ -46855,6 +47003,68 @@
                 ],
                 "title": "EarningsStatementResource"
             },
+            "EditPreferredPersonnelFeeRuleRequest": {
+                "type": "object",
+                "description": "Updated draft terms, bound to the version the maker last opened.",
+                "properties": {
+                    "calculation_type": {
+                        "type": "string",
+                        "enum": [
+                            "fixed_amount",
+                            "percentage"
+                        ]
+                    },
+                    "fixed_amount_minor": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "currency": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 3
+                    },
+                    "percentage_basis_points": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                    },
+                    "calculation_basis": {
+                        "type": "string",
+                        "enum": [
+                            "service_item_net_amount",
+                            "service_item_gross_amount"
+                        ]
+                    },
+                    "effective_from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "effective_to": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "change_reason": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 1000
+                    },
+                    "expected_version": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "calculation_type",
+                    "calculation_basis",
+                    "effective_from",
+                    "change_reason",
+                    "expected_version"
+                ],
+                "title": "EditPreferredPersonnelFeeRuleRequest"
+            },
             "EmergencyUnavailableRequest": {
                 "type": "object",
                 "description": "HR-only emergency-unavailability payload (Plan §80 Phase 15B). Creates a\ndate-specific UNAVAILABLE exception interval; HR authority is route-gated\n(`personnel.availability.manage`) + policy-checked. A non-empty change reason is\nmandatory. merchant_id / branch_id are never accepted from the body.",
@@ -51861,6 +52071,24 @@
                     "status": {
                         "type": "string"
                     },
+                    "version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "predecessor_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "comparison_rule_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "approved_at": {
                         "type": [
                             "string",
@@ -51869,6 +52097,29 @@
                     },
                     "change_reason": {
                         "type": "string"
+                    },
+                    "capabilities": {
+                        "type": "object",
+                        "properties": {
+                            "editable": {
+                                "type": "boolean"
+                            },
+                            "approvable": {
+                                "type": "boolean"
+                            },
+                            "supersedable": {
+                                "type": "boolean"
+                            },
+                            "cancellable": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "editable",
+                            "approvable",
+                            "supersedable",
+                            "cancellable"
+                        ]
                     }
                 },
                 "required": [
@@ -51883,8 +52134,12 @@
                     "effective_from",
                     "effective_to",
                     "status",
+                    "version",
+                    "predecessor_id",
+                    "comparison_rule_id",
                     "approved_at",
-                    "change_reason"
+                    "change_reason",
+                    "capabilities"
                 ],
                 "title": "PreferredPersonnelFeeRuleResource"
             },
@@ -53303,6 +53558,26 @@
                     "resolution_note"
                 ],
                 "title": "RespondToEarningsQueryRequest"
+            },
+            "ReviewPreferredPersonnelFeeRuleRequest": {
+                "type": "object",
+                "description": "The exact persisted preferred-personnel fee proposal reviewed by the checker.",
+                "properties": {
+                    "change_reason": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 1000
+                    },
+                    "expected_version": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "change_reason",
+                    "expected_version"
+                ],
+                "title": "ReviewPreferredPersonnelFeeRuleRequest"
             },
             "SalaryPeriod": {
                 "type": "string",

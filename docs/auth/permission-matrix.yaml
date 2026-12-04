@@ -3087,9 +3087,9 @@ keys:
     entitlement_key: null
     mfa_required: true
     step_up_required: true
-    audit_event: preferred_personnel_fee_rule.approved; preferred_personnel_fee_rule.cancelled; preferred_personnel_fee_rule.created; preferred_personnel_fee_rule.superseded
+    audit_event: preferred_personnel_fee_rule.approved; preferred_personnel_fee_rule.cancelled; preferred_personnel_fee_rule.created; preferred_personnel_fee_rule.edited; preferred_personnel_fee_rule.proposed; preferred_personnel_fee_rule.superseded
     audit_severity: high
-    backend_policy_or_service: svc ManagePreferredPersonnelFeeRule (fixed+percentage)
+    backend_policy_or_service: PreferredPersonnelFeeRulePolicy + preferred-personnel fee rule actions
     frontend_ux_usage: visibility_only
     default_roles:
       - super_admin

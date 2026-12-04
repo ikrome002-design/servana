@@ -8,6 +8,7 @@ use App\Domain\Catalogue\Models\Service;
 use App\Domain\Invoicing\Contracts\PreferredPersonnelFeeResolver;
 use App\Domain\Invoicing\ValueObjects\PreferredPersonnelFeeResolution;
 use App\Domain\Scheduling\Models\ServiceSession;
+use Carbon\CarbonImmutable;
 
 /**
  * Phase 17 preferred-personnel-fee resolver (Gate D). The `preferred_personnel_fee
@@ -25,7 +26,7 @@ use App\Domain\Scheduling\Models\ServiceSession;
  */
 final class LegacyPreferredPersonnelFeeResolver implements PreferredPersonnelFeeResolver
 {
-    public function resolve(ServiceSession $session, Service $service): PreferredPersonnelFeeResolution
+    public function resolve(ServiceSession $session, Service $service, ?CarbonImmutable $effectiveAt = null): PreferredPersonnelFeeResolution
     {
         if ($session->preferred_personnel_honored === null) {
             return PreferredPersonnelFeeResolution::notRequested();

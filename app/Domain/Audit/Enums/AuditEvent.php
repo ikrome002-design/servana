@@ -314,7 +314,11 @@ enum AuditEvent: string
     case SubscriptionPlanPriceCancelled = 'subscription_plan_price.cancelled';
     case PlanEntitlementsUpdated = 'plan_entitlement.updated';
     case PreferredPersonnelFeeRuleCreated = 'preferred_personnel_fee_rule.created';
+    case PreferredPersonnelFeeRuleProposed = 'preferred_personnel_fee_rule.proposed';
+    case PreferredPersonnelFeeRuleEdited = 'preferred_personnel_fee_rule.edited';
     case PreferredPersonnelFeeRuleApproved = 'preferred_personnel_fee_rule.approved';
+    case PreferredPersonnelFeeRuleActivated = 'preferred_personnel_fee_rule.activated';
+    case PreferredPersonnelFeeRuleExpired = 'preferred_personnel_fee_rule.expired';
     case PreferredPersonnelFeeRuleSuperseded = 'preferred_personnel_fee_rule.superseded';
     case PreferredPersonnelFeeRuleCancelled = 'preferred_personnel_fee_rule.cancelled';
 
@@ -717,6 +721,8 @@ enum AuditEvent: string
             self::SubscriptionPlanMetadataUpdated,
             self::PlanEntitlementsUpdated,
             self::PreferredPersonnelFeeRuleCreated,
+            self::PreferredPersonnelFeeRuleProposed,
+            self::PreferredPersonnelFeeRuleEdited,
             self::SubscriptionCreated,
             self::SubscriptionTrialStarted,
             self::SubscriptionActivated,
@@ -883,6 +889,8 @@ enum AuditEvent: string
             self::SubscriptionPlanPriceScheduled,
             self::SubscriptionPlanPriceCancelled,
             self::PreferredPersonnelFeeRuleApproved,
+            self::PreferredPersonnelFeeRuleActivated,
+            self::PreferredPersonnelFeeRuleExpired,
             self::PreferredPersonnelFeeRuleSuperseded,
             self::PreferredPersonnelFeeRuleCancelled,
             self::SubscriptionSuspendedBilling,

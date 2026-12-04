@@ -1775,3 +1775,15 @@ business_migrations:
     destructive: false
     verification: docs/proof/sec-p00-01.md
     notes: "SEC-P00-01 B1/B2 forward-only EXPAND (ADR-004); the shipped 20E migration is NOT edited. Adds nullable version (reviewed-content version; the DEFAULT 1 is set AFTER the column is added, so every pre-existing row keeps NULL = legacy and nothing is backfilled), predecessor_id (self-FK RESTRICT, successor lineage) and predecessor_prior_effective_to (window restored if an approved successor is cancelled before effect). CHECKs bind NEW rows only: version >= 1; versioned approved_by <> created_by (a versioned self-approval cannot exist as a row); lineage only on versioned rows; never its own predecessor. Index on predecessor_id and partial UNIQUE (predecessor_id) WHERE status IN (scheduled, active, superseded): one approved successor per predecessor. No existing row is rewritten, rejected or re-attributed (historical same-actor approvals stay for the B4 review). down() is for isolated environments only; in shared/production repair forward."
+  - file: 2026_12_03_000001_add_review_to_preferred_personnel_fee_rules.php
+    table: preferred_personnel_fee_rules
+    domain: Billing
+    owner_phase: "SEC-P00-02 (Phase 20A security remediation)"
+    change_type: alter
+    data_dictionary: docs/architecture/data-dictionary/billing-and-wallet.md
+    depends_on:
+      - 2026_07_10_000005_create_preferred_personnel_fee_rules_table.php
+    production_compatible: true
+    destructive: false
+    verification: docs/proof/sec-p00-02.md
+    notes: "Forward-only expansion. Adds nullable reviewed version, predecessor and window metadata, approval checks and one approved successor per predecessor. Existing rows are preserved. Rollback of this migration is for isolated verification because it discards review and window metadata."

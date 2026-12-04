@@ -10,7 +10,7 @@ use App\Domain\Catalogue\Models\Service;
  * Platform-scoped service reference lookup (Plan §8.2; Phase 20A). Super-Admin platform governance
  * legitimately references services across every merchant (e.g. a service-scoped preferred-personnel
  * fee rule), so this is one of the few places allowed to cross tenant isolation via
- * `withoutGlobalScopes()`. Read-only ULID↔internal-id translation only — never bulk tenant data.
+ * `withoutGlobalScopes()`. Read-only reference and currency lookups for a single service.
  */
 final class PlatformServiceLocator
 {
@@ -26,5 +26,12 @@ final class PlatformServiceLocator
         $ulid = Service::withoutGlobalScopes()->whereKey($id)->value('ulid');
 
         return $ulid === null ? null : (string) $ulid;
+    }
+
+    public function currencyForId(int $id): ?string
+    {
+        $currency = Service::withoutGlobalScopes()->whereKey($id)->value('currency');
+
+        return $currency === null ? null : (string) $currency;
     }
 }

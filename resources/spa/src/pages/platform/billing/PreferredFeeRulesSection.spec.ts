@@ -23,6 +23,9 @@ const activeRule = {
   effective_from: '2026-07-10',
   effective_to: null,
   status: 'active',
+  version: null,
+  predecessor_id: null, comparison_rule_id: null,
+  capabilities: { approvable: false, editable: false, supersedable: true, cancellable: false },
   approved_at: '2026-07-10T00:00:00+00:00',
   change_reason: 'launch',
 };
@@ -40,6 +43,7 @@ describe('PreferredFeeRulesSection.vue', () => {
     setActivePinia(createPinia());
     get.mockReset();
     post.mockReset();
+    sessionStorage.removeItem('servana:preferred-personnel-fee-pending');
     get.mockResolvedValue({ data: { data: [activeRule] } });
   });
 
@@ -47,7 +51,7 @@ describe('PreferredFeeRulesSection.vue', () => {
     const wrapper = mountSection();
     await flushPromises();
     expect(wrapper.text()).toContain('Active terms are read-only');
-    expect(wrapper.text()).toContain('Supersede');
+    expect(wrapper.text()).toContain('Propose replacement');
   });
 
   it('hides all management controls when the manage permission is absent', async () => {
@@ -57,8 +61,8 @@ describe('PreferredFeeRulesSection.vue', () => {
     // status filter is not a control). Assert on actual buttons.
     const buttonLabels = wrapper.findAll('button').map((b) => b.text());
     expect(buttonLabels).not.toContain('New draft rule');
-    expect(buttonLabels).not.toContain('Supersede');
-    expect(buttonLabels).not.toContain('Approve');
+    expect(buttonLabels).not.toContain('Propose replacement');
+    expect(buttonLabels).not.toContain('Review proposal');
     expect(buttonLabels).not.toContain('Cancel');
   });
 
@@ -99,7 +103,7 @@ describe('PreferredFeeRulesSection.vue', () => {
 
     post.mockRejectedValueOnce({
       isAxiosError: true,
-      apiError: { code: 'invalid_state_transition', message: 'conflict', fields: {}, meta: {} },
+      apiError: { code: 'preferred_personnel_fee_rule_overlap', message: 'conflict', fields: {}, meta: {} },
       response: { status: 409 },
     });
     // Minimal valid-looking fixed rule.
@@ -110,5 +114,56 @@ describe('PreferredFeeRulesSection.vue', () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain('overlaps an existing active or scheduled rule');
+  });
+
+  it('loads persisted proposal and predecessor details before approving the exact reviewed version', async () => {
+    const draft = {
+      ...activeRule, id: '01DRAFT', status: 'draft', version: 1, predecessor_id: activeRule.id, comparison_rule_id: activeRule.id,
+      fixed_amount_minor: 7000, capabilities: { ...activeRule.capabilities, approvable: true },
+    };
+    get.mockReset();
+    get.mockResolvedValueOnce({ data: { data: [draft], meta: { last_page: 2 } } })
+      .mockResolvedValueOnce({ data: { data: { ...draft, version: 2, fixed_amount_minor: 8000 } } })
+      .mockResolvedValueOnce({ data: { data: activeRule } });
+    post.mockResolvedValueOnce({ data: { data: { ...draft, version: 2, status: 'scheduled' } } });
+
+    const wrapper = mountSection();
+    await flushPromises();
+    const review = wrapper.findAll('button').find((button) => button.text() === 'Review proposal')!;
+    await review.trigger('click');
+    await flushPromises();
+    expect(get).toHaveBeenCalledWith('/platform/preferred-personnel-fee-rules/01DRAFT');
+    expect(get).toHaveBeenCalledWith('/platform/preferred-personnel-fee-rules/01FEE');
+    expect(wrapper.text()).toContain('KES 80.00');
+    expect(wrapper.text()).toContain('KES 50.00');
+    expect(post).not.toHaveBeenCalled();
+
+    await wrapper.get('#fee-approve-reason').setValue('Checked the revised terms.');
+    await wrapper.findAll('button').find((button) => button.text() === 'Approve reviewed version')!.trigger('click');
+    await flushPromises();
+    expect(post).toHaveBeenCalledWith(
+      '/platform/preferred-personnel-fee-rules/01DRAFT/approve',
+      { expected_version: 2, change_reason: 'Checked the revised terms.' },
+      { headers: { 'Idempotency-Key': expect.any(String) } },
+    );
+  });
+
+  it('keeps approval unavailable if the persisted predecessor cannot be loaded', async () => {
+    const draft = {
+      ...activeRule, id: '01DRAFT', status: 'draft', version: 1, predecessor_id: activeRule.id, comparison_rule_id: activeRule.id,
+      capabilities: { ...activeRule.capabilities, approvable: true },
+    };
+    get.mockReset();
+    get.mockResolvedValueOnce({ data: { data: [draft] } })
+      .mockResolvedValueOnce({ data: { data: draft } })
+      .mockRejectedValueOnce(new Error('predecessor unavailable'));
+    const wrapper = mountSection();
+    await flushPromises();
+    await wrapper.findAll('button').find((button) => button.text() === 'Review proposal')!.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Unable to load all terms required for approval.');
+    expect(wrapper.find('#fee-approve-reason').exists()).toBe(false);
+    expect(post).not.toHaveBeenCalled();
   });
 });

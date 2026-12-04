@@ -73,6 +73,7 @@ final class FinalizeInvoice
 
             $currency = Currency::from($locked->currency);
             $lineTotals = [];
+            $preferredFeeEffectiveAt = CarbonImmutable::now();
 
             foreach ($items as $item) {
                 /** @var ServiceSession $session */
@@ -86,7 +87,7 @@ final class FinalizeInvoice
 
                 // Authoritative snapshot — derived under lock, never from the browser.
                 $unitPrice = (int) $service->price_minor;
-                $fee = $this->preferredFee->resolve($session, $service);
+                $fee = $this->preferredFee->resolve($session, $service, $preferredFeeEffectiveAt);
 
                 $item->description = $service->name;
                 $item->quantity = 1;
