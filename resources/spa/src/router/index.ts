@@ -126,7 +126,6 @@ function installGuards(router: Router): void {
   // session challenge before any privileged page. The MFA pages and logout/login
   // are always reachable so the flow can complete.
   const MFA_EXEMPT = new Set([
-    'home',
     'public.faq',
     'public.legal',
     'legal.document',

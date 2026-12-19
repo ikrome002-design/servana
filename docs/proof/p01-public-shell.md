@@ -257,6 +257,87 @@ and LF. This proof carrier is excluded from the digest and has its own raw hash 
 blob in the manifest. Exact staged and outgoing verification, candidate/commit secret scans and
 the protected release receipt are recorded against that manifest.
 
+### Mobile footer visual comparison following initial publication
+
+The initial PR #75 feature head was `14a7443e79a39e66f786690a510bc71bb09526ca` (tree
+`1d82efc6a89ba3302205246d513ce441f0481416`), covered by the digest above. Its four enforced
+hosted branch-protection contexts passed on CI run 50426988094; the full browser job was
+still running when a supplemental pinned Windows Chromium full-page UI-16 visual comparison
+identified seven mobile dashboard baseline failures and 47 passes. The business content,
+desktop and tablet baselines, shell archetypes, public landing baselines and visual negative
+control remained covered by the unchanged assertions.
+
+The genuine expected, actual and diff captures were inspected. Six diffs start at y=664 in
+the previous 360×780 screenshot's footer band. The HR dashboard's diff starts at y=635 in
+the adjacent service-coverage row and shows the newly visible progress bar and the narrower
+footer reserve. These are the approved FE-08 shared-footer effects. Seven exact Windows
+mobile dashboard baselines were replaced with the corresponding actual captured images;
+the passing Personnel baseline was retained. The renewed eight mobile comparisons passed
+with `--update-snapshots=none` and the original comparison threshold. Runtime and test
+assertion inputs at that Windows-only comparison were byte-identical to the initial reviewed
+feature head.
+
+The initial hosted E2E run 50426988094 then completed with 2,229 passed, 83 skipped and nine
+failed. The separate 24-case archetype gate passed. The actual uploaded Linux JUnit lists
+exactly the same seven dashboard mobile comparisons plus two existing mandatory-MFA cases.
+Every Linux comparison's expected PNG matched the tracked baseline byte-for-byte, and both
+actual captures (initial and retry) were byte-identical for each failed dashboard. Their red
+diff envelopes match the reviewed Windows bounds, including the HR service-coverage row.
+The seven exact Linux baselines were replaced using those genuine captured bytes. The
+Personnel, desktop, tablet, public, shell and other baselines are retained. The original
+comparison thresholds, test assertions and perturbation negative control remain unchanged.
+The original hosted JUnit SHA-256 is
+`c5cb9ce4c88f929095137b4d6a95950c387d66a392658de9c6db5ed3920f9d15`.
+
+The two MFA failures were direct visits to `/` by a mandatory user needing enrollment or
+challenge. The existing tests expected the home entry to enforce MFA. The unnecessary `home`
+entry in the new public-route exemption was the cause. The correction removes that one
+exemption, retaining the public FAQ and legal exemptions required by P01. It preserves the
+existing MFA requirements and both original test assertions. No backend source or test
+code changed in this corrective delta.
+
+Renewed full native ESLint, typecheck and Vite build passed. The new production manifest
+SHA-256 is `b47014c07203adba969368c2edc2755d15a0b7f2060c7ef9bbc96540247579f3`.
+The complete renewed Vitest suite passed all 155 suites and 1,490 cases, with identical
+test identities to the prior green run (339.30 seconds, zero skips/failures, JUnit SHA-256
+`fb058ef1278057b689c02d54149bdbda1d67cefce4ae87fb471047c46fa84827`).
+The renewed pinned Chromium selection passed **98 cases** (3.8 minutes) across MFA, Magic
+Link, P01 public sessions, all 54 UI-16 full-page baselines and the separate 24 archetypes.
+It includes both originally failing MFA tests, all eight mobile dashboard comparisons, and
+the unchanged visual negative control. Browser JUnit SHA-256 is
+`b43e3003390184fd88356b72f5fd194ea3388a5b148f0afd80caa8c9438ed442`.
+The privately preserved Windows and Linux visual review manifests have SHA-256 hashes
+`972e4f54fb110fcd2ac08253c0c6e4737aae07e7d8e542ac382a992a6546f2d8` and
+`5187c630a30977e545bac33390b7f0efa76041d2ce372f8f2ddd38dac37b534f`.
+The previous complete PostgreSQL pass is evidence for the byte-identical PHP code, its tests,
+dependency lock and service configuration. The affected built-shell and documentary contracts
+are renewed using the actual current Vite output and real Git witness. The corrective PR
+head requires a new complete hosted five-job run before normal protected merge.
+
+The renewed API contract, 160-page navigation contract and 24 negative controls passed.
+The current UI-17 bundle budget passed with 79.1 KiB initial JavaScript and 21.0 KiB CSS gzip,
+161 lazy route components and ten archetypes in budget; all 18 negative controls passed.
+Fresh strict Composer validation, both Composer audits and npm's high-threshold audit passed
+on 19 December (the lock remains byte-identical). The previous real S3 and scanner witnesses
+remain applicable to the unchanged PHP code, dependencies and service contracts.
+
+The combined corrective candidate has 68 regular paths (63 modified and five new, zero
+deletions). Its additional delta consists of exactly 14 reviewed mobile snapshot files,
+the home MFA guard correction and this proof carrier. The canonical covered digest, using
+the same serialization and carrier exclusion, is
+`2e261a2d0ef01f2cc832b9827fb361066d07e04b6d79e23bb6475b3f7578e300`.
+All other initial reviewed file hashes are identical. The final private combined manifest and
+incremental index verification record the exact raw and staged hashes of the corrective
+candidate separately from the original admission receipt.
+
+The renewed built-shell, host and documentary/traceability selection on Laravel 12.77.0
+and the new actual Vite manifest passed 135 cases and 9,211 assertions. The generator check
+confirmed unchanged permission types. Its frozen source delta was exactly the 16 corrective
+paths, actual Git metadata refreshed 42 of 551 selected paths, and the loopback PostgreSQL
+fixture denied absent/wrong credentials before connecting with the correct synthetic identity.
+This renews affected PHP-facing build and document evidence while retaining the complete
+PostgreSQL result for unchanged PHP source and tests.
+
 ## Current bounded command and event trace (T-BE-315)
 
 - Canonical Git plumbing and the authenticated GitHub repository establish the base and current
