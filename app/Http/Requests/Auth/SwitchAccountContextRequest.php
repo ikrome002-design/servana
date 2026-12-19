@@ -35,9 +35,17 @@ final class SwitchAccountContextRequest extends FormRequest
         return [
             // 32 lowercase hex characters — the exact shape AccountContextIdentifier mints.
             'context_id' => ['required', 'string', 'regex:/^[0-9a-f]{32}$/'],
-            // Shape only; AccountHostUrlGenerator::safeRelativePath() decides safety.
+            // Shape only; AccountHostUrlGenerator::safeReturnPath() decides safety.
             'redirect' => ['sometimes', 'nullable', 'string', 'max:512'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $redirect = $this->input('redirect');
+        if ($redirect !== null && (! is_string($redirect) || strlen($redirect) > 512)) {
+            $this->merge(['redirect' => null]);
+        }
     }
 
     public function contextId(): string

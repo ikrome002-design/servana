@@ -16,11 +16,13 @@ use App\Domain\Sessions\Models\AccountContextHandoff;
 use App\Domain\Sessions\Models\HostSession;
 use App\Domain\Sessions\Services\AccountContextResolver;
 use App\Domain\Sessions\Services\ContextHandoffService;
+use App\Domain\Sessions\Services\SessionBindingResolver;
 use App\Domain\Sessions\Services\SessionFamilyService;
 use App\Http\Hosts\AccountHostUrlGenerator;
 use App\Http\Requests\Auth\SwitchAccountContextRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -156,9 +158,8 @@ function ui03IssueRawHandoff(User $user, string $sourceAccountKey, string $targe
         user: $user,
         sourceHostSession: $sourceSession,
         target: $target,
-        // Validated at the boundary exactly as the controller does, so an unsafe value is dropped
-        // here too rather than reaching the row.
-        redirectPath: app(AccountHostUrlGenerator::class)->safeRelativePath($redirectPath),
+        // The real issuance service validates against the target account.
+        redirectPath: $redirectPath,
         ipAddress: null,
         userAgent: null,
     );
@@ -483,6 +484,36 @@ it('preserves a SAFE deep link through the switch', function (): void {
     $consume = test()->get(accountHostUrl('merchant_finance', '/auth/switch?token='.$raw));
 
     expect($consume->headers->get('Location'))->toContain('/finance/invoices');
+});
+
+it('drops a destination belonging to another account during handoff consumption', function (): void {
+    [$user] = ui03MultiContextUser();
+    $raw = ui03IssueRawHandoff($user, 'merchant_personnel', 'merchant_finance', '/finance/invoices');
+    AccountContextHandoff::query()->firstOrFail()->forceFill(['redirect_path' => '/work/queue'])->save();
+
+    $consume = test()->get(accountHostUrl('merchant_finance', '/auth/switch?token='.$raw));
+
+    expect($consume->headers->get('Location'))->toEndWith('/dashboard');
+});
+
+it('does not confirm the source binding on a different host or after revocation', function (): void {
+    [$user] = ui03MultiContextUser();
+    $sessionId = ui03SignInOn($user, 'merchant_personnel');
+    $session = app('session')->driver('database');
+    $session->setId($sessionId);
+    $bindings = app(SessionBindingResolver::class);
+
+    $source = Request::create(accountHostUrl('merchant_personnel', '/api/v1/me'));
+    $source->setLaravelSession($session);
+    expect($bindings->isCurrentContextEligible($source, $user))->toBeTrue();
+
+    $foreign = Request::create(accountHostUrl('merchant_finance', '/api/v1/me'));
+    $foreign->setLaravelSession($session);
+    expect($bindings->isCurrentContextEligible($foreign, $user))->toBeFalse();
+
+    $bound = HostSession::query()->where('session_id', $sessionId)->firstOrFail();
+    app(SessionFamilyService::class)->revokeHostSession($bound, SessionRevocationReason::CurrentHostLogout);
+    expect($bindings->isCurrentContextEligible($source, $user))->toBeFalse();
 });
 
 it('lets exactly one of two concurrent consumers win', function (): void {

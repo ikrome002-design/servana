@@ -12,7 +12,7 @@ use App\Domain\Auth\Services\MagicLinkTokenService;
  * A value object rather than seven positional arguments, because every field here is a security
  * binding: adding one must be a visible, typed change, not a parameter that a caller can forget.
  *
- * `$redirectPath` has already passed `AccountHostUrlGenerator::safeRelativePath()` before it
+ * `$redirectPath` has already passed `AccountHostUrlGenerator::safeReturnPath()` before it
  * reaches this object — an unsafe value is rejected at the boundary, never carried and cleaned.
  */
 final readonly class MagicLinkBinding

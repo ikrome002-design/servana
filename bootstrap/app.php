@@ -95,6 +95,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // guard + CSRF instead of bearer tokens.
         $middleware->statefulApi();
 
+        // Validate the original return path; trimming would turn malformed input into a route.
+        $middleware->trimStrings(except: ['redirect', 'return_to']);
+
         // Tenant context must be resolved BEFORE route-model binding so bindings
         // resolve inside merchant scope (Plan §8.2): a foreign-tenant ULID then
         // 404s (and audits) at binding time. This pins ResolveTenantContext just

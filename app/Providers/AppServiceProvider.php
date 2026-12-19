@@ -76,6 +76,8 @@ use App\Domain\Scheduling\Models\Appointment;
 use App\Domain\Scheduling\Models\QueueEntry;
 use App\Domain\Scheduling\Models\ServiceSession;
 use App\Domain\Tenancy\TenantContext;
+use App\Http\Hosts\AccountHostResolver;
+use App\Http\Hosts\AccountHostUrlGenerator;
 use App\Policies\AppointmentPolicy;
 use App\Policies\AuditExportPolicy;
 use App\Policies\AuditFlaggedEventPolicy;
@@ -422,30 +424,19 @@ class AppServiceProvider extends ServiceProvider
     /**
      * The path to hand back to the SPA after sign-in, or null when there is nothing safe to keep.
      *
-     * Backend-owned prefixes are dropped rather than preserved: `/api/v1/me` is not a page, and
-     * echoing it back would put a non-navigable value into a redirect parameter. Anything with a
-     * scheme, a backslash, a control character or an over-long body is dropped for the same reason
-     * every other redirect in UI-03 is — an unsafe value is never "cleaned".
+     * Use the same account-specific allowlist as Magic Link issue and consume. The raw request
+     * URI preserves the input's spelling, so encoding, forbidden query values and backend or
+     * authentication endpoints cannot be normalized into a navigation target.
      */
     private function safeIntendedPath(Request $request): ?string
     {
-        $path = '/'.ltrim($request->path(), '/');
+        $host = app(AccountHostResolver::class)->resolve($request);
 
-        if ($path === '/' || mb_strlen($path) > 256) {
-            return null;
-        }
-        if (preg_match('#^/(api|health|up|sanctum|storage|spa-assets|assets|build)(/|$)#', $path) === 1) {
-            return null;
-        }
-        // Never bounce a user back into an authentication or token-consumption route.
-        if (preg_match('#^/auth(/|$)#', $path) === 1) {
-            return null;
-        }
-        if (str_contains($path, '\\') || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
+        if ($host === null || (! $request->isMethod('GET') && ! $request->isMethod('HEAD'))) {
             return null;
         }
 
-        return $path;
+        return app(AccountHostUrlGenerator::class)->safeReturnPath($request->getRequestUri(), $host->accountKey);
     }
 
     /**

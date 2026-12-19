@@ -60,7 +60,8 @@ final class SpaShellController extends Controller
             // The HTML shell must REVALIDATE — it names fingerprinted chunks, so a cached
             // shell would keep pointing at a previous deployment's assets. The chunks
             // themselves are immutable and cached hard by Nginx.
-            ->header('Cache-Control', 'no-cache, must-revalidate');
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private')
+            ->header('Vary', 'Cookie');
     }
 
     /**

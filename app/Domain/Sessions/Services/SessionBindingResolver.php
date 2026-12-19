@@ -38,7 +38,35 @@ final class SessionBindingResolver
     public function __construct(
         private readonly SessionFamilyService $families,
         private readonly AccountHostResolver $hosts,
+        private readonly AccountContextResolver $contexts,
     ) {}
+
+    /** The public session bootstrap must not confirm a revoked or no-longer-eligible binding. */
+    public function isCurrentContextEligible(Request $request, User $user): bool
+    {
+        $binding = $this->forRequest($request, $user);
+
+        if ($binding->fallsBack()) {
+            return true;
+        }
+
+        if ($binding->failsClosed()) {
+            return false;
+        }
+
+        $host = $this->hosts->resolve($request);
+        if ($host === null) {
+            return false;
+        }
+
+        foreach ($this->contexts->forUser($user, $host->environment) as $context) {
+            if ($context->accountKey === $host->accountKey && $context->merchantUserId === $binding->membership?->id) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * The binding this request is operating under.

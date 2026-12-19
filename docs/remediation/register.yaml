@@ -1025,6 +1025,25 @@ items:
     reviewer: "Codex independent technical audit (docs/proof/rem-dep-004/codex-release-addendum.md; PR #71 closeout comment 7275914329, MERGED_VERIFIED_CLEAN_MAIN) — an automated assessment, not a human GitHub approval; ruleset 17624771 requires zero approving reviews"
     status: verified_complete   # SEC-P00-01 stale-record receipt 2026-11-30: PR #71 merged as 1fa90eb; PR CI 46393633226 and post-merge main CI 46401902833 both five jobs success
 
+  - id: REM-DEP-005
+    classification: C1
+    gating_category: FEATURE_DELIVERY_OBLIGATION
+    scope_requirement: "P01 admission under the 18 December 2026 owner brief §§1.3, 7 and 8; the required Composer audit must exit 0 against the current lock."
+    repository_evidence: "On accepted P00 lock, Composer audit reported 53 advisories in 14 packages, including high and critical advisories, on 18 December. The constrained lock installed all 149 exact resolved packages. Strict validation and fresh locked/installed audits on 19 December found zero advisories. Pint, Larastan level 8, 3,791 complete PostgreSQL passes with 14 inherited skips, and the separate real private-storage and ClamAV witnesses passed; see the P01 proof."
+    root_cause: "The installed dependency constraints admit fixed releases, but the accepted lock predates the current advisory database fix floors."
+    affected_files_tables_routes: "composer.lock; AGENTS.md and CLAUDE.md resolved version references; P01DependencyAdmissionTest.php; P01 release records."
+    security_data_business_impact: "Critical/high advisories affect HTTP and PSR message processing, proxy handling and MIME; mandatory security admission also blocks protected publication."
+    precise_correction: "Target the 14 affected packages with compatible fixed release constraints, allowing only required transitive solver changes. Laravel remains 12.x (12.77.0), PHP remains 8.3. Composer root requirements stay byte-identical; 17 updates, one required transitive install, zero removals."
+    migration_impact: "none"
+    test_plan: "Strict validation; fresh locked and installed audit; exact lock/runtime package parity; new package floors and existing advisory surface regressions; Pint; Larastan level 8; complete PostgreSQL suite and normal hosted five-job release."
+    proof_artifact: "docs/proof/p01-public-shell.md#current-dependency-admission"
+    owner: "P01 candidate; Codex technical self-review under owner authorization"
+    completion_commit: null
+    blocks: "Local dependency admission passes; ordinary protected publication and hosted CI/merge verification remain required."
+    rollback_forward_repair: "Reviewed compatible forward lock repair under current mandatory audit."
+    reviewer: "Codex structured technical self-review; protected release pending"
+    status: local_complete
+
   - id: SEC-P00-01
     classification: C1
     gating_category: FEATURE_DELIVERY_OBLIGATION

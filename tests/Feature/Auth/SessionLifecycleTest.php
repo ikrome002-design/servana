@@ -12,15 +12,21 @@ use Illuminate\Http\Response;
 uses(RefreshDatabase::class)->group('auth');
 
 it('rejects /me for a guest with a 401 envelope', function (): void {
-    $this->getJson('/api/v1/me')
+    $response = $this->getJson('/api/v1/me')
         ->assertStatus(401)
-        ->assertJsonPath('error.code', 'unauthenticated');
+        ->assertJsonPath('error.code', 'unauthenticated')
+        ->assertJsonMissingPath('data');
+
+    expect($response->headers->get('Cache-Control'))->toContain('no-store');
+    $head = $this->head('/api/v1/me', ['Accept' => 'text/html'])->assertStatus(401);
+    expect($head->getContent())->toBe('');
+    expect($head->headers->get('Cache-Control'))->toContain('no-store');
 });
 
 it('returns the bootstrap payload for an authenticated user (no merchant)', function (): void {
     $user = User::factory()->create();
 
-    $this->actingAs($user, 'sanctum')
+    $response = $this->actingAs($user, 'sanctum')
         ->getJson('/api/v1/me')
         ->assertStatus(200)
         ->assertJsonPath('data.user.id', $user->ulid)
@@ -29,6 +35,11 @@ it('returns the bootstrap payload for an authenticated user (no merchant)', func
         ->assertJsonPath('data.memberships', [])
         ->assertJsonPath('data.permissions', [])
         ->assertJsonPath('data.setup.required', false);
+
+    expect($response->headers->get('Cache-Control'))->toContain('no-store');
+    expect($response->headers->get('Vary'))->toContain('Cookie');
+    $head = $this->head('/api/v1/me')->assertOk();
+    expect($head->getContent())->toBe('');
 });
 
 it('logs out an authenticated user with 204', function (): void {

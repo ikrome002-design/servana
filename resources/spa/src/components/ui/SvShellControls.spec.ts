@@ -8,6 +8,7 @@ import SvProfileControl from '@/components/ui/SvProfileControl.vue';
 import SvThemeToggle from '@/components/ui/SvThemeToggle.vue';
 import { apiClient } from '@/services/apiClient';
 import { useAccountContextStore } from '@/stores/accountContextStore';
+import { useAuthStore } from '@/stores/authStore';
 
 vi.mock('@/services/apiClient', async () => {
   const actual = await vi.importActual<typeof import('@/services/apiClient')>('@/services/apiClient');
@@ -351,6 +352,7 @@ describe('SvNotificationsControl', () => {
 describe('SvFixedFooter', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
+    useAuthStore().invalidateSession();
   });
 
   it('carries every required social property with a safe new-tab contract', () => {
@@ -418,6 +420,34 @@ describe('SvFixedFooter', () => {
 
     const withFaq = mount(SvFixedFooter, { props: { faqTo: { name: 'faq' } }, global });
     expect(withFaq.find('[data-testid="sv-footer-faq"]').exists()).toBe(true);
+  });
+
+  it('defers public links until the session is resolved and updates them without remounting', async () => {
+    const auth = useAuthStore();
+    auth.$reset();
+    const wrapper = mount(SvFixedFooter, {
+      props: { legalRole: 'merchant_finance', faqTo: { name: 'public.faq' } },
+      global,
+      attachTo: document.body,
+    });
+
+    expect(wrapper.find('[data-testid="sv-footer-public-links"]').exists()).toBe(false);
+    auth.invalidateSession();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('[data-testid="sv-footer-public-links"]').findAll('a')).toHaveLength(4);
+    wrapper.get<HTMLElement>('[data-testid="sv-footer-data-policy"]').element.focus();
+
+    auth.sessionState = 'authenticated';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="sv-footer-public-links"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="sv-footer-corporate"]').element);
+    expect(wrapper.find('[data-testid="theme-toggle"]').exists()).toBe(true);
+
+    auth.sessionState = 'error';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-testid="sv-footer-public-links"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain('Retry session check');
+    wrapper.unmount();
   });
 
   it('is a contentinfo landmark driven by the footer height tokens', () => {

@@ -22,6 +22,72 @@ it('returns a uniform 202 for an eligible user and sends the link', function ():
     Notification::assertSentTo($user, MagicLoginLinkNotification::class);
 });
 
+it('drops unsafe return destinations without invalidating the login', function (mixed $destination): void {
+    Notification::fake();
+    $user = eligibleOwner('owner@salon.co.ke');
+
+    postOnHost('merchant_administrator', '/api/v1/auth/magic-link', [
+        'email' => $user->email,
+        'redirect' => $destination,
+    ])->assertStatus(202);
+
+    expect(MagicLoginToken::query()->firstOrFail()->redirect_path)->toBeNull();
+    $notification = Notification::sent($user, MagicLoginLinkNotification::class)->sole();
+    $url = $notification->toMail($user)->actionUrl;
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+    postOnHost('merchant_administrator', '/api/v1/auth/magic-link/verify', ['token' => $query['token']])
+        ->assertOk()
+        ->assertJsonPath('meta.redirect_path', '/dashboard');
+})->with([
+    'absolute' => ['https://evil.tld'],
+    'protocol relative' => ['//evil.tld'],
+    'encoded slash' => ['/%2fevil.tld'],
+    'double encoding' => ['/%252Fevil.tld'],
+    'backslash' => ['/\\evil.tld'],
+    'encoded control' => ['/dashboard%0D%0A'],
+    'dot segment' => ['/subscription/../dashboard'],
+    'unknown' => ['/unknown-page'],
+    'wrong account' => ['/billing/settings'],
+    'auth loop' => ['/auth/verify'],
+    'api' => ['/api/v1/me'],
+    'nested redirect' => ['/dashboard?return_to=https://evil.tld'],
+    'duplicate query' => ['/dashboard?page=1&page=2'],
+    'trailing whitespace' => ['/dashboard '],
+    'fragment' => ['/dashboard#summary'],
+    'malformed percent' => ['/dashboard%2'],
+    'array' => [['/dashboard']],
+    'too long' => [str_repeat('a', 513)],
+]);
+
+it('preserves an allowed internal target through actual login', function (): void {
+    Notification::fake();
+    $user = eligibleOwner('owner@salon.co.ke');
+    $destination = '/subscription/invoices?page=2';
+
+    postOnHost('merchant_administrator', '/api/v1/auth/magic-link', [
+        'email' => $user->email,
+        'redirect' => $destination,
+    ])->assertStatus(202);
+
+    expect(MagicLoginToken::query()->firstOrFail()->redirect_path)->toBe($destination);
+    $notification = Notification::sent($user, MagicLoginLinkNotification::class)->sole();
+    parse_str((string) parse_url($notification->toMail($user)->actionUrl, PHP_URL_QUERY), $query);
+
+    postOnHost('merchant_administrator', '/api/v1/auth/magic-link/verify', ['token' => $query['token']])
+        ->assertOk()
+        ->assertJsonPath('meta.redirect_path', $destination);
+});
+
+it('revalidates a previously stored return target at consumption', function (): void {
+    $user = eligibleOwner('owner@salon.co.ke');
+    $raw = issueBoundMagicLink($user, 'merchant_administrator', '/billing/settings');
+
+    postOnHost('merchant_administrator', '/api/v1/auth/magic-link/verify', ['token' => $raw])
+        ->assertOk()
+        ->assertJsonPath('meta.redirect_path', '/dashboard');
+});
+
 it('returns the same 202 and sends nothing when the email does not exist', function (): void {
     Notification::fake();
 

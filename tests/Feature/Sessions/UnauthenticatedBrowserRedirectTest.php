@@ -52,10 +52,10 @@ it('sends an unauthenticated BROWSER PAGE navigation to the host-correct login p
     // A page route, not an API route — this is the path the framework's redirect hook exists for.
     // Registered here because the authenticated page contract itself is UI-07's to build; the
     // guard has to be provably correct before those pages arrive, not afterwards.
-    Route::middleware(['web', 'auth'])->get('/tmp-protected-page', fn () => 'never reached');
+    Route::middleware(['web', 'auth'])->get('/dashboard', fn () => 'never reached');
 
     foreach (['merchant_administrator', 'merchant_finance', 'super_administrator'] as $accountKey) {
-        $response = test()->get(accountHostUrl($accountKey, '/tmp-protected-page'), ['Accept' => 'text/html']);
+        $response = test()->get(accountHostUrl($accountKey, '/dashboard'), ['Accept' => 'text/html']);
 
         expect($response->getStatusCode())->not->toBe(500, "Page navigation 500s on {$accountKey}.");
         $response->assertRedirect();
@@ -67,7 +67,7 @@ it('sends an unauthenticated BROWSER PAGE navigation to the host-correct login p
         expect($location)->toStartWith('http://'.accountHostName($accountKey));
         expect($location)->toContain('/auth/login');
         // …and the safe intended page is preserved so sign-in can return the user to it.
-        expect($location)->toContain('redirect=%2Ftmp-protected-page');
+        expect($location)->toContain('redirect=%2Fdashboard');
     }
 });
 

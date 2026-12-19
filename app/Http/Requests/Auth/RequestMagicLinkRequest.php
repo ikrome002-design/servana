@@ -25,10 +25,9 @@ final class RequestMagicLinkRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             // The deep link the user was heading for before being asked to sign in. Shape only:
-            // whether it is SAFE is decided by AccountHostUrlGenerator::safeRelativePath() in the
+            // whether it is SAFE is decided by AccountHostUrlGenerator::safeReturnPath() in the
             // action, so there is exactly one place that judges a redirect (UI/UX plan §10.6).
-            // 512 matches the bound column, so an over-long value fails validation rather than
-            // being silently truncated into a different path.
+            // 512 matches the bound column. A malformed optional destination is discarded.
             'redirect' => ['sometimes', 'nullable', 'string', 'max:512'],
         ];
     }
@@ -38,6 +37,11 @@ final class RequestMagicLinkRequest extends FormRequest
     {
         if ($this->has('email') && is_string($this->input('email'))) {
             $this->merge(['email' => Str::lower(trim($this->input('email')))]);
+        }
+
+        $redirect = $this->input('redirect');
+        if ($redirect !== null && (! is_string($redirect) || strlen($redirect) > 512)) {
+            $this->merge(['redirect' => null]);
         }
     }
 

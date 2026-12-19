@@ -35,6 +35,17 @@ Protected publication and synchronized-main verification complete the lifecycle.
 (BE-01) is the next backend phase after that verification. The v4 and corrective UI programme
 records below continue to track their existing work and production obligations.
 
+### P01 — public shell
+
+Owner-authorized 18 December 2026. SRV-BE-01 and SRV-FE-08 have completed local engineering
+verification on `codex/phase-p01-public-shell` (`local_complete`, protected release pending).
+See [P01 proof](proof/p01-public-shell.md). The complete PostgreSQL and Vitest suites, relevant
+browser checks, and the real scanner and private-storage witnesses pass. Current dependency
+admission (REM-DEP-005) resolved the 53 reported advisories through compatible updates and passed
+fresh locked and installed audits. FE-01 awaits AG-S01 visual acceptance; FE-03 follows FE-01.
+The separate P00-AMD-01 documentary amendment awaits the exact Wallet producer-plan source pair.
+Full P01 acceptance remains pending.
+
 ## Active v4 roadmap
 
 ### SEC-P00-02 — preferred-personnel fee rule approval

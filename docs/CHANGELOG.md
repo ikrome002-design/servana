@@ -6,6 +6,19 @@ roadmap (Plan §§79–80), which supersedes the old §27 roadmap.
 
 ## [Unreleased]
 
+### P01 — public session and footer
+
+- Resolve current Composer advisories through the constrained dependency admission update,
+  including Laravel 12.77.0. The existing Composer requirements and pinned stack are retained.
+- Check account-specific internal return paths at Magic Link and account-handoff issuance and
+  consumption, confirm current eligible browser-session context, and keep the existing `/me`
+  response private and non-cacheable. Preserve authorized destinations through the existing MFA
+  challenge and enrollment flow.
+- Use the existing auth store to select shared footer links according to confirmed session state,
+  handle stale responses and operational failures, and preserve direct public legal/FAQ access.
+  See [P01 proof](proof/p01-public-shell.md) for the locally verified core and outstanding
+  protected release and visual gates.
+
 ### P00 — November roadmap adoption
 
 - Adopt the scoped November roadmap (P00–P10i), the paired plans, the written replacement source

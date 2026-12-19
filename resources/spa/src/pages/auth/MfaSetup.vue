@@ -9,6 +9,7 @@ import { useForm } from '@/composables/useForm';
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { landingRouteName } from '@/router/destinations';
+import { resolveReturnPath } from '@/router/returnTo';
 
 // Mandatory-MFA TOTP enrollment (Plan §18, Phase R3). The secret and otpauth
 // provisioning URI are shown once for the authenticator; we never write them to
@@ -72,10 +73,11 @@ const confirm = form.handleSubmit(async ({ code }) => {
 async function finish(): Promise<void> {
   // A pending owner still completes setup first; everyone else goes to their
   // role landing. The MFA gate re-checks challenge state on the destination.
+  const destination = resolveReturnPath(auth.takeReturnPath(), router);
   if (auth.setupRequired()) {
     await router.replace({ name: 'merchant.setup' });
   } else {
-    await router.replace({ name: landingRouteName() });
+    await router.replace(destination ?? { name: landingRouteName() });
   }
 }
 

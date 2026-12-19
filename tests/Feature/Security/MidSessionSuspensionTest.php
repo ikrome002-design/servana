@@ -51,7 +51,7 @@ function r6RealLogin(string $email, string $accountKey = 'merchant_administrator
     return [$name, (string) $cookie->getValue()];
 }
 
-function r6Replay(string $name, string $value, string $uri): TestResponse
+function r6Replay(string $name, string $value, string $accountKey, string $uri): TestResponse
 {
     // Drop the cached guard so the request re-resolves the principal: the
     // SessionGuard re-reads the session's login key and re-loads the User row
@@ -60,10 +60,15 @@ function r6Replay(string $name, string $value, string $uri): TestResponse
     // database-backed session established by the Magic Link login.)
     app('auth')->forgetGuards();
 
+    // Replay the cookie on the account host that issued it, as a browser would.
+    $origin = rtrim(accountHostUrl($accountKey, '/'), '/');
+
     return test()
-        ->withHeader('Origin', 'http://localhost')
+        ->withHeader('Origin', $origin)
         ->withUnencryptedCookie($name, $value)
-        ->getJson($uri);
+        // Laravel's JSON request helpers include cookies only with credentials enabled.
+        ->withCredentials()
+        ->getJson(accountHostUrl($accountKey, $uri));
 }
 
 /** @return array{0: User, 1: MerchantUser} */
@@ -83,7 +88,7 @@ it('authenticates a follow-up request with a real database session', function ()
     // A genuine session row now exists on Postgres.
     expect(DB::table('sessions')->where('user_id', $user->id)->count())->toBeGreaterThanOrEqual(1);
 
-    r6Replay($name, $value, '/api/v1/me')
+    r6Replay($name, $value, 'merchant_front_office', '/api/v1/me')
         ->assertStatus(200)
         ->assertJsonPath('data.user.id', $user->ulid);
 });
@@ -113,7 +118,7 @@ it('denies the next request when the user is suspended even if the session row s
     DB::table('users')->where('id', $user->id)->update(['status' => User::STATUS_SUSPENDED]);
     expect(DB::table('sessions')->where('user_id', $user->id)->count())->toBeGreaterThanOrEqual(1);
 
-    r6Replay($name, $value, '/api/v1/me')
+    r6Replay($name, $value, 'merchant_front_office', '/api/v1/me')
         ->assertStatus(401)
         ->assertJsonPath('error.code', 'unauthenticated');
 });
@@ -122,11 +127,11 @@ it('denies platform access after a platform user is deactivated mid-session', fu
     $platform = User::factory()->create(['is_platform_staff' => true]);
     [$name, $value] = r6RealLogin($platform->email, 'super_administrator');
 
-    r6Replay($name, $value, '/api/v1/me')->assertStatus(200);
+    r6Replay($name, $value, 'super_administrator', '/api/v1/me')->assertStatus(200);
 
     DB::table('users')->where('id', $platform->id)->update(['status' => User::STATUS_DEACTIVATED]);
 
-    r6Replay($name, $value, '/api/v1/me')
+    r6Replay($name, $value, 'super_administrator', '/api/v1/me')
         ->assertStatus(401)
         ->assertJsonPath('error.code', 'unauthenticated');
 });

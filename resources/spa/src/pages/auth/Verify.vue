@@ -5,6 +5,7 @@ import SvCard from '@/components/ui/SvCard.vue';
 import SvStateBoundary from '@/components/ui/SvStateBoundary.vue';
 import { useAuthStore } from '@/stores/authStore';
 import { landingRouteName } from '@/router/destinations';
+import { resolveReturnPath } from '@/router/returnTo';
 
 const route = useRoute();
 const router = useRouter();
@@ -26,14 +27,15 @@ async function verify(): Promise<void> {
   }
 
   try {
-    await auth.verifyMagicLink(token);
+    const redirect = await auth.verifyMagicLink(token);
     // Route by tenant state: a pending owner goes to setup; everyone else goes
     // to their role-specific landing (Phase 11). The MFA gate and merchant-active
     // guard still run on the destination — the API remains the security boundary.
     if (auth.setupRequired()) {
       await router.replace({ name: 'merchant.setup' });
     } else {
-      await router.replace({ name: landingRouteName() });
+      const destination = resolveReturnPath(redirect, router);
+      await router.replace(destination ?? { name: landingRouteName() });
     }
   } catch {
     state.value = 'error';

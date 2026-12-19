@@ -12,6 +12,7 @@ import { personnelRoutes } from './routes/personnel';
 import { platformRoutes } from './routes/platform';
 import { publicRoutes } from './routes/public';
 import { searchRoutes } from './routes/search';
+import { returnPath } from './returnTo';
 
 
 /**
@@ -125,6 +126,9 @@ function installGuards(router: Router): void {
   // session challenge before any privileged page. The MFA pages and logout/login
   // are always reachable so the flow can complete.
   const MFA_EXEMPT = new Set([
+    'public.faq',
+    'public.legal',
+    'legal.document',
     'auth.mfa.setup',
     'auth.mfa.challenge',
     'auth.login',
@@ -140,10 +144,12 @@ function installGuards(router: Router): void {
     }
 
     if (auth.mfaEnrollmentRequired()) {
+      auth.rememberReturnPath(returnPath(to.fullPath));
       return { name: 'auth.mfa.setup' };
     }
 
     if (auth.mfaChallengeRequired()) {
+      auth.rememberReturnPath(returnPath(to.fullPath));
       return { name: 'auth.mfa.challenge' };
     }
 

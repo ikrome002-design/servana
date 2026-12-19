@@ -40,10 +40,29 @@ const app = createApp(App).use(createPinia()).use(router);
 // client auth state and return to login. Loop-safe: the apiClient excludes the
 // bootstrap/auth endpoints, and we only navigate when not already on login.
 setUnauthorizedHandler(() => {
-  useAuthStore().$reset();
+  useAuthStore().invalidateSession();
   if (router.currentRoute.value.name !== 'auth.login') {
     void router.push({ name: 'auth.login' });
   }
+});
+
+// Recheck a returning tab or a browser-restored page against the current cookie session.
+// This also catches a logout in another tab without storing any authentication token.
+async function refreshVisibleSession(): Promise<void> {
+  const auth = useAuthStore();
+  if (!auth.bootstrapped) return;
+  const wasAuthenticated = auth.isAuthenticated();
+  await auth.bootstrap();
+  if (wasAuthenticated && !auth.isAuthenticated() && router.currentRoute.value.matched.some((route) => route.meta.accountKey)) {
+    await router.replace({ name: 'auth.login' });
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void refreshVisibleSession();
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) void refreshVisibleSession();
 });
 
 app.mount('#app');

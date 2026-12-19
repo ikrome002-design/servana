@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } f
 import { useRoute, useRouter } from 'vue-router';
 import HeaderGroupNavigation from '@/components/navigation/HeaderGroupNavigation.vue';
 import SvFixedFooter from '@/components/ui/SvFixedFooter.vue';
+import { publicFaqLocation } from '@/router/publicRoutes';
 import SvNotificationsControl from '@/components/ui/SvNotificationsControl.vue';
 import SvProfileControl from '@/components/ui/SvProfileControl.vue';
 import { SvIconClose, SvIconMenu } from '@/design-system/icons';
@@ -427,7 +428,10 @@ const isHeaderNav = computed(() => placement.value === 'header');
       </main>
     </div>
 
-    <SvFixedFooter :legal-role="identity" />
+    <SvFixedFooter
+      :legal-role="identity"
+      :faq-to="publicFaqLocation()"
+    />
 
     <!-- Off-canvas drawer (mobile sidebar roles / mobile super-admin disclosure). -->
     <Teleport to="body">

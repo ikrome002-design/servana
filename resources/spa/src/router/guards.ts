@@ -4,18 +4,20 @@ import { useAuthStore } from '@/stores/authStore';
 import { useMerchantStore } from '@/stores/merchantStore';
 import { usePermissionStore } from '@/stores/permissionStore';
 import type { RoleIdentity } from '@/types/roles';
+import { returnPath } from './returnTo';
 
 // Guards are UX-only stubs (Plan §6.2, §3 rule 2). The API is the security
 // boundary. Phase 5 wires real auth state; Phase 8 wires real permissions.
 
 export function requiresAuth(
-  _to: RouteLocationNormalized,
+  to: RouteLocationNormalized,
   _from: RouteLocationNormalized,
   next: NavigationGuardNext,
 ): void {
   const auth = useAuthStore();
   if (!auth.isAuthenticated()) {
-    next({ name: 'auth.login' });
+    const destination = returnPath(to.fullPath);
+    next(destination === null ? { name: 'auth.login' } : { name: 'auth.login', query: { return_to: destination } });
     return;
   }
   next();
