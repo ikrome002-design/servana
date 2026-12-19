@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import axios from 'axios';
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import SvButton from '@/components/ui/SvButton.vue';
 import SvCard from '@/components/ui/SvCard.vue';
 import SvTextInput from '@/components/ui/SvTextInput.vue';
@@ -9,8 +9,10 @@ import { useForm } from '@/composables/useForm';
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { accountContextResult } from '@/host/accountHostContext';
+import { resolveReturnPath } from '@/router/returnTo';
 
 const router = useRouter();
+const route = useRoute();
 const auth = useAuthStore();
 const notifications = useNotificationStore();
 const canSelfRegister = computed(() => {
@@ -22,7 +24,11 @@ const form = useForm<{ email: string }>({ email: '' });
 
 const submit = form.handleSubmit(async ({ email }) => {
   try {
-    await auth.requestMagicLink(email);
+    // The legacy server redirect and the SPA use the existing optional redirect field. A
+    // repeated or conflicting login query cannot supply an unambiguous destination.
+    const { return_to: returnTo, redirect } = route.query;
+    const intended = returnTo !== undefined && redirect !== undefined ? null : returnTo ?? redirect;
+    await auth.requestMagicLink(email, resolveReturnPath(intended, router));
     // Uniform outcome: always advance to the check-email screen on success.
     await router.push({ name: 'auth.check-email', query: { email } });
   } catch (err: unknown) {

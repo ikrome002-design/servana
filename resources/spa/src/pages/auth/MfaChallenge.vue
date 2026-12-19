@@ -9,6 +9,7 @@ import { useForm } from '@/composables/useForm';
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { landingRouteName } from '@/router/destinations';
+import { resolveReturnPath } from '@/router/returnTo';
 
 // Per-session MFA / step-up challenge (Plan §18, Phase R3). A confirmed user
 // proves possession of their authenticator (or a one-time recovery code) to
@@ -29,10 +30,11 @@ const submit = form.handleSubmit(async ({ code }) => {
       await auth.mfaChallenge(code);
     }
 
+    const destination = resolveReturnPath(auth.takeReturnPath(), router);
     if (auth.setupRequired()) {
       await router.replace({ name: 'merchant.setup' });
     } else {
-      await router.replace({ name: landingRouteName() });
+      await router.replace(destination ?? { name: landingRouteName() });
     }
   } catch (err: unknown) {
     if (axios.isAxiosError(err) && err.apiError) {

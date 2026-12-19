@@ -85,7 +85,7 @@ final class RequestMagicLink
         // Validated here, at the boundary. An unsafe value is DROPPED rather than bound, so the
         // link still works and lands on the account dashboard — binding an unsafe path would make
         // the credential itself unusable and turn a bad query string into a denial of service.
-        $safeRedirect = $this->urls->safeRelativePath($redirectPath);
+        $safeRedirect = $this->urls->safeReturnPath($redirectPath, $context->accountKey);
 
         $rawToken = $this->tokens->issue(
             new MagicLinkBinding(

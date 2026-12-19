@@ -55,8 +55,25 @@
    * defects appear. The reserved space includes the mobile safe-area inset, so the footer sits
    * above the inset rather than under it.
    */
+  body {
+    --sv-footer-block-size: var(--sv-footer-height-mobile);
+    --sv-footer-effective-size: var(--sv-footer-block-size);
+  }
+
+  body:has(.sv-fixed-footer[data-public-links="visible"]) {
+    --sv-footer-block-size: calc(var(--sv-footer-height-mobile) + var(--sv-control-height-lg));
+  }
+
+  body:has(.sv-fixed-footer[data-public-links="hidden"]) {
+    --sv-footer-block-size: calc(var(--sv-footer-height-mobile) - var(--sv-space-3));
+  }
+
+  body:has(.sv-fixed-footer[data-session-state="error"]) {
+    --sv-footer-block-size: var(--sv-footer-height-mobile);
+  }
+
   .sv-footer-reserve {
-    padding-block-end: calc(var(--sv-footer-height-mobile) + var(--sv-safe-area-bottom));
+    padding-block-end: calc(var(--sv-footer-effective-size) + var(--sv-safe-area-bottom));
   }
 
   .sv-fixed-footer {
@@ -64,7 +81,8 @@
     inset-inline: 0;
     inset-block-end: 0;
     z-index: var(--sv-z-footer);
-    min-block-size: var(--sv-footer-height-mobile);
+    block-size: calc(var(--sv-footer-effective-size, var(--sv-footer-height-mobile)) + var(--sv-safe-area-bottom));
+    overflow-y: auto;
     padding-block-end: var(--sv-safe-area-bottom);
     padding-inline: max(var(--sv-gutter-mobile), var(--sv-safe-area-left), var(--sv-safe-area-right));
     background-color: var(--sv-color-footer-surface);
@@ -72,24 +90,35 @@
     color: var(--sv-color-footer-text);
   }
 
+  @media (max-width: 359px) {
+    body:has(.sv-fixed-footer[data-public-links="visible"]) {
+      --sv-footer-block-size: calc(var(--sv-footer-height-mobile) + 2 * var(--sv-control-height-lg));
+    }
+  }
+
   @media (min-width: 768px) and (max-width: 1024px) {
-    .sv-footer-reserve {
-      padding-block-end: calc(var(--sv-footer-height-tablet) + var(--sv-safe-area-bottom));
+    body,
+    body:has(.sv-fixed-footer[data-public-links="hidden"]) {
+      --sv-footer-block-size: var(--sv-footer-height-tablet);
+    }
+
+    body:has(.sv-fixed-footer[data-public-links="visible"]) {
+      --sv-footer-block-size: calc(var(--sv-footer-height-tablet) + var(--sv-control-height-lg));
     }
 
     .sv-fixed-footer {
-      min-block-size: var(--sv-footer-height-tablet);
       padding-inline: var(--sv-gutter-tablet);
     }
   }
 
   @media (min-width: 1025px) {
-    .sv-footer-reserve {
-      padding-block-end: calc(var(--sv-footer-height-desktop) + var(--sv-safe-area-bottom));
+    body,
+    body:has(.sv-fixed-footer[data-public-links="hidden"]),
+    body:has(.sv-fixed-footer[data-public-links="visible"]) {
+      --sv-footer-block-size: var(--sv-footer-height-desktop);
     }
 
     .sv-fixed-footer {
-      min-block-size: var(--sv-footer-height-desktop);
       padding-inline: var(--sv-gutter-desktop);
     }
   }
@@ -100,19 +129,18 @@
    * scrolls horizontally.
    */
   @media (max-height: 32rem) {
-    .sv-fixed-footer {
-      max-block-size: var(--sv-footer-height-zoom-fallback);
-      overflow-y: auto;
+    body {
+      --sv-footer-effective-size: min(var(--sv-footer-block-size), var(--sv-footer-height-zoom-fallback));
     }
 
-    .sv-footer-reserve {
-      padding-block-end: calc(var(--sv-footer-height-zoom-fallback) + var(--sv-safe-area-bottom));
+    .sv-fixed-footer {
+      overflow-y: auto;
     }
   }
 
   /* A focused control must never be scrolled to a position the reserved footer band occupies. */
   .sv-footer-reserve :focus-visible {
-    scroll-margin-block-end: calc(var(--sv-footer-height-mobile) + var(--sv-space-4));
+    scroll-margin-block-end: calc(var(--sv-footer-effective-size, var(--sv-footer-height-mobile)) + var(--sv-space-4));
   }
 
   /* Shared visible focus. One ring definition, both themes, token-driven. */

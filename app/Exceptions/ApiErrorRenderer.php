@@ -42,6 +42,12 @@ final class ApiErrorRenderer
             $meta['correlation_id'] = $this->correlationId->get();
         }
 
+        $headers = [CorrelationIdMiddleware::HEADER => (string) $this->correlationId->get()];
+        if ($request->is('api/v1/me')) {
+            $headers['Cache-Control'] = 'no-store, private';
+            $headers['Vary'] = 'Cookie, Authorization';
+        }
+
         return response()->json([
             'error' => [
                 'code' => $code->value,
@@ -49,7 +55,7 @@ final class ApiErrorRenderer
                 'fields' => (object) $fields,
                 'meta' => (object) $meta,
             ],
-        ], $status, [CorrelationIdMiddleware::HEADER => (string) $this->correlationId->get()]);
+        ], $status, $headers);
     }
 
     /**

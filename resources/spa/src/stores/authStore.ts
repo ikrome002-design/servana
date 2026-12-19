@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
+import axios from 'axios';
 import { apiClient, primeCsrfCookie } from '@/services/apiClient';
 import { useMerchantStore } from '@/stores/merchantStore';
 import { useThemeStore } from '@/stores/themeStore';
@@ -10,6 +11,12 @@ import type {
   MfaState,
   SetupState,
 } from '@/types/models';
+
+type SessionState = 'unresolved' | 'bootstrapping' | 'anonymous' | 'authenticated' | 'invalidated' | 'error';
+
+function isUnauthenticated(error: unknown): boolean {
+  return axios.isAxiosError(error) && error.response?.status === 401;
+}
 
 /**
  * Authentication state + Magic Link flow (Plan §6.2, §8.1, §9.1).
@@ -35,6 +42,19 @@ export const useAuthStore = defineStore('auth', () => {
   const mfa = ref<MfaState | null>(null);
   const loading = ref(false);
   const bootstrapped = ref(false);
+  const sessionState = ref<SessionState>('unresolved');
+  // A navigation interrupted by the existing MFA guard belongs to this session only.
+  let pendingReturnPath: string | null = null;
+
+  function rememberReturnPath(path: string | null): void {
+    pendingReturnPath = path;
+  }
+
+  function takeReturnPath(): string | null {
+    const path = pendingReturnPath;
+    pendingReturnPath = null;
+    return path;
+  }
 
   const isAuthenticated = (): boolean => user.value !== null;
 
@@ -50,7 +70,10 @@ export const useAuthStore = defineStore('auth', () => {
   /** True when the signed-in owner still needs to complete first-time setup. */
   const setupRequired = (): boolean => setup.value?.required === true;
 
-  function applyBootstrap(payload: BootstrapPayload): void {
+  function applyPayload(payload: BootstrapPayload): void {
+    if (user.value?.id !== payload.user.id || membership.value?.id !== payload.membership?.id) {
+      pendingReturnPath = null;
+    }
     user.value = payload.user;
     membership.value = payload.membership;
     memberships.value = payload.memberships ?? [];
@@ -70,9 +93,12 @@ export const useAuthStore = defineStore('auth', () => {
       payload.user.theme_preference ?? null,
       payload.user.resolved_theme ?? 'light',
     );
+    sessionState.value = 'authenticated';
+    bootstrapped.value = true;
   }
 
   function clear(): void {
+    pendingReturnPath = null;
     user.value = null;
     membership.value = null;
     memberships.value = [];
@@ -101,9 +127,10 @@ export const useAuthStore = defineStore('auth', () => {
   const holdsAccount = (accountKey: string): boolean => accountKeys.value.includes(accountKey);
 
   function $reset(): void {
+    invalidatePending();
     clear();
+    sessionState.value = 'unresolved';
     bootstrapped.value = false;
-    loading.value = false;
   }
 
   /**
@@ -114,20 +141,51 @@ export const useAuthStore = defineStore('auth', () => {
    * what the onboarding refresh relies on.
    */
   let inflight: Promise<void> | null = null;
+  let generation = 0;
+  let changingSession = false;
+
+  function invalidatePending(): void {
+    generation += 1;
+    inflight = null;
+    changingSession = false;
+    loading.value = false;
+  }
+
+  /** An authoritative new session supersedes any previously requested context. */
+  function applyBootstrap(payload: BootstrapPayload): void {
+    invalidatePending();
+    applyPayload(payload);
+  }
+
+  /** A protected request received an authoritative 401. */
+  function invalidateSession(): void {
+    invalidatePending();
+    clear();
+    sessionState.value = 'invalidated';
+    bootstrapped.value = true;
+  }
 
   /** Resolve the current session on app start. 401 is expected (logged out). */
   function bootstrap(): Promise<void> {
+    if (changingSession) return Promise.resolve();
+    const requestedGeneration = generation;
     inflight ??= (async () => {
       loading.value = true;
+      if (!isAuthenticated()) sessionState.value = 'bootstrapping';
       try {
         const { data } = await apiClient.get<{ data: BootstrapPayload }>('/me');
-        applyBootstrap(data.data);
-      } catch {
-        clear();
+        if (requestedGeneration === generation) applyPayload(data.data);
+      } catch (error: unknown) {
+        if (requestedGeneration === generation) {
+          clear();
+          sessionState.value = isUnauthenticated(error) ? 'anonymous' : 'error';
+        }
       } finally {
-        bootstrapped.value = true;
-        loading.value = false;
-        inflight = null;
+        if (requestedGeneration === generation) {
+          bootstrapped.value = true;
+          loading.value = false;
+          inflight = null;
+        }
       }
     })();
 
@@ -135,20 +193,36 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /** Request a Magic Link. Always resolves (server returns a uniform 202). */
-  async function requestMagicLink(email: string): Promise<void> {
+  async function requestMagicLink(email: string, redirect?: string | null): Promise<void> {
     await primeCsrfCookie();
-    await apiClient.post('/auth/magic-link', { email });
+    await apiClient.post('/auth/magic-link', { email, ...(redirect ? { redirect } : {}) });
   }
 
   /** Consume a token from the verify link; on success the user is logged in. */
-  async function verifyMagicLink(token: string): Promise<void> {
-    await primeCsrfCookie();
-    const { data } = await apiClient.post<{ data: BootstrapPayload }>(
-      '/auth/magic-link/verify',
-      { token },
-    );
-    applyBootstrap(data.data);
+  async function verifyMagicLink(token: string): Promise<string | null> {
+    invalidatePending();
+    const requestedGeneration = generation;
+    changingSession = true;
+    clear();
+    sessionState.value = 'bootstrapping';
     bootstrapped.value = true;
+    try {
+      await primeCsrfCookie();
+      const { data } = await apiClient.post<{ data: BootstrapPayload; meta?: { redirect_path?: string } }>(
+        '/auth/magic-link/verify',
+        { token },
+      );
+      if (requestedGeneration !== generation) throw new Error('Session changed during sign-in.');
+      applyPayload(data.data);
+      return data.meta?.redirect_path ?? null;
+    } catch (error: unknown) {
+      if (requestedGeneration === generation) {
+        sessionState.value = isUnauthenticated(error) ? 'anonymous' : 'error';
+      }
+      throw error;
+    } finally {
+      if (requestedGeneration === generation) changingSession = false;
+    }
   }
 
   /** Refresh just the MFA state (Plan §18) — e.g. after a step-up re-challenge. */
@@ -177,20 +251,22 @@ export const useAuthStore = defineStore('auth', () => {
 
   /** Challenge the session with a TOTP code; applies the refreshed bootstrap. */
   async function mfaChallenge(code: string): Promise<void> {
+    const requestedGeneration = generation;
     const { data } = await apiClient.post<{ data: BootstrapPayload }>(
       '/auth/mfa/challenge',
       { code },
     );
-    applyBootstrap(data.data);
+    if (requestedGeneration === generation) applyBootstrap(data.data);
   }
 
   /** Challenge the session with a recovery code (same contract as TOTP). */
   async function mfaRecoveryChallenge(code: string): Promise<void> {
+    const requestedGeneration = generation;
     const { data } = await apiClient.post<{ data: BootstrapPayload }>(
       '/auth/mfa/recovery-challenge',
       { code },
     );
-    applyBootstrap(data.data);
+    if (requestedGeneration === generation) applyBootstrap(data.data);
   }
 
   /**
@@ -210,12 +286,21 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout(): Promise<void> {
+    invalidatePending();
+    const requestedGeneration = generation;
+    changingSession = true;
+    clear();
+    sessionState.value = 'bootstrapping';
+    bootstrapped.value = true;
     try {
       await apiClient.post('/auth/logout');
-    } catch {
-      // Always clear client state, even if the network call fails.
+      if (requestedGeneration === generation) sessionState.value = 'anonymous';
+    } catch (error: unknown) {
+      if (requestedGeneration === generation) {
+        sessionState.value = isUnauthenticated(error) ? 'anonymous' : 'error';
+      }
     } finally {
-      clear();
+      if (requestedGeneration === generation) changingSession = false;
     }
   }
 
@@ -231,6 +316,9 @@ export const useAuthStore = defineStore('auth', () => {
     mfa,
     loading,
     bootstrapped,
+    sessionState,
+    rememberReturnPath,
+    takeReturnPath,
     isAuthenticated,
     isMerchantAdmin,
     holdsAccount,
@@ -238,6 +326,7 @@ export const useAuthStore = defineStore('auth', () => {
     mfaEnrollmentRequired,
     mfaChallengeRequired,
     applyBootstrap,
+    invalidateSession,
     bootstrap,
     requestMagicLink,
     verifyMagicLink,

@@ -14,6 +14,7 @@ use App\Domain\Tenancy\TenantContext;
 use App\Http\Resources\MerchantMembershipResource;
 use App\Http\Resources\MerchantResource;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -34,6 +35,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class AuthenticatedUserResource extends JsonResource
 {
+    public function withResponse(Request $request, JsonResponse $response): void
+    {
+        $response->headers->set('Cache-Control', 'no-store, private');
+        $response->setVary(['Cookie', 'Authorization'], false);
+    }
+
     /**
      * @return array<string, mixed>
      */

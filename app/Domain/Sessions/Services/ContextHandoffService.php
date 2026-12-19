@@ -87,7 +87,7 @@ final class ContextHandoffService
             'target_merchant_id' => $target->merchantId,
             'target_merchant_user_id' => $target->merchantUserId,
             'target_branch_id' => $target->branchId,
-            'redirect_path' => $redirectPath,
+            'redirect_path' => $this->urls->safeReturnPath($redirectPath, $target->accountKey),
             'expires_at' => Carbon::now()->addSeconds(self::EXPIRY_SECONDS),
             'ip_hash' => $ipAddress !== null ? hash('sha256', $ipAddress) : null,
             'user_agent_hash' => $userAgent !== null ? hash('sha256', $userAgent) : null,
@@ -160,7 +160,7 @@ final class ContextHandoffService
                 return [null, HandoffRejectionReason::Replayed, $user];
             }
 
-            $redirect = $this->urls->safeRelativePath($handoff->redirect_path);
+            $redirect = $this->urls->safeReturnPath($handoff->redirect_path, $context->accountKey);
 
             return [
                 new HandoffConsumeResult(

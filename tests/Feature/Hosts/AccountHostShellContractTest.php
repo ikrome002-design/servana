@@ -123,6 +123,20 @@ it('revalidates the shell so it can never pin a previous deployment', function (
     $response = $this->get('http://servana.test/');
 
     expect($response->headers->get('Cache-Control'))->toContain('no-cache');
+    expect($response->headers->get('Cache-Control'))->toContain('no-store');
+    expect($response->headers->get('Vary'))->toContain('Cookie');
+});
+
+it('keeps the legal and FAQ shell public on every registered account host', function (): void {
+    $registry = app(AccountHostRegistry::class);
+
+    foreach ($registry->accountKeys() as $account) {
+        foreach (['/faq', '/legal/data-policy', '/legal/privacy-policy', '/legal/terms-of-service'] as $path) {
+            $this->get(accountHostUrl($account, $path))
+                ->assertOk()
+                ->assertSee('data-account-key="'.$account.'"', escape: false);
+        }
+    }
 });
 
 it('denies an unapproved host with a safe, non-enumerating response', function (): void {

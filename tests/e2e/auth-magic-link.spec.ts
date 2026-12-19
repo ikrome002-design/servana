@@ -161,6 +161,72 @@ test.describe("Magic Link UI", () => {
         await expect(page).toHaveURL(/\/dashboard\/?$/);
     });
 
+    test("P01: successful verification hides public footer links and logout restores them in the same SPA", async ({ page }) => {
+        await stubLoggedOutBootstrap(page);
+        await page.route("**/api/v1/auth/magic-link/verify", (route) => fulfillJson(route, 200, { data: AUTH_USER }));
+        await page.route("**/api/v1/auth/account-contexts", (route) => fulfillJson(route, 200, { data: [] }));
+        await page.route("**/api/v1/auth/logout", (route) => route.fulfill({ status: 204, body: "" }));
+
+        await page.goto("/auth/verify?token=good-token");
+        await expect(page).toHaveURL(/\/dashboard\/?$/);
+        await expect(page.getByTestId("sv-footer-public-links")).toHaveCount(0);
+        const origin = await page.evaluate(() => performance.timeOrigin);
+
+        await page.getByTestId("sv-profile-trigger").click();
+        await page.getByTestId("sv-profile-logout").click();
+        await expect(page).toHaveURL(/\/auth\/login$/);
+        await expect(page.getByTestId("sv-footer-public-links").getByRole("link")).toHaveCount(4);
+        expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+    });
+
+    test("P01: only a known internal login return target is transported", async ({ page }) => {
+        await stubLoggedOutBootstrap(page);
+        const received: unknown[] = [];
+        await page.route("**/api/v1/auth/magic-link", (route) => {
+            received.push(route.request().postDataJSON());
+            return fulfillJson(route, 202, { message: MAGIC_LINK_ACCEPTED_MESSAGE });
+        });
+
+        for (const query of [
+            "return_to=%2Fsubscription%2Finvoices%3Fpage%3D2",
+            "return_to=https%3A%2F%2Fevil.tld",
+            "return_to=%2Fdashboard&return_to=%2Ffaq",
+            "return_to=%2Fbilling%2Fsettings",
+        ]) {
+            await page.goto(`/auth/login?${query}`);
+            await page.locator("#email").fill("owner@salon.co.ke");
+            await page.locator('button[type="submit"]').click();
+            await expect(page).toHaveURL(/\/auth\/check-email(?:\?.*)?$/);
+        }
+        expect(received).toEqual([
+            { email: "owner@salon.co.ke", redirect: "/subscription/invoices?page=2" },
+            { email: "owner@salon.co.ke" },
+            { email: "owner@salon.co.ke" },
+            { email: "owner@salon.co.ke" },
+        ]);
+    });
+
+    test("P01: an eligible return path survives the existing MFA challenge", async ({ page }) => {
+        await stubLoggedOutBootstrap(page);
+        const mfa = {
+            required: true, enrolled: true, confirmed: true, verified: false,
+            enrollment_required: false, challenge_required: true, step_up_fresh: false,
+            step_up_fresh_until: null, recovery_codes_remaining: 10,
+        };
+        await page.route("**/api/v1/auth/magic-link/verify", (route) => fulfillJson(route, 200, {
+            data: { ...AUTH_USER, mfa }, meta: { redirect_path: "/subscription/invoices?page=2" },
+        }));
+        await page.route("**/api/v1/auth/mfa/challenge", (route) => fulfillJson(route, 200, {
+            data: { ...AUTH_USER, mfa: { ...mfa, verified: true, challenge_required: false } },
+        }));
+
+        await page.goto("/auth/verify?token=good-token");
+        await expect(page).toHaveURL(/\/auth\/mfa\/challenge$/);
+        await page.locator("#mfa-challenge-code").fill("123456");
+        await page.locator('button[type="submit"]').click();
+        await expect(page).toHaveURL(/\/subscription\/invoices\?page=2$/);
+    });
+
     test("verify shows a uniform error for an invalid or expired token", async ({
         page,
     }) => {

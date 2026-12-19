@@ -10,7 +10,7 @@ vi.mock('@/services/apiClient', () => ({
 }));
 
 const push = vi.fn();
-vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
+vi.mock('vue-router', () => ({ useRouter: () => ({ push }), useRoute: () => ({ query: {} }) }));
 
 import Login from '@/pages/auth/Login.vue';
 

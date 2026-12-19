@@ -25,12 +25,13 @@
  * a route. Shipping a dead FAQ link to satisfy a label is exactly what §11.4 forbids — activating
  * the real role-aware FAQ route belongs to UI-05/UI-06.
  */
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import SvLink from '@/components/ui/SvLink.vue';
 import SvThemeToggle from '@/components/ui/SvThemeToggle.vue';
 import { PUBLIC_LEGAL_DOCS, PUBLIC_LEGAL_TITLES, publicLegalLocation } from '@/router/publicRoutes';
 import type { RoleIdentity } from '@/types/roles';
+import { useAuthStore } from '@/stores/authStore';
 
 const props = withDefaults(
   defineProps<{
@@ -67,9 +68,20 @@ const CORPORATE_SITE = 'https://citruslabs.co.ke/';
 /** Verbatim from plan §11.1. Never reworded. */
 const COPYRIGHT = '© 2026 Citrus Labs. All Rights Reserved.';
 
+const auth = useAuthStore();
+const footer = ref<HTMLElement | null>(null);
+const showPublicLinks = computed(() => auth.sessionState === 'anonymous' || auth.sessionState === 'invalidated');
+const hasPublicLinks = computed(() => showPublicLinks.value && (props.legalRole !== null || props.faqTo !== null));
+
+watch(showPublicLinks, (show) => {
+  if (!show && footer.value?.querySelector('[data-testid="sv-footer-public-links"]')?.contains(document.activeElement)) {
+    footer.value.querySelector<HTMLElement>('[data-testid="sv-footer-corporate"]')?.focus();
+  }
+});
+
 /** The three legal documents, at the canonical role-free paths on the current host. */
 const legalLinks = computed(() => {
-  if (props.legalRole === null) {
+  if (!showPublicLinks.value || props.legalRole === null) {
     return [];
   }
 
@@ -83,8 +95,11 @@ const legalLinks = computed(() => {
 
 <template>
   <footer
+    ref="footer"
     class="sv-fixed-footer"
     data-testid="sv-fixed-footer"
+    :data-public-links="hasPublicLinks ? 'visible' : 'hidden'"
+    :data-session-state="auth.sessionState"
   >
     <div
       class="mx-auto flex h-full max-w-sv-content flex-col justify-center gap-1 py-1.5 md:flex-row md:items-center md:justify-between md:gap-4 md:py-2"
@@ -98,46 +113,62 @@ const legalLinks = computed(() => {
         own line, then the links on at most two, at a compact size; tablet and desktop keep the one
         inline row. The mobile token is sized to that worst case, so the reserve covers it.
       -->
-      <div class="flex flex-col gap-y-0.5 text-[0.6875rem] leading-4 md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-1 md:text-xs">
+      <div
+        class="flex gap-y-0.5 text-[0.6875rem] leading-4 md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-1 md:text-xs"
+        :class="hasPublicLinks ? 'flex-col' : 'flex-row flex-wrap items-center gap-x-3'"
+      >
         <span data-testid="sv-footer-copyright">{{ COPYRIGHT }}</span>
 
-        <span class="flex flex-wrap items-center gap-x-3 gap-y-0.5 md:contents">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 md:contents">
           <SvLink
             :href="CORPORATE_SITE"
             new-tab
             variant="quiet"
+            class="min-h-sv-touch"
             data-testid="sv-footer-corporate"
           >
             Citrus Labs
           </SvLink>
 
-          <SvLink
-            v-for="link in legalLinks"
-            :key="link.key"
-            :to="link.to"
-            variant="quiet"
-            :data-testid="`sv-footer-${link.key}`"
+          <nav
+            v-if="showPublicLinks && (legalLinks.length || faqTo !== null)"
+            aria-label="Legal and support"
+            data-testid="sv-footer-public-links"
+            class="flex flex-wrap items-center gap-x-3"
           >
-            {{ link.label }}
-          </SvLink>
-
-          <!--
-          Rendered only when a real destination exists. A dead FAQ link would be worse than no
-          link: it promises content the product cannot yet serve.
-        -->
-          <SvLink
-            v-if="faqTo !== null"
-            :to="faqTo"
-            variant="quiet"
-            data-testid="sv-footer-faq"
+            <SvLink
+              v-for="link in legalLinks"
+              :key="link.key"
+              :to="link.to"
+              variant="quiet"
+              class="min-h-sv-touch"
+              :data-testid="`sv-footer-${link.key}`"
+            >
+              {{ link.label }}
+            </SvLink>
+            <SvLink
+              v-if="faqTo !== null"
+              :to="faqTo"
+              variant="quiet"
+              class="min-h-sv-touch min-w-sv-touch justify-center"
+              data-testid="sv-footer-faq"
+            >
+              FAQ
+            </SvLink>
+          </nav>
+          <button
+            v-if="auth.sessionState === 'error'"
+            type="button"
+            class="sv-focus-ring min-h-sv-touch rounded-control text-sv-link underline"
+            @click="auth.bootstrap()"
           >
-            FAQ
-          </SvLink>
-        </span>
+            Retry session check
+          </button>
+        </div>
       </div>
 
       <!-- Row two: social and the theme control. -->
-      <div class="flex items-center gap-0.5 md:gap-1">
+      <div class="flex flex-wrap items-center justify-between gap-1 md:justify-start">
         <SvLink
           v-for="social in SOCIAL_LINKS"
           :key="social.key"

@@ -83,6 +83,33 @@ it('accepts safe relative paths, preserving query and fragment', function (): vo
     expect(ui02Urls()->safeRelativePath('/reports#summary'))->toBe('/reports#summary');
 });
 
+it('admits only known account return destinations with canonical safe spelling', function (): void {
+    $urls = ui02Urls();
+    $destinations = [
+        'super_administrator' => '/billing/settings',
+        'merchant_administrator' => '/subscription/invoices?page=2',
+        'merchant_branch' => '/branch/calendar',
+        'merchant_human_resource' => '/staff',
+        'merchant_finance' => '/finance/invoices?page=2',
+        'merchant_front_office' => '/clients',
+        'merchant_personnel' => '/work/queue',
+        'merchant_audit' => '/audit/flags',
+    ];
+
+    foreach ($destinations as $account => $destination) {
+        expect($urls->safeReturnPath($destination, $account))->toBe($destination)
+            ->and($urls->safeReturnPath('/faq', $account))->toBe('/faq')
+            ->and($urls->safeReturnPath('/legal/privacy-policy', $account))->toBe('/legal/privacy-policy')
+            ->and($urls->safeReturnPath('/unknown', $account))->toBeNull()
+            ->and($urls->safeReturnPath('/auth/login', $account))->toBeNull();
+    }
+
+    expect($urls->safeReturnPath('/billing/settings', 'merchant_finance'))->toBeNull()
+        ->and($urls->safeReturnPath('/work/queue', 'merchant_finance'))->toBeNull()
+        ->and($urls->safeReturnPath('/dashboard?page[0]=2', 'merchant_finance'))->toBeNull()
+        ->and($urls->safeReturnPath('/dashboard', 'unknown'))->toBeNull();
+});
+
 it('omits the development port for production and staging', function (): void {
     // Only the scheme's own colon may remain — a published container port must never leak
     // into a production or staging URL.

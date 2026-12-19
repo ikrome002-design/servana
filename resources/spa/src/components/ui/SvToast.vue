@@ -118,7 +118,7 @@ defineExpose({ scheduleRemove });
       aria-live="polite"
       aria-atomic="false"
       class="fixed right-4 z-sv-toast flex flex-col gap-2"
-      style="bottom: calc(var(--sv-footer-height-mobile) + var(--sv-safe-area-bottom) + 1rem)"
+      style="bottom: calc(var(--sv-footer-effective-size, var(--sv-footer-height-mobile)) + var(--sv-safe-area-bottom) + 1rem)"
       data-testid="sv-toast-region"
     >
       <div

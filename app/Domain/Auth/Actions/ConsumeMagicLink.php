@@ -108,7 +108,7 @@ final class ConsumeMagicLink
             context: $context,
             // Re-validated at consume, not trusted from storage: a value that was safe at issue
             // must still be safe now, and a stored path is still a path the application will act on.
-            redirectPath: $this->urls->safeRelativePath($token->redirect_path),
+            redirectPath: $this->urls->safeReturnPath($token->redirect_path, $context->accountKey),
         );
     }
 

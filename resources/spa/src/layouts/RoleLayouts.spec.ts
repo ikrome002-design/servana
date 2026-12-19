@@ -238,15 +238,12 @@ describe('authenticated shell chrome', () => {
     expect(wrapper.find('[data-testid="theme-toggle"]').exists()).toBe(true);
   });
 
-  it('links the three legal documents at the canonical host-derived paths', async () => {
-    // Phase UI-06 removed the role from the path: the destination is `/legal/<doc>` on the current
-    // host and the SERVER-resolved account decides which document that is. The cross-role
-    // guarantee is unchanged and stronger — a path segment can no longer select an account at all.
+  it('excludes public legal links from an authenticated shell', async () => {
+    // P01 / FE-08 keeps the public legal routes available while hiding their footer links.
     const wrapper = await mountShell('merchant_human_resource');
 
     for (const doc of ['data-policy', 'privacy-policy', 'terms-of-service']) {
-      const link = wrapper.get(`[data-testid="sv-footer-${doc}"]`);
-      expect(link.attributes('href')).toBe(`/legal/${doc}`);
+      expect(wrapper.find(`[data-testid="sv-footer-${doc}"]`).exists()).toBe(false);
     }
 
     // No account key survives anywhere in the footer's destinations.
@@ -255,9 +252,7 @@ describe('authenticated shell chrome', () => {
     }
   });
 
-  it('ships no dead FAQ link when the shell supplies no FAQ destination', async () => {
-    // The authenticated shell passes none; the public layout does, now that `/faq` exists
-    // (Phase UI-06). A link that promises content the surface cannot serve is worse than no link.
+  it('excludes the FAQ link from an authenticated shell', async () => {
     const wrapper = await mountShell('merchant_finance');
 
     expect(wrapper.find('[data-testid="sv-footer-faq"]').exists()).toBe(false);

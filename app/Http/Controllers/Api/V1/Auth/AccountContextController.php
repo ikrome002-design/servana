@@ -11,7 +11,6 @@ use App\Domain\Sessions\Services\ContextHandoffService;
 use App\Domain\Sessions\Services\SessionFamilyService;
 use App\Http\Controllers\Controller;
 use App\Http\Hosts\AccountHost;
-use App\Http\Hosts\AccountHostUrlGenerator;
 use App\Http\Requests\Auth\SwitchAccountContextRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -74,7 +73,6 @@ final class AccountContextController extends Controller
         AccountContextResolver $contexts,
         ContextHandoffService $handoffs,
         SessionFamilyService $families,
-        AccountHostUrlGenerator $urls,
         AccountHost $host,
     ): JsonResponse {
         /** @var User $user */
@@ -108,8 +106,8 @@ final class AccountContextController extends Controller
             user: $user,
             sourceHostSession: $sourceHostSession,
             target: $target,
-            // Validated here, at the boundary; an unsafe value is dropped, never carried.
-            redirectPath: $urls->safeRelativePath($request->redirectPath()),
+            // The handoff service validates against the resolved target account.
+            redirectPath: $request->redirectPath(),
             ipAddress: $request->ip(),
             userAgent: $request->userAgent(),
         );

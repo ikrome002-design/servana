@@ -102,14 +102,15 @@ describe('authStore', () => {
     expect(useMerchantStore().isPendingSetup()).toBe(true);
   });
 
-  it('treats a failed /me as logged out', async () => {
-    get.mockRejectedValueOnce(new Error('401'));
+  it('treats a confirmed /me 401 as logged out', async () => {
+    get.mockRejectedValueOnce({ isAxiosError: true, response: { status: 401 } });
     const auth = useAuthStore();
 
     await auth.bootstrap();
 
     expect(auth.isAuthenticated()).toBe(false);
     expect(auth.bootstrapped).toBe(true);
+    expect(auth.sessionState).toBe('anonymous');
   });
 
   it('shares one /me request between concurrent bootstrap callers (UI17-PERF-004)', async () => {
@@ -137,6 +138,47 @@ describe('authStore', () => {
     await auth.bootstrap();
 
     expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('distinguishes an unauthenticated response from an operational failure', async () => {
+    const auth = useAuthStore();
+    get.mockRejectedValueOnce({ isAxiosError: true, response: { status: 401 } });
+    await auth.bootstrap();
+    expect(auth.sessionState).toBe('anonymous');
+
+    get.mockRejectedValueOnce(new Error('offline'));
+    await auth.bootstrap();
+    expect(auth.sessionState).toBe('error');
+    expect(auth.isAuthenticated()).toBe(false);
+  });
+
+  it('does not restore an old session response after logout', async () => {
+    let release: (value: { data: { data: BootstrapPayload } }) => void = () => undefined;
+    get.mockReturnValueOnce(new Promise((resolve) => { release = resolve; }));
+    post.mockResolvedValueOnce({ status: 204 });
+    const auth = useAuthStore();
+    const pending = auth.bootstrap();
+    await auth.logout();
+    release({ data: { data: bootstrap } });
+    await pending;
+
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(auth.sessionState).toBe('anonymous');
+  });
+
+  it('keeps an interrupted return path only through the same session MFA refresh', async () => {
+    const auth = useAuthStore();
+    auth.applyBootstrap(bootstrap);
+    auth.rememberReturnPath('/subscription/invoices?page=2');
+    post.mockResolvedValueOnce({ data: { data: bootstrap } });
+
+    await auth.mfaChallenge('123456');
+    expect(auth.takeReturnPath()).toBe('/subscription/invoices?page=2');
+    expect(auth.takeReturnPath()).toBeNull();
+
+    auth.rememberReturnPath('/subscription/invoices');
+    auth.$reset();
+    expect(auth.takeReturnPath()).toBeNull();
   });
 
   it('primes CSRF before requesting a magic link', async () => {
